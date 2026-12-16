@@ -343,6 +343,8 @@ class Panel(QWidget):
         if not self.stop.is_set() and self.layer:
             if self.keep and rows and status != "Scanning" and (self.layer.rows != rows or status == "Scan complete"):
                 self.store.record(self.game,"\n".join(r[0] for r in rows))
+            if not rows:
+                self.layer.page = 0
             self.layer.rows = rows
             self.layer.update()
             self.status.setText(status if rows else "No match · "+status)

@@ -30,3 +30,23 @@ def verify():
         assert any(frame.pixelColor(x,y).red()>200
                    for y in range(top,top+70,2) for x in range(0,960,2))
     assert frame.pixelColor(0,0).alpha()==0
+
+    from pipeline import Output
+    from profiles import PROFILES
+    assert len(PROFILES) == 2
+    for width,height in ((1920,1080),(2560,1440),(3840,2160)):
+        canvas = QImage(width,height,QImage.Format_ARGB32)
+        canvas.fill(0)
+        settings.width,settings.height = canvas.width,canvas.height
+        settings.mask = True
+        settings.rows = Output([("إيلي: ابقي معي",None,None)],(.4,.65,.6,.7))
+        painter = QPainter(canvas)
+        try:
+            Overlay.draw_rows(settings,painter)
+            assert canvas.pixelColor(width//2,int(height*.67)).alpha()>240
+            settings.rows = Output([("ملاحظة طويلة "*15,.1,.1)]*100)
+            settings.rows.kinds = {(.1,.1):"objective"}
+            Overlay.draw_rows(settings,painter)
+            assert settings.pages>1
+        finally:
+            painter.end()

@@ -42,3 +42,4 @@
 - perf: switch automatic model to 4B Instruct and check memory before play
 - feat: improve Arabic prompts and reduce Windows OCR transfer overhead for beta 7
 - fix: invalidate outdated full-screen translations when menus change
+- feat: paginate crowded overlays and distinguish objectives, alerts and tutorials

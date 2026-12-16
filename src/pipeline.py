@@ -73,6 +73,16 @@ def display_blocks(rows):
     return blocks
 
 
+def content_kind(source):
+    if re.match(r"^(warning|danger|alert|low |caution|error)",source,re.I):
+        return "alert"
+    if re.match(r"^(find|reach|search|go to|objective|return to|head to)\b",source,re.I):
+        return "objective"
+    if re.match(r"^(hold|press|tap|use)\b",source,re.I):
+        return "tutorial"
+    return "note" if len(source)>75 else "label"
+
+
 def screen_scan(config, camera, reader, engine, stop, send, pool, stats):
     """Translate one block at a time while checking the original screen for changes."""
     area = config["region"]
@@ -100,6 +110,7 @@ def screen_scan(config, camera, reader, engine, stop, send, pool, stats):
             if token != key:
                 generation += 1
                 key = token
+                kinds = {}
                 blocks = current
                 index = 0
                 output = []
@@ -113,9 +124,12 @@ def screen_scan(config, camera, reader, engine, stop, send, pool, stats):
                     if translated:
                         x,y,_,_ = project(area,(row["x"],row["y"],1,1))
                         output.append((translated,x,y))
+                        kinds[(x,y)] = content_kind(row["text"])
                     if stats:
                         stats.observe("block",submitted)
-                    send(output.copy(),"Scan complete" if index==len(blocks) else "Scanning")
+                    visible = Output(output)
+                    visible.kinds = kinds.copy()
+                    send(visible,"Scan complete" if index==len(blocks) else "Scanning")
                 elif stats:
                     stats.dropped += 1
                 active = None

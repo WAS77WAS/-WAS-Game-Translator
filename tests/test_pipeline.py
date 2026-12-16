@@ -121,3 +121,10 @@ class Pipeline(unittest.TestCase):
         finally:
             timer.cancel()
         self.assertEqual(visible,["New"])
+
+    def test_screen_types(self):
+        from pipeline import content_kind
+        for source,kind in [("Warning: low health","alert"),("Find the key","objective"),
+                            ("Press E to read","tutorial"),("A paragraph "*10,"note"),
+                            ("Collectibles","label")]:
+            self.assertEqual(content_kind(source),kind)

@@ -1,5 +1,5 @@
 import ctypes
-from PySide6.QtCore import Qt, QRect
+from PySide6.QtCore import Qt, QRect, QTimer
 from PySide6.QtGui import QColor, QFont, QPainter
 from PySide6.QtWidgets import QWidget
 
@@ -14,6 +14,11 @@ class Overlay(QWidget):
         self.setGeometry(screen.geometry())
         self.rows = []
         self.mask = mask
+        self.page = 0
+        self.pages = 1
+        self.timer = QTimer(self)
+        self.timer.setInterval(9000)
+        self.timer.timeout.connect(self.advance)
         self.font_size, self.alpha, self.y, self.color = size, opacity, y, color
         self.show()
         # WDA_EXCLUDEFROMCAPTURE is available since Windows 10 2004.
@@ -22,10 +27,22 @@ class Overlay(QWidget):
             self.close()
             raise RuntimeError("Windows overlay capture exclusion failed")
 
+    def advance(self):
+        if self.isVisible() and self.pages > 1:
+            self.page = (self.page+1)%self.pages
+            self.update()
+
     def paintEvent(self, event):
         painter = QPainter(self)
         try:
+            painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_Source)
+            painter.fillRect(self.rect(), Qt.transparent)
+            painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_SourceOver)
             self.draw_rows(painter)
+            if self.pages>1 and not self.timer.isActive():
+                self.timer.start()
+            if self.pages<=1:
+                self.timer.stop()
         finally:
             painter.end()
 
@@ -42,26 +59,45 @@ class Overlay(QWidget):
             painter.fillRect(QRect(round(x*self.width()),round(y*self.height()),
                                    round((r-x)*self.width()),round((b-y)*self.height())),
                              QColor(0,0,0,247))
+        pages = [[]]
         occupied = []
         for text, x, y in self.rows:
             long_note = x is not None and len(text)>85
+            kind = getattr(self.rows,"kinds",{}).get((x,y),"")
             if x is not None:
-                font.setPixelSize(max(14,round(self.font_size*(.68 if long_note else .76))))
+                font.setPixelSize(max(14,round(self.font_size*(.68 if long_note else .88 if kind=="alert" else .76))))
                 painter.setFont(font)
                 flags = Qt.AlignRight.value | Qt.TextWordWrap.value
             w = int(self.width() * (.76 if x is None else .59 if long_note else .34))
             left = (self.width()-w)//2 if x is None else int(self.width()*x)
             left = min(left, self.width()-w-10)
             box = painter.boundingRect(QRect(0,0,w,self.height()), flags, text)
+            while box.height() > self.height()-36 and font.pixelSize()>12:
+                font.setPixelSize(font.pixelSize()-2)
+                painter.setFont(font)
+                box = painter.boundingRect(QRect(0,0,w,self.height()),flags,text)
             top = int(self.height()*(self.y/100 if y is None else y))
             rect = QRect(max(8,left), max(8,min(top,self.height()-box.height()-12)),
                          w, box.height()+2)
-            for other in occupied:
+            for other in sorted(occupied,key=lambda r:r.top()):
                 if other.intersects(rect):
-                    rect.moveTop(other.bottom()+15)
-            if rect.bottom() >= self.height()-5:
-                continue
+                    rect.moveTop(other.bottom()+14)
+            if rect.bottom() >= self.height()-8:
+                pages.append([])
+                occupied = []
+                rect.moveTop(10)
             occupied.append(rect.adjusted(-8,-6,8,6))
-            painter.fillRect(rect.adjusted(-8,-6,8,6),
-                             QColor(0,0,0,round(self.alpha*2.55)))
-            painter.drawText(rect, flags, text)
+            pages[-1].append((rect,flags,text,QFont(font),kind))
+        self.pages = len(pages)
+        self.page = getattr(self,"page",0)%self.pages
+        for rect,flags,text,selected,kind in pages[self.page]:
+            painter.setFont(selected)
+            painter.fillRect(rect.adjusted(-8,-6,8,6),QColor(0,0,0,round(self.alpha*2.55)))
+            if kind in ("alert","objective","tutorial"):
+                accent = {"alert":"#ffac72","objective":"#8de4bc","tutorial":"#95caff"}[kind]
+                painter.fillRect(QRect(rect.right()+3,rect.top(),3,rect.height()),QColor(accent))
+            painter.drawText(rect,flags,text)
+        if self.pages>1:
+            painter.setFont(QFont("Segoe UI",12))
+            painter.fillRect(QRect(12,12,86,30),QColor(0,0,0,215))
+            painter.drawText(QRect(12,12,86,30),Qt.AlignCenter.value,f"{self.page+1} / {self.pages}")

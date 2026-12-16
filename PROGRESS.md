@@ -69,4 +69,6 @@ First network-isolated run: 1.7B median 0.995s and 3/8 word probes. Original 4B 
 
 38 checks passed. Live screen scans now invalidate delayed blocks and stop queuing old menu rows when OCR changes. F7 remains a manual snapshot.
 
-Previous verified remote commit: f7b5e027f853687bcf82d2ef8c241582f9ab3e06.
+39 tests passed. Beta 8 includes paged screen translations and packaged offscreen rendering checks at 1080p, 1440p and 4K. Long frames with overflow cycle every nine seconds.
+
+Previous verified remote commit: efaf216da33d7a369ce8c08bdf005b9b405dacce.
