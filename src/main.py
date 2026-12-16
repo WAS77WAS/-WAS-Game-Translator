@@ -11,6 +11,7 @@ from PySide6.QtCore import Signal, Qt, QTimer
 from PySide6.QtWidgets import (QApplication, QWidget, QVBoxLayout, QLabel,
     QComboBox, QSpinBox, QFormLayout, QCheckBox, QPushButton, QColorDialog)
 from capture import monitors
+from game_window import detect, project
 from controls import Keys, Picker
 from overlay import Overlay
 from pipeline import run
@@ -104,6 +105,10 @@ class Panel(QWidget):
         self.status.setWordWrap(True)
         layout.addWidget(self.status)
         self.load()
+        self.matched = None
+        self.detector = QTimer(self)
+        self.detector.timeout.connect(self.find_game)
+        self.detector.start(3500)
         self.labels()
         self.games.currentIndexChanged.connect(self.load)
         self.result.connect(self.display)
@@ -112,6 +117,16 @@ class Panel(QWidget):
                                 self.select, self.switch_mode])
         if self.keys.failed:
             self.status.setText("Shortcut conflict: "+", ".join(self.keys.failed))
+
+    def find_game(self):
+        if self.worker or QApplication.activeModalWidget():
+            return
+        hit = detect(self.screens)
+        if hit and hit != self.matched:
+            self.games.setCurrentText(hit[0])
+            self.monitor.setCurrentIndex(hit[1])
+            self.status.setText(self.pick("Detected · ","تم اكتشاف ")+hit[0])
+        self.matched = hit
 
     def pick(self,en,ar):
         return ar if self.ar else en
@@ -209,7 +224,7 @@ class Panel(QWidget):
     def toggle(self):
         if self.worker:
             self.stop.set()
-            self.status.setText("Stopping…")
+            self.status.setText(self.pick("Stopping…","جارٍ الإيقاف…"))
         else:
             self.start(False)
 
@@ -231,16 +246,20 @@ class Panel(QWidget):
             return
         full = once or not self.subtitles.isChecked()
         hz,width = MODES[self.mode.currentText()]
+        hit = detect(self.screens)
+        window = (hit[2] if hit and hit[:2] == (self.game,self.monitor.currentIndex())
+                  else (0,0,1,1))
+        band = self.region or project(window, GAMES[self.game][0])
         config = dict(screen=self.screens[self.monitor.currentIndex()],
                       terms=self.store.load(self.game)["terms"], full=full, once=once,
                       hz=hz, width=width, model=self.model.isChecked(), cpu=self.cpu.isChecked(),
-                      region=(0,0,1,1) if full else self.region or GAMES[self.game][0])
+                      region=window if full else band, auto=not self.region and not full)
         self.stop.clear()
         self.fields.setEnabled(False)
         self.single.setEnabled(False)
         self.live.setText(self.pick("Stop · F6","إيقاف · F6"))
         self.language.setEnabled(False)
-        self.status.setText("Running")
+        self.status.setText(self.pick("Running","تعمل الترجمة"))
         self.showMinimized()
         self.worker = threading.Thread(target=self.process, args=(config,), daemon=True)
         QTimer.singleShot(350, self.worker.start)

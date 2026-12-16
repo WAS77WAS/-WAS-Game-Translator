@@ -3,6 +3,7 @@ import re
 import time
 from PIL import ImageChops, ImageStat
 from capture import Capture
+from game_window import project
 from recognition import Reader
 from translation import Translator
 
@@ -17,6 +18,14 @@ def caption(rows):
                     if lines[-1]["y"] - r["y"] < .25)
 
 
+def focus_region(base, rows):
+    candidates = [r["y"] for r in rows if re.search("[A-Za-z]{2}",r["text"])]
+    if not candidates:
+        return base
+    center = max(candidates)
+    return project(base,(0,max(0,center-.31),1,min(1,center+.18)))
+
+
 def run(config, stop, send):
     reader = camera = None
     pool = ThreadPoolExecutor(max_workers=1)
@@ -29,10 +38,15 @@ def run(config, stop, send):
         reader = Reader()
         translator = Translator(config["terms"], config["model"], cpu=config["cpu"])
         previous = None
+        area = config["region"]
+        rescan = 0
         last_text = None
         while not stop.is_set():
             start = time.monotonic()
-            image = camera.grab(config["region"])
+            if area != config["region"] and start >= rescan:
+                area = config["region"]
+                previous = None
+            image = camera.grab(area)
             signature = image.convert("L").resize((240, 80))
             changed = previous is None or ImageStat.Stat(
                 ImageChops.difference(previous, signature)).rms[0] > 1.5
@@ -46,11 +60,21 @@ def run(config, stop, send):
                             return
                         translated = translator.translate(row["text"], False)
                         if translated:
-                            output.append((translated, row["x"], row["y"]))
+                            x,y,_,_ = project(area,(row["x"], row["y"],1,1))
+                            output.append((translated,x,y))
                             send(output.copy(), "Scanning")
                     send(output, "Scan complete")
                 else:
                     source = caption(rows)
+                    if config.get("auto"):
+                        if source and area == config["region"]:
+                            area = focus_region(area,rows)
+                            rescan = start + 2
+                            previous = None
+                        elif not source and area != config["region"]:
+                            area = config["region"]
+                            previous = None
+                            continue
                     if source != last_text:
                         last_text = source
                         generation += 1

@@ -24,3 +24,4 @@
 - feat: detect available GPU memory and prepare resumable local model setup
 - feat: add bilingual first-run setup, download progress and opt-in updates
 - test: exercise official Ollama download, installation and local model reuse on Windows
+- feat: map both game windows to displays and track OCR subtitle bands

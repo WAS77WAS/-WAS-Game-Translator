@@ -38,4 +38,6 @@ Beta 2 adds first-run consent, GPU-aware defaults, retry and progress per model 
 
 Isolated integration job added for real Ollama download and installation, CPU model pull, cached startup, translation and update lookup. No software installed on the user's device.
 
-Previous verified remote commit: b86d585e7318fb6d73725c0e671a8747e9cc70b4.
+23 tests passed. Two title fixtures, browser exclusion, coordinate projection and subtitle focus tested. Matching a visible title selects its display. F9 remains available. Real game titles and cutscenes unverified.
+
+Previous verified remote commit: ae1cb950fd01f2bb62201e547152179672631664.
