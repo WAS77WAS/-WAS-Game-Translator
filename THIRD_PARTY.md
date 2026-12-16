@@ -1,0 +1,12 @@
+# Distribution notices
+
+Windows beta for x64. See Notices/versions.txt for the exact build and upstream source directories. The accompanying notices include the wheel licenses.
+
+- Python is distributed under the PSF license and accompanying notices.
+- Pillow uses the MIT-CMU license and its bundled third-party notices.
+- PySide6 Essentials, Shiboken and Qt Core, Gui and Widgets are used as separate, unmodified dynamic libraries under LGPL v3. Users may replace these with compatible modified builds and reverse engineer to debug those changes. Keep the _internal layout and replace matching DLLs and bindings together. Source archives are linked in versions.txt. LGPL terms https://www.gnu.org/licenses/lgpl-3.0.html
+- PyInstaller includes a GPL bootloader exception for distribution of bundled programs. Inno Setup builds the installer under its distribution license. https://jrsoftware.org/files/is/license.txt
+- DXcam is an optional MIT source dependency, omitted from the packaged build. The Windows beta uses native GDI and Pillow.
+- Ollama (MIT) and Qwen3 1.7B and 4B (Apache 2.0) are separate, optional downloads, not redistributed here. https://github.com/ollama/ollama/blob/main/LICENSE and https://huggingface.co/Qwen/Qwen3-1.7B and https://huggingface.co/Qwen/Qwen3-4B
+
+No game files or game dialogue corpus are included.

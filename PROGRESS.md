@@ -30,4 +30,6 @@ Branch remains under review in PR #1. Latest wording fix passed locally. Windows
 
 17 tests passed. Follow-up gender now follows the immediately preceding reviewed door or window caption. The raw model previously used a masculine pronoun after window. Unknown referents still require model review. No in-game verification.
 
-Previous verified remote commit: b8f87a817342c6386c1c17bf063f4520efbbbd9d.
+Packaging milestone. 17 local tests plus desktop card passed. Fresh runner install, shortcut, EXE, removal and portable checks gate each new beta. No game tests.
+
+Previous verified remote commit: ad136951a8a0be51c765d622a335c0e2ad14d5ea.

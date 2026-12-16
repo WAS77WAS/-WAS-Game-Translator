@@ -1,5 +1,10 @@
 name: Windows checks
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+    paths-ignore: ['**.md']
+  pull_request:
+    paths-ignore: ['**.md']
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -14,7 +19,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python -m pip install -r requirements.txt pyinstaller
+      - run: python -m pip install "Pillow>=10.4,<13" "PySide6-Essentials>=6.7,<7" pyinstaller
       - run: python -m unittest discover -s tests -v
       - run: python scripts/ui_check.py
       - name: Verify native Windows overlay attributes
@@ -26,7 +31,56 @@ jobs:
         run: |
           $process = Start-Process -FilePath .\dist\WAS\WAS.exe -ArgumentList '--self-test' -WindowStyle Hidden -PassThru
           if (!$process.WaitForExit(60000) -or $process.ExitCode -ne 0) { throw "Packaged self-test failed" }
+      - name: Package x64
+        run: |
+          python scripts/notices.py
+          if ($LASTEXITCODE) { throw 'License inventory failed' }
+          $version = python -c "from version import VERSION; print(VERSION)"
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DBuildVersion=$version" scripts/setup.iss
+          if ($LASTEXITCODE) { throw 'Installer failed' }
+          Compress-Archive -Path dist/WAS/* -DestinationPath packages/WAS-Game-Translator-Portable.zip
       - uses: actions/upload-artifact@v4
         with:
-          name: WAS-unverified-windows
-          path: dist/WAS/
+          name: WAS-Windows-x64
+          path: packages/
+          if-no-files-found: error
+  install:
+    needs: test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: WAS-Windows-x64
+          path: packages
+      - run: ./scripts/check-install.ps1
+  publish:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/feat/tlou-live'
+    needs: install
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: WAS-Windows-x64
+          path: packages
+      - name: Publish immutable beta and verify both public downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=v$(python3 -c 'import sys;sys.path.insert(0,"src");from version import VERSION;print(VERSION)')
+          if gh release view "$tag" >/dev/null 2>&1; then echo "Preserving existing $tag"; exit 0; fi
+          cd packages
+          sha256sum *.exe *.zip > SHA256SUMS.txt
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "WAS Game Translator $tag" --notes "Windows x64 beta. Choose Setup or extract Portable. Unsigned. English Windows OCR required. Local AI needs a separate model download. Neither game has been verified." *.exe *.zip SHA256SUMS.txt
+          mkdir verify
+          cd verify
+          for file in WAS-Game-Translator-Setup.exe WAS-Game-Translator-Portable.zip; do
+            curl --fail --location --retry 6 --retry-all-errors -o "$file" "https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/$file"
+          done
+          sha256sum -c ../SHA256SUMS.txt
