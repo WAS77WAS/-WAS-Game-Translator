@@ -10,3 +10,4 @@
 - ci: add Windows panel smoke test and portable build workflow
 - docs: add Arabic setup and troubleshooting guide
 - docs: record successful Windows CI and identify untested portable build
+- ci: verify renamed origin and add CPU Arabic model integration check

@@ -15,8 +15,10 @@ Verified checkpoints: 5/16 (31.25%). Each phase has one automated or desktop gat
 
 Pillow desktop check at 2560×1440 averaged 70.51 ms/grab (10 crops). DXcam untested. English Windows OCR read one generated caption at the correct location and returned no text on blank input. Dictionary and mocked model requests passed. Ollama and model unavailable here. Real translation quality, latency and hallucination risk remain unverified. Pipeline fixture passed. Local environment lacks Qt. Windows CI passed offscreen panel startup and switching profiles with simulated displays and keys. Actual overlay, click-through, capture exclusion and hotkeys remain unverified. SQLite isolation passed for both games. Desktop test card Continue → متابعة passed using actual capture, OCR and local dictionary. Search bands are provisional. Ten tests passed. Four identical simulated frames caused one OCR call. Mocked repeated dialogue suppressed a second model call. Two simulated menu entries retained coordinates. Actual menu layout, overlapping notes, scene transitions and hardware load unmeasured.
 
-[Windows CI on e939cec](https://github.com/WAS77WAS/-WAS-Game-Translator/actions/runs/49723853239) passed the tests, offscreen smoke check, PyInstaller build and artifact upload. No packaged runtime test. Phase 3 real model validation is the next priority, followed by visible overlay checks. Arabic guide available in docs.
+[Windows CI on e939cec](https://github.com/WAS77WAS/WAS-Game-Translator/actions/runs/49723853239) passed the tests, offscreen smoke check, PyInstaller build and artifact upload. No packaged runtime test. Phase 3 real model validation is the next priority, followed by visible overlay checks. Arabic guide available in docs.
 
 No game sessions tested. All in-game gates remain open. Remaining scope includes advanced OCR evaluation, performance on target hardware, optional languages, providers, voice, installer and release testing.
 
-Previous verified remote commit: 2988c934d9c8a58479fbf92bdebf5dddf851f413. Current revision is the commit containing this report.
+Verified all 25 files against 11f1bcd before edits. Windows desktop check and 10 tests passed again. Synthetic model check queued.
+
+Previous verified remote commit: 11f1bcd6819892d05c82aba814c1e45452127811.

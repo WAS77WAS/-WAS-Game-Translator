@@ -19,6 +19,8 @@ Performance presets cap scan loops at 2, 4 or 5 Hz. One worker handles frames se
 
 The Windows workflow runs tests and builds an unverified folder with PyInstaller. Test artifacts are not stable releases. Use only licensed dependencies. Review PySide6 (LGPL/GPL/commercial), Pillow (HPND), DXcam and bundled libraries before redistribution. No model weights are bundled.
 
-[دليل التشغيل بالعربية](docs/quickstart-ar.md) · [Windows builds](https://github.com/WAS77WAS/-WAS-Game-Translator/actions)
+[دليل التشغيل بالعربية](docs/quickstart-ar.md) · [Windows builds](https://github.com/WAS77WAS/WAS-Game-Translator/actions)
 
-[Test build for Windows x64](https://github.com/WAS77WAS/-WAS-Game-Translator/actions/runs/49723853239/artifacts/16964518141) from e939cec. Sign in, extract the entire archive, keep the internal directory alongside WAS.exe. The executable itself has not been launched. No installer or stable release yet.
+[Test build for Windows x64](https://github.com/WAS77WAS/WAS-Game-Translator/actions/runs/49723853239/artifacts/16964518141) from e939cec. Sign in, extract the entire archive, keep the internal directory alongside WAS.exe. The executable itself has not been launched. No installer or stable release yet.
+
+The model workflow runs synthetic captions against local Qwen weights on a CPU runner. It never reads the desktop.
