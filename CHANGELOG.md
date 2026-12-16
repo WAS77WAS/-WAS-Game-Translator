@@ -7,3 +7,4 @@
 - feat: isolate both game profiles and verify Windows desktop pipeline
 - feat: connect display selection, subtitle controls and global hotkeys
 - test: measure duplicate suppression and check two positioned menu entries
+- ci: add Windows panel smoke test and portable build workflow

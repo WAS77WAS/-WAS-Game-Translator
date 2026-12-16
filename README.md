@@ -16,3 +16,5 @@ With PYTHONPATH set to src, `py -3.12 scripts/desktop_check.py` briefly displays
 Launch with `py -3.12 src/main.py`. Choose the game and monitor. F9 draws a manual subtitle box while stopped. F6 toggles continuous capture. F7 scans the whole screen once while idle. F8 toggles visibility. F10 toggles subtitles versus full screen while stopped. Check shortcut conflicts before minimizing. Default dictionary mode only handles known phrases. Enable Ollama for dialogue.
 
 Performance presets cap scan loops at 2, 4 or 5 Hz. One worker handles frames sequentially. Full-screen mode processes up to 24 lines per pass. Long notes and dense menus may overlap or be truncated.
+
+The Windows workflow runs tests and builds an unverified folder with PyInstaller. Test artifacts are not stable releases. Use only licensed dependencies. Review PySide6 (LGPL/GPL/commercial), Pillow (HPND), DXcam and bundled libraries before redistribution. No model weights are bundled.
