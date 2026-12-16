@@ -32,4 +32,6 @@ Branch remains under review in PR #1. Latest wording fix passed locally. Windows
 
 Packaging milestone. 17 local tests plus desktop card passed. Fresh runner install, shortcut, EXE, removal and portable checks gate each new beta. No game tests.
 
-Previous verified remote commit: ad136951a8a0be51c765d622a335c0e2ad14d5ea.
+21 tests including simulated range resume, checksum rejection, installed-model offline detection, GPU memory selection and version ordering. Live installer download not tested locally.
+
+Previous verified remote commit: 4a729e0c7a9eff936e2d50066a0c154162f76835.

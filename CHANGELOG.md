@@ -21,3 +21,4 @@
 - fix: verify Arabic meaning and prefer reviewed window translations
 - fix: resolve Arabic pronoun gender after reviewed door and window captions
 - build: test per-user Windows installer and portable archive before publishing betas
+- feat: detect available GPU memory and prepare resumable local model setup

@@ -1,0 +1,157 @@
+"""Opt-in setup. Runtime translation requires only loopback HTTP."""
+import hashlib
+import http.client
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import urllib.request
+from version import VERSION
+
+REPO = "WAS77WAS/WAS-Game-Translator"
+MODELS = {True: ("qwen3:1.7b", "1.4 GB"), False: ("qwen3:4b", "2.5 GB")}
+
+
+def github(path):
+    request = urllib.request.Request("https://api.github.com/repos/"+path,
+                                     headers={"User-Agent":"WAS-Game-Translator"})
+    with urllib.request.urlopen(request, timeout=25) as response:
+        return json.load(response)
+
+
+def updates():
+    def key(tag):
+        match = re.fullmatch(r"v?(\d+)\.(\d+)\.(\d+)(?:-beta\.(\d+))?", tag)
+        return tuple(int(v or 999999) for v in match.groups()) if match else ()
+    releases = github(REPO+"/releases")
+    choices = [r["tag_name"] for r in releases if not r["draft"]
+               and key(r["tag_name"]) > key(VERSION)
+               and any(a["name"] == "WAS-Game-Translator-Setup.exe" for a in r["assets"])]
+    return max(choices, key=key, default="")
+
+
+def gpu():
+    exe = Path(os.environ.get("SystemRoot", "C:/Windows"))/"System32/nvidia-smi.exe"
+    try:
+        output = subprocess.check_output([str(exe),"--query-gpu=name,memory.total,memory.free",
+                                          "--format=csv,noheader,nounits"],
+                                         timeout=4, text=True, creationflags=subprocess.CREATE_NO_WINDOW)
+        name,total,free = output.splitlines()[0].split(", ")
+        return name, int(total) < 6000 or int(free) < 4200
+    except (OSError, ValueError, IndexError, subprocess.SubprocessError):
+        return "CPU", True
+
+
+def tags():
+    conn = http.client.HTTPConnection("127.0.0.1",11434,timeout=3)
+    try:
+        conn.request("GET","/api/tags")
+        response = conn.getresponse()
+        if response.status != 200:
+            raise RuntimeError("Ollama HTTP "+str(response.status))
+        return {item["name"] for item in json.load(response)["models"]}
+    except (ConnectionError, TimeoutError):
+        return None
+    finally:
+        conn.close()
+
+
+def fetch_installer(folder, report, stop):
+    release = github("ollama/ollama/releases/latest")
+    asset = next(a for a in release["assets"] if a["name"] == "OllamaSetup.exe")
+    url = asset["browser_download_url"]
+    if not url.startswith("https://github.com/ollama/ollama/releases/download/"):
+        raise ValueError("Unexpected installer URL")
+    digest = (asset.get("digest") or "").removeprefix("sha256:")
+    if not re.fullmatch("[0-9a-f]{64}", digest):
+        raise ValueError("Missing installer checksum")
+    part = folder/(digest+".part")
+    size = asset["size"]
+    start = part.stat().st_size if part.exists() else 0
+    if start != size:
+        req = urllib.request.Request(url, headers={"Range":f"bytes={start}-"})
+        with urllib.request.urlopen(req, timeout=60) as response:
+            if response.status == 200:
+                start = 0
+            elif not response.headers.get("Content-Range","").startswith(f"bytes {start}-"):
+                raise ValueError("Invalid resume offset")
+            with part.open("ab" if start else "wb") as out:
+                while block := response.read(1024*1024):
+                    if stop.is_set():
+                        raise InterruptedError()
+                    out.write(block)
+                    report("download",min(99,out.tell()*100//size))
+    if part.stat().st_size != size:
+        raise ConnectionError("Interrupted")
+    with part.open("rb") as stream:
+        actual = hashlib.file_digest(stream,"sha256").hexdigest()
+    if actual != digest:
+        part.unlink()
+        raise ValueError("Invalid Ollama checksum")
+    exe = folder/"OllamaSetup.exe"
+    part.replace(exe)
+    return exe
+
+
+def pull(name, report, stop):
+    conn = http.client.HTTPConnection("127.0.0.1",11434,timeout=120)
+    try:
+        conn.request("POST","/api/pull",json.dumps({"model":name,"stream":True}),
+                     {"Content-Type":"application/json"})
+        response = conn.getresponse()
+        if response.status != 200:
+            raise RuntimeError("Ollama HTTP "+str(response.status))
+        previous = None
+        for line in response:
+            if stop.is_set():
+                raise InterruptedError()
+            info = json.loads(line)
+            if "error" in info:
+                raise RuntimeError(info["error"])
+            if info.get("status") == "success":
+                return
+            total = info.get("total",0)
+            if total:
+                percent = min(100,100*info.get("completed",0)//total)
+                if previous != percent:
+                    report("layer",percent)
+                    previous = percent
+        raise ConnectionError("Incomplete download")
+    finally:
+        conn.close()
+
+
+def setup(folder, cpu, report, stop):
+    name = MODELS[cpu][0]
+    installed = tags()
+    if installed is None:
+        path = Path(os.environ["LOCALAPPDATA"])/"Programs/Ollama/ollama.exe"
+        if not path.is_file():
+            exe = fetch_installer(folder,report,stop)
+            if stop.is_set():
+                raise InterruptedError()
+            report("install",-1)
+            # Keep the publisher's wizard visible to the user.
+            subprocess.run([str(exe)],check=True)
+        if tags() is None and path.is_file():
+            subprocess.Popen([str(path),"serve"],creationflags=subprocess.CREATE_NO_WINDOW)
+        for _ in range(30):
+            if stop.wait(1):
+                raise InterruptedError()
+            installed = tags()
+            if installed is not None:
+                break
+        if installed is None:
+            raise RuntimeError("Ollama")
+    if name not in installed:
+        for delay in (1,3,8,None):
+            try:
+                pull(name,report,stop)
+                break
+            except (OSError,http.client.HTTPException,RuntimeError):
+                if delay is None or stop.wait(delay):
+                    raise
+    if name not in (tags() or set()):
+        raise RuntimeError("Model unavailable")
+    report("ready",100)
