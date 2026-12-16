@@ -122,12 +122,15 @@ class Reports(QDialog):
         if not ok:
             return
         issue = issues[names.index(title)]
-        row = issue["snapshot"].get("translation",{})
+        row = issue["snapshot"].get("display") or issue["snapshot"].get("translation",{})
+        arabic = row.get("arabic","")
+        if isinstance(arabic,list):
+            arabic = " / ".join(arabic)
         path = folder/"reviews.json"
         notes = json.loads(path.read_text(encoding="utf8")) if path.exists() else {}
         message = self.p.pick("Correction or description (saved locally)","التصحيح أو الوصف (يُحفظ محليًا)")
         value,ok = QInputDialog.getMultiLineText(self,"WAS",
-            "\n".join([row.get("source",""),row.get("arabic",""),message]),notes.get(issue["id"],""))
+            "\n".join([row.get("source",""),arabic,message]),notes.get(issue["id"],""))
         if ok:
             notes[issue["id"]] = redact(value)
             write_json(path,notes)

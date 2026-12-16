@@ -22,6 +22,10 @@ with tempfile.TemporaryDirectory() as folder, patch.dict(os.environ, {"LOCALAPPD
         wizard.reject()
         from report_ui import Reports
         reports = Reports(window)
+        reports.level.setCurrentIndex(1)
+        reports.begin()
+        assert window.journal is None
+        reports.text.setChecked(True)
         reports.begin()
         window.mark("general")
         reports.stop()

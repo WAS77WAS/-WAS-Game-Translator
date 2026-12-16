@@ -12,7 +12,16 @@ def guarded_grab(config,camera,area,stop):
     x,y,u,v = area
     if not l<=x<u<=r or not t<=y<v<=b:
         raise ValueError("Outside game client")
+    log = config.get("journal")
+    if not config.get("focused_once") and stop is not None:
+        deadline = monotonic()+6
+        while not foreground_matches(screens,expected) and monotonic()<deadline:
+            if stop.wait(.15):
+                raise InterruptedError("Stopped before game focus")
+        config["focused_once"] = True
     if not foreground_matches(screens,expected):
+        if log:
+            log.event("overlay","game_window_changed_or_unfocused","WARNING")
         raise RuntimeError("Game window not focused or moved")
     frame = camera.grab(area)
     if not foreground_matches(screens,expected):

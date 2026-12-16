@@ -249,7 +249,7 @@ class Panel(QWidget):
             return
         self.prefs.setValue("introduced",True)
         if Wizard(self).exec():
-            self.prefs.setValue("defaultModel","cpu" if self.cpu.isChecked() else "gpu")
+            self.prefs.setValue("defaultModel","cpu" if self.cpu.isChecked() else "direct" if self.direct else "gpu")
             self.status.setText(self.pick("Ready to play","جاهز للعب"))
             return True
         return False
@@ -268,7 +268,7 @@ class Panel(QWidget):
         data = self.store.load(self.game)
         if not self.store.exists(self.game):
             selected = self.prefs.value("defaultModel","")
-            data.update(cpu=selected=="cpu" if selected else self.use_cpu, model=bool(selected))
+            data.update(direct=selected=="direct",cpu=selected=="cpu" if selected else self.use_cpu, model=bool(selected))
         self.monitor.setCurrentIndex(min(data["monitor"],len(self.screens)-1))
         self.mode.setCurrentText(data["mode"])
         for key in ("size","opacity","position"):
@@ -315,6 +315,8 @@ class Panel(QWidget):
     def visibility(self):
         if self.layer:
             self.layer.setVisible(not self.layer.isVisible())
+            if self.journal:
+                self.journal.event("overlay","visibility",visible=self.layer.isVisible())
 
     def toggle(self):
         if self.worker:
@@ -365,7 +367,7 @@ class Panel(QWidget):
                       terms=self.store.load(self.game)["terms"], full=full, once=once,
                       hz=hz, width=width, model=self.model.isChecked(), cpu=self.cpu.isChecked(),
                       region=window if full else band, auto=not self.region and not full)
-        if self.journal or self.auto.isChecked():
+        if self.journal or self.auto.isChecked() or (hit and hit[:2]==(self.game,self.monitor.currentIndex())):
             if not hit or hit[:2]!=(self.game,self.monitor.currentIndex()):
                 self.status.setText(self.pick("Select a detected game window","اختر نافذة لعبة مكتشفة"))
                 self.layer.close()
@@ -387,7 +389,8 @@ class Panel(QWidget):
         self.single.setEnabled(False)
         self.live.setText(self.pick("Stop","إيقاف")+f" · F{self.numbers[0]}")
         self.language.setEnabled(False)
-        self.status.setText(self.pick("Running","تعمل الترجمة"))
+        self.status.setText(self.pick("Translation active","الترجمة نشطة")+
+                            (self.pick(" · Diagnostics active"," · التشخيص نشط") if self.journal else ""))
         self.showMinimized()
         self.worker = threading.Thread(target=self.process, args=(config,), daemon=True)
         QTimer.singleShot(350, self.worker.start)
@@ -417,7 +420,8 @@ class Panel(QWidget):
         if not self.stop.is_set() and self.layer:
             if self.journal:
                 self.journal.event("overlay","submitted" if rows else "cleared",
-                    visible=self.layer.isVisible(),bounds=getattr(rows,"source_rect",None),count=len(rows))
+                    visible=self.layer.isVisible(),bounds=getattr(rows,"source_rect",None),count=len(rows),
+                    source=getattr(rows,"original",""),arabic=[row[0] for row in rows][-10:])
             if self.keep and rows and status != "Scanning" and (self.layer.rows != rows or status == "Scan complete"):
                 self.store.record(self.game,"\n".join(r[0] for r in rows))
             if not rows:

@@ -15,6 +15,7 @@ class Output(list):
         super().__init__(rows)
         self.source_rect = source_rect
         self.detected = detected
+        self.original = ""
 
 
 def band(rows):
@@ -135,6 +136,9 @@ def screen_scan(config, camera, reader, engine, stop, send, pool, stats):
             current = display_blocks(raw_rows)
             if stats:
                 stats.observe("ocr",before)
+            if config.get("journal"):
+                config["journal"].event("ocr","layout",kinds=[content_kind(b["text"]) for b in current[:32]],
+                                        blocks=len(current),mode="screen")
             if not same_screen(blocks,current):
                 generation += 1
                 kinds = {}
@@ -156,6 +160,7 @@ def screen_scan(config, camera, reader, engine, stop, send, pool, stats):
                         stats.observe("block",submitted)
                     visible = Output(output,detected=submitted)
                     visible.kinds = kinds.copy()
+                    visible.original = row["text"] if translated else ""
                     send(visible,"Scan complete" if index==len(blocks) else "Scanning")
                 elif stats:
                     stats.dropped += 1
@@ -225,6 +230,11 @@ def run(config, stop, send):
             translator.chat = stats.timed_chat(translator.chat)
         if config["full"]:
             return screen_scan(config,camera,reader,translator,stop,send,pool,stats)
+        emit = send
+        def send(rows,status):
+            if rows and log:
+                rows.original = last_text
+            emit(rows,status)
         previous = None
         area = config["region"]
         rescan = 0

@@ -52,6 +52,7 @@ class Journal:
                            version=VERSION,started=datetime.now(timezone.utc).isoformat())
         write_json(self.path/"header.json",self.header)
         self.q = queue.Queue(512)
+        self.first_frame = True
         self.drops = 0
         self.failed = False
         self.last_ocr = None
@@ -75,6 +76,8 @@ class Journal:
                     fields["not_painted"] = True
                     severity = "WARNING"
                 self.await_paint = None
+        if self.header["level"]=="Basic" and severity=="INFO" and channel=="ocr":
+            fields = {k:v for k,v in fields.items() if k=="latency_ms"}
         if not self.text:
             fields = {k:v for k,v in fields.items() if k not in FIELDS}
         try:
@@ -135,7 +138,10 @@ class Journal:
                     for old in sorted(self.path.glob("*.png"),key=lambda f:f.stat().st_mtime)[:-12]:
                         old.unlink()
             else:
+                if channel=="overlay" and event=="submitted":
+                    state["display"] = record
                 if channel=="overlay" and event=="cleared":
+                    state.pop("display",None)
                     state.pop("translation",None)
                 if channel=="performance" and event=="queue":
                     state["queue"] = record
