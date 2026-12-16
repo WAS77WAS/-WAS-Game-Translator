@@ -44,6 +44,10 @@ def verify():
         try:
             Overlay.draw_rows(settings,painter)
             assert canvas.pixelColor(width//2,int(height*.67)).alpha()>240
+            settings.viewport = (.05,.1,.55,.6)
+            Overlay.draw_rows(settings,painter)
+            assert canvas.pixelColor(int(.30*width),int(.475*height)).alpha()>0
+            assert canvas.pixelColor(int(.72*width),int(.475*height)).alpha()==0
             settings.rows = Output([("ملاحظة طويلة "*15,.1,.1)]*100)
             settings.rows.kinds = {(.1,.1):"objective"}
             Overlay.draw_rows(settings,painter)

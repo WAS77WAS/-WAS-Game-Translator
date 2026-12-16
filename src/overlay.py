@@ -59,6 +59,7 @@ class Overlay(QWidget):
             painter.fillRect(QRect(round(x*self.width()),round(y*self.height()),
                                    round((r-x)*self.width()),round((b-y)*self.height())),
                              QColor(0,0,0,247))
+        vx,vy,vr,vb = getattr(self,"viewport",(0,0,1,1))
         pages = [[]]
         occupied = []
         for text, x, y in self.rows:
@@ -68,15 +69,17 @@ class Overlay(QWidget):
                 font.setPixelSize(max(14,round(self.font_size*(.68 if long_note else .88 if kind=="alert" else .76))))
                 painter.setFont(font)
                 flags = Qt.AlignRight.value | Qt.TextWordWrap.value
-            w = int(self.width() * (.76 if x is None else .59 if long_note else .34))
-            left = (self.width()-w)//2 if x is None else int(self.width()*x)
+            w = int(self.width() * (.76*(vr-vx) if x is None else .59 if long_note else .34))
+            left = int(((vx+vr)*self.width()-w)/2) if x is None else int(self.width()*x)
             left = min(left, self.width()-w-10)
             box = painter.boundingRect(QRect(0,0,w,self.height()), flags, text)
             while box.height() > self.height()-36 and font.pixelSize()>12:
                 font.setPixelSize(font.pixelSize()-2)
                 painter.setFont(font)
                 box = painter.boundingRect(QRect(0,0,w,self.height()),flags,text)
-            top = int(self.height()*(self.y/100 if y is None else y))
+            top = int(self.height()*(vy+(vb-vy)*self.y/100 if y is None else y))
+            if y is None:
+                top = max(round(vy*self.height())+8,min(top,round(vb*self.height())-box.height()-12))
             rect = QRect(max(8,left), max(8,min(top,self.height()-box.height()-12)),
                          w, box.height()+2)
             for other in sorted(occupied,key=lambda r:r.top()):

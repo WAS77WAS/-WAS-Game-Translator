@@ -18,6 +18,16 @@ class Output(list):
 def band(rows):
     lines = sorted((r for r in rows if re.search("[a-zA-Z]{2}", r["text"])),
                    key=lambda r: r["y"])
+    lines = [r for r in lines if not re.fullmatch(
+        r"\s*(?:(?:fps|gpu|cpu)\s*:?\s*\d+%?|\d+\s*fps)\s*",r["text"],re.I)]
+    # Peripheral HUD elements should not pull focus away from centered captions.
+    centered = [r for r in lines if "right" in r and "x" in r and
+                abs((r["x"]+r["right"])/2-.5)<.21]
+    if centered:
+        # A short continuation may align with the first word of a long line.
+        lines = [r for r in lines if r in centered or any(
+            abs(r.get("x",-1)-c["x"])<.035 and
+            abs(r["y"]-c["y"])<.16 for c in centered)]
     return [r for r in lines[-5:] if lines[-1]["y"] - r["y"] < .38]
 
 
@@ -59,21 +69,31 @@ def translate_caption(engine,source):
 def display_blocks(rows):
     """Combine adjacent wrapped lines for documents, leave menu choices separate."""
     blocks = []
-    for row in rows:
+    for row in sorted(rows,key=lambda r:(r["y"],r["x"])):
         text = row["text"].strip()
         if not text:
             continue
-        if blocks:
-            last = blocks[-1]
+        last = next((block for block in reversed(blocks)
+                     if abs(row["x"]-block["x"])<.035),None)
+        if last:
             gap = row["y"]-last["bottom"]
             if (abs(row["x"]-last["x"])<.035 and -.003<=gap<.023
-                    and last["line_length"]>=44 and len(last["text"])+len(text)<360):
+                    and (last["line_length"]>=44 or
+                         (last["line_length"]>=22 and text[0].islower()
+                          and last["text"][-1] not in ".!?:" and " " in text))
+                    and len(last["text"])+len(text)<360):
                 last.update(text=last["text"]+" "+text,line_length=len(text),
                             bottom=row.get("bottom",row["y"]))
                 continue
         blocks.append(dict(text=text,line_length=len(text),x=row["x"],y=row["y"],
                            bottom=row.get("bottom",row["y"])))
     return blocks
+
+
+def same_screen(before, after):
+    return len(before)==len(after) and all(
+        a["text"]==b["text"] and abs(a["x"]-b["x"])<.008 and abs(a["y"]-b["y"])<.008
+        for a,b in zip(before,after))
 
 
 def content_kind(source):
@@ -90,7 +110,7 @@ def screen_scan(config, camera, reader, engine, stop, send, pool, stats):
     """Translate one block at a time while checking the original screen for changes."""
     area = config["region"]
     active = None
-    key = previous = None
+    previous = None
     blocks = []
     output = []
     generation = index = 0
@@ -109,10 +129,8 @@ def screen_scan(config, camera, reader, engine, stop, send, pool, stats):
             current = display_blocks(reader.read(image,config["width"]))
             if stats:
                 stats.observe("ocr",before)
-            token = tuple((r["text"],round(r["x"],2),round(r["y"],2)) for r in current)
-            if token != key:
+            if not same_screen(blocks,current):
                 generation += 1
-                key = token
                 kinds = {}
                 blocks = current
                 index = 0

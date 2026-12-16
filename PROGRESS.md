@@ -102,4 +102,6 @@ CPU review (docs/meaning-review.md) scores 6, 10, 26, 23 out of 48 in A–D orde
 
 45 local tests passed. Two Windows synthetic OCR sessions on 22368d4, 60 seconds per profile, 466 captures and 94 outputs. Median OCR 16 ms each, no model or game. Diagnostics now distinguish observed model VRAM from system GPU use.
 
-Previous verified remote commit: 40b862a1d77d529ca912500ca79cfc3e06e2313f.
+48 local tests passed. Added HUD filtering, note column grouping, tolerance for small OCR shifts and game-relative subtitle positioning. Preserved left-aligned continuation lines after a mask regression test caught a missing line. Awaiting packaged checks.
+
+Previous verified remote commit: 592e8fbe9e065098d6fb5c96c8b517e8ecde9b93.

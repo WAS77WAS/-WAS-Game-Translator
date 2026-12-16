@@ -306,6 +306,7 @@ class Panel(QWidget):
         hit = detect(self.screens)
         window = (hit[2] if hit and hit[:2] == (self.game,self.monitor.currentIndex())
                   else (0,0,1,1))
+        self.layer.viewport = window
         band = self.region or project(window, GAMES[self.game][0])
         config = dict(hints=PROFILES[self.game]["context"],screen=self.screens[self.monitor.currentIndex()],
                       terms=self.store.load(self.game)["terms"], full=full, once=once,
