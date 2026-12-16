@@ -47,4 +47,6 @@ Use [the Arabic game test](docs/quickstart-ar.md) separately for each PC title. 
 
 Beta 5 (cd30c0f) passed standalone setup, desktop shortcut, installed startup, uninstall and portable self-tests. Both public download hashes matched. Only the verified README was changed on main. [Windows automatic model setup](https://github.com/WAS77WAS/WAS-Game-Translator/actions/runs/49740183732) produced a correct previously unseen Arabic sentence.
 
-Previous verified remote commit: ef6ed4d15bfdbe35075620fc1187cfa315ec3d1d.
+29 tests passed. Real download interrupted after 20 MiB and resumed with HTTP 206, verified digest. Subsequent immediate model lookup failed once. Added bounded service readiness and model registration retries. Beta 6 integration rerun pending.
+
+Previous verified remote commit: 85861d9d2d1348ada633597870cadd7ef3f35ce5.

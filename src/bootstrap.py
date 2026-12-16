@@ -122,6 +122,19 @@ def pull(name, report, stop):
         conn.close()
 
 
+def wait_for_model(name,stop):
+    """The Windows tray app may restart the server after a successful pull."""
+    for delay in (0,1,1,2,3,5,8,10):
+        if stop.wait(delay):
+            raise InterruptedError()
+        try:
+            if name in (tags() or set()):
+                return
+        except (OSError,RuntimeError,http.client.HTTPException):
+            continue
+    raise RuntimeError("Model unavailable")
+
+
 def setup(folder, cpu, report, stop):
     name = MODELS[cpu][0]
     installed = tags()
@@ -134,6 +147,12 @@ def setup(folder, cpu, report, stop):
             report("install",-1)
             # Keep the publisher's wizard visible to the user.
             subprocess.run([str(exe)],check=True)
+        # Give the official desktop process time to bind its loopback port.
+        for _ in range(5):
+            if tags() is not None:
+                break
+            if stop.wait(1):
+                raise InterruptedError()
         if tags() is None and path.is_file():
             subprocess.Popen([str(path),"serve"],creationflags=subprocess.CREATE_NO_WINDOW)
         for _ in range(30):
@@ -152,6 +171,5 @@ def setup(folder, cpu, report, stop):
             except (OSError,http.client.HTTPException,RuntimeError):
                 if delay is None or stop.wait(delay):
                     raise
-    if name not in (tags() or set()):
-        raise RuntimeError("Model unavailable")
+    wait_for_model(name,stop)
     report("ready",100)

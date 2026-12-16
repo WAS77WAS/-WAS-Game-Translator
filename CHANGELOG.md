@@ -31,3 +31,4 @@
 - feat: translate complete navigation objectives and verify installed onboarding
 - test: interrupt a real installer transfer and verify HTTP partial content on resume
 - docs: publish verified setup links, Arabic game checklist and Windows evidence
+- fix: tolerate Ollama startup and delayed Windows model registration

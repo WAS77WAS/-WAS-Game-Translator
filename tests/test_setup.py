@@ -49,3 +49,13 @@ class Setup(unittest.TestCase):
         self.assertEqual(b.gpu(),("RTX 5060 Ti", False))
         video.return_value = "RTX 5060 Ti, 8192, 1500"
         self.assertTrue(b.gpu()[1])
+
+    @patch("bootstrap.tags",side_effect=[None,set(),ConnectionError(),{"qwen3:1.7b"}])
+    def test_delayed_registration_after_restart(self,tags):
+        stop = Mock()
+        stop.wait.return_value = False
+        b.wait_for_model("qwen3:1.7b",stop)
+        self.assertEqual(tags.call_count,4)
+        stop.wait.return_value = True
+        with self.assertRaises(InterruptedError):
+            b.wait_for_model("other",stop)
