@@ -5,3 +5,4 @@
 - feat: add offline Arabic phrases and contextual local Ollama adapter
 - feat: integrate caption detection and transparent Arabic overlay renderer
 - feat: isolate both game profiles and verify Windows desktop pipeline
+- feat: connect display selection, subtitle controls and global hotkeys

@@ -12,3 +12,5 @@ For open vocabulary install [Ollama](https://ollama.com), run `ollama pull qwen3
 Use windowed or borderless display on Windows 10 2004+ or Windows 11. Protected and exclusive fullscreen surfaces may be black. The overlay requires Windows capture exclusion.
 
 With PYTHONPATH set to src, `py -3.12 scripts/desktop_check.py` briefly displays a native test card and checks the translation. Search bands are provisional and can be overridden.
+
+Launch with `py -3.12 src/main.py`. Choose the game and monitor. F9 draws a manual subtitle box while stopped. F6 toggles continuous capture. F7 scans the whole screen once while idle. F8 toggles visibility. F10 toggles subtitles versus full screen while stopped. Check shortcut conflicts before minimizing. Default dictionary mode only handles known phrases. Enable Ollama for dialogue.
