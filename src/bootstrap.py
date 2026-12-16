@@ -7,10 +7,11 @@ from pathlib import Path
 import re
 import subprocess
 import urllib.request
-from version import VERSION
+from update_manager import check
+from model_manager import MODELS
+from performance import prefer_cpu
 
 REPO = "WAS77WAS/WAS-Game-Translator"
-MODELS = {True: ("qwen3:1.7b", "1.4 GB"), False: ("qwen3:4b", "2.5 GB")}
 
 
 def github(path):
@@ -21,14 +22,7 @@ def github(path):
 
 
 def updates():
-    def key(tag):
-        match = re.fullmatch(r"v?(\d+)\.(\d+)\.(\d+)(?:-beta\.(\d+))?", tag)
-        return tuple(int(v or 999999) for v in match.groups()) if match else ()
-    releases = github(REPO+"/releases")
-    choices = [r["tag_name"] for r in releases if not r["draft"]
-               and key(r["tag_name"]) > key(VERSION)
-               and any(a["name"] == "WAS-Game-Translator-Setup.exe" for a in r["assets"])]
-    return max(choices, key=key, default="")
+    return check(github, REPO)
 
 
 def gpu():
@@ -38,7 +32,7 @@ def gpu():
                                           "--format=csv,noheader,nounits"],
                                          timeout=4, text=True, creationflags=subprocess.CREATE_NO_WINDOW)
         name,total,free = output.splitlines()[0].split(", ")
-        return name, int(total) < 6000 or int(free) < 4200
+        return name, prefer_cpu(int(total),int(free))
     except (OSError, ValueError, IndexError, subprocess.SubprocessError):
         return "CPU", True
 

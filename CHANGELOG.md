@@ -34,3 +34,4 @@
 - fix: tolerate Ollama startup and delayed Windows model registration
 - docs: record successful beta 6 recovery, Windows checks and release hashes
 - test: compare offline Arabic models and lock scope to both PC titles
+- refactor: load independent title dictionaries, speaker hints and display profiles

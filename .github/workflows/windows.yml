@@ -26,7 +26,7 @@ jobs:
         env:
           QT_QPA_PLATFORM: windows
         run: python scripts/native_check.py
-      - run: python -m PyInstaller --windowed --onedir --name WAS --add-data "src/ocr.ps1:." src/main.py
+      - run: python -m PyInstaller --windowed --onedir --name WAS --add-data "src/ocr.ps1:." --add-data "src/games:games" src/main.py
       - name: Run packaged OCR and RTL renderer
         run: |
           $process = Start-Process -FilePath .\dist\WAS\WAS.exe -ArgumentList '--self-test' -WindowStyle Hidden -PassThru

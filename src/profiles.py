@@ -1,14 +1,30 @@
 import json
 import sqlite3
 
-COMMON = {"Joel":"جويل", "Ellie":"إيلي", "Tommy":"تومي", "Fireflies":"الفراشات",
-          "Clicker":"النقّار", "infected":"المصابون"}
-GAMES = {
-    "The Last of Us Part I": ((.08,.56,.92,.97), dict(COMMON, Tess="تيس")),
-    "The Last of Us Part II Remastered": ((.07,.54,.93,.98),
-                                          dict(COMMON, Abby="آبي", Dina="دينا")),
-}
-MODES = {"Low": (2, 1100), "Balanced": (4, 1600), "Quality": (5, 2400)}
+from pathlib import Path
+from performance import MODES
+
+
+def load_profiles(root):
+    profiles = {}
+    for path in sorted(root.glob("*/profile.json")):
+        def read(stem):
+            return json.loads((path.parent/(stem+".json")).read_text(encoding="utf-8"))
+        profile = read("profile")
+        for key in ("display","dictionary","context"):
+            profile[key] = read(key)
+        title = profile["title"]
+        if title in profiles:
+            raise ValueError("Duplicate game profile")
+        profiles[title] = profile
+    return profiles
+
+
+PROFILES = load_profiles(Path(__file__).with_name("games"))
+GAMES = {title:(tuple(p["display"]["region"]),p["dictionary"])
+         for title,p in PROFILES.items()}
+COMMON = {k:v for k,v in next(iter(GAMES.values()))[1].items()
+          if all(data[1].get(k)==v for data in GAMES.values())}
 
 
 def parse_terms(text):
@@ -49,15 +65,23 @@ class Settings:
         return self.db.execute("SELECT 1 FROM profiles WHERE game=?", (game,)).fetchone() is not None
 
     def load(self, game):
-        data = dict(size=38, opacity=70, position=80, color="#ffffff",
-                    mode="Balanced", model=False, cpu=False, region=None,
-                    monitor=0, subtitles=True, terms=GAMES[game][1].copy())
+        data = dict(PROFILES[game]["display"], mode="Balanced", model=False, cpu=False,
+                    region=None, monitor=0, subtitles=True, terms=GAMES[game][1].copy())
         row = self.db.execute("SELECT data FROM profiles WHERE game=?", (game,)).fetchone()
         if row:
-            data.update(json.loads(row[0]))
+            saved = json.loads(row[0])
+            # Legacy profiles saved whole dictionaries. Merge new defaults once.
+            if "terms" in saved:
+                saved["terms"] = {**data["terms"], **saved["terms"]}
+                for key in saved.get("removed",[]):
+                    saved["terms"].pop(key,None)
+            saved.pop("removed",None)
+            data.update(saved)
         return data
 
     def save(self, game, settings):
+        if "terms" in settings:
+            settings = dict(settings,removed=sorted(GAMES[game][1].keys()-settings["terms"].keys()))
         with self.db:
             self.db.execute("INSERT OR REPLACE INTO profiles VALUES(?,?)",
                             (game, json.dumps(settings)))

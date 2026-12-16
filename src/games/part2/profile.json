@@ -1,0 +1,6 @@
+{
+  "title": "The Last of Us Part II Remastered",
+  "title_pattern": "The Last of Us Part (?:II|2)(?: Remastered)?",
+  "source": "en",
+  "target": "ar"
+}

@@ -53,4 +53,6 @@ Beta 5 (cd30c0f) passed standalone setup, desktop shortcut, installed startup, u
 
 29 checks and desktop card rerun. Identical eight synthetic captions queued for CPU-only 1.7B and 4B comparison with networking disabled after download.
 
-Previous verified remote commit: 41d0f3f1b24650f2056ddab57a1dc03846e5ade1.
+30 tests passed. Each title has its own profile, dictionary, spoiler-free speaker context and display file. Windows packaging includes both folders. User overrides persist.
+
+Previous verified remote commit: fb87f4cbc5d9d41ab721e29d830c7cca65677853.

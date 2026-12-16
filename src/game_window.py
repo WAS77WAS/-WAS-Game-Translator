@@ -2,15 +2,14 @@
 import ctypes as ct
 from ctypes import wintypes
 import re
-from profiles import GAMES
+from profiles import PROFILES
 
 
 def match_title(title):
     clean = " ".join(title.replace("™","").replace("®","").split())
-    found = re.fullmatch(r"The Last of Us Part (I|II|1|2)(?: Remastered)?(?: v?[0-9.]+)?",
-                         clean, re.I)
-    if found:
-        return list(GAMES)[int(found.group(1).upper() in ("II","2"))]
+    for title,profile in PROFILES.items():
+        if re.fullmatch(profile["title_pattern"]+r"(?: v?[0-9.]+)?", clean, re.I):
+            return title
     return None
 
 
