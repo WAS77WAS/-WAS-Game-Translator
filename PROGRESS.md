@@ -31,4 +31,6 @@ Added offscreen EXE validation for bundled English OCR, Arabic lookup, transpare
 
 14 tests passed. CPU now selects Qwen3 1.7B. Local model retest queued. GPU path keeps 4B. No RTX benchmarks yet.
 
-Previous verified remote commit: 8f42fe181a5cd836c9c17e4c6eab8f01f4828546.
+Added native Windows checks for overlay creation, hiding, display affinity and click-through flags. These do not simulate game input. 14 tests and desktop card passed locally.
+
+Previous verified remote commit: 8ebf19ad692083ff5a573e7ce2c9ca756db9c8af.

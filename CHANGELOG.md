@@ -16,3 +16,4 @@
 - perf: limit fallback capture to the selected pixels and reuse idle DXcam frames
 - perf: discard superseded subtitles and bound inference backlog
 - perf: use lighter CPU inference and filter glossary by caption
+- test: check native Windows overlay visibility and input transparency
