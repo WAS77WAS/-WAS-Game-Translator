@@ -45,3 +45,4 @@
 - feat: paginate crowded overlays and distinguish objectives, alerts and tutorials
 - test: record sustained Windows OCR timings for both synthetic profiles
 - docs: document the two-profile architecture, benchmark limits and verified beta 8 release
+- test: compare two prompt styles on 24 unseen dialogue and UI cases offline

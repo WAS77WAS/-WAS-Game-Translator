@@ -92,4 +92,6 @@ Two 60-second synthetic runs with real English OCR, 463 frames and 92 outputs. M
 
 Release 0.2.0-beta.8 corresponds to 71aa599. Both public assets matched SHA-256. README only updated on main. In-game timing, extended play and RTX 5060 Ti benchmarks remain open.
 
-Previous verified remote commit: 20dde09b2073c04b1122cf8f3d1a93778bbc9844.
+39 regression checks passed. Added 24 original meaning probes and four isolated CPU runs. Results require contextual Arabic review before a routing decision.
+
+Previous verified remote commit: 53f63e13b408031200abafff3580b61c30c02057.
