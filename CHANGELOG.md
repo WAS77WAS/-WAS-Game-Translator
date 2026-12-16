@@ -4,3 +4,4 @@
 - feat: recognize English caption lines and coordinates with Windows OCR
 - feat: add offline Arabic phrases and contextual local Ollama adapter
 - feat: integrate caption detection and transparent Arabic overlay renderer
+- feat: isolate both game profiles and verify Windows desktop pipeline
