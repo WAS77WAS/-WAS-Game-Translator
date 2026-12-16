@@ -36,3 +36,4 @@
 - test: compare offline Arabic models and lock scope to both PC titles
 - refactor: load independent title dictionaries, speaker hints and display profiles
 - feat: isolate dialogue memory and pass explicit speaker and addressee hints
+- test: compare instruction-tuned 4B against both baseline models

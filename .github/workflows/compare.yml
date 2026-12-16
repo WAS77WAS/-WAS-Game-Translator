@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        model: ["qwen3:1.7b", "qwen3:4b"]
+        model: ["qwen3:1.7b", "qwen3:4b-instruct","qwen3:4b"]
     steps:
       - uses: actions/checkout@v4
       - name: Prepare isolated local model

@@ -57,4 +57,6 @@ Beta 5 (cd30c0f) passed standalone setup, desktop shortcut, installed startup, u
 
 32 tests passed. Known speaker labels, explicit vocatives, common inflections, fear, sadness, sarcasm and anger fixtures covered. Missing labels remain ambiguous. No future story data supplied.
 
-Previous verified remote commit: c2f485fe95edd1a2885fd146b82c109a6c4849d8.
+First network-isolated run: 1.7B median 0.995s and 3/8 word probes. Original 4B produced no accepted output on eight prompts. Investigating instruction-specific weights and token budget. Lexical probes are not an accuracy percentage.
+
+Previous verified remote commit: 79771a86ee831049ec615e7ba2694ad7b332dbfd.
