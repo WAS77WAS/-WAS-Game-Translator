@@ -17,3 +17,4 @@
 - perf: discard superseded subtitles and bound inference backlog
 - perf: use lighter CPU inference and filter glossary by caption
 - test: check native Windows overlay visibility and input transparency
+- fix: preserve the distinction between locked and closed in Arabic

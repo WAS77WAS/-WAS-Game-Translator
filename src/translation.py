@@ -5,6 +5,10 @@ import re
 from collections import OrderedDict, deque
 
 PHRASES = {
+    "the door is locked.": "الباب مقفل.",
+    "the door is closed.": "الباب مغلق.",
+    "locked": "مقفل", "unlocked": "غير مقفل",
+    "it's locked.": "إنه مقفل.", "it's closed.": "إنه مغلق.",
     "i'm sorry.": "أعتذر.", "i'm scared.": "أشعر بالخوف.",
     "i'm here.": "أنا هنا.", "it's okay.": "لا بأس.",
     "we need to go.": "علينا أن نذهب.", "i don't know.": "لا أدري.",

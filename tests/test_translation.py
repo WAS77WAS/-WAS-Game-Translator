@@ -53,3 +53,8 @@ class Offline(unittest.TestCase):
         self.assertEqual(request["model"],"qwen3:1.7b")
         self.assertEqual(request["options"]["num_gpu"],0)
         self.assertEqual(json.loads(request["messages"][1]["content"])["glossary"],{"Ellie":"إيلي"})
+
+    def test_lock_distinction(self):
+        t = Translator({}, False)
+        self.assertEqual(t.translate("The door is locked."), "الباب مقفل.")
+        self.assertEqual(t.translate("The door is closed."), "الباب مغلق.")
