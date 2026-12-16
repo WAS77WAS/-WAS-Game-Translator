@@ -28,5 +28,5 @@ jobs:
           docker stop engine
           docker run -d --network none --name offline -v weights:/root/.ollama ollama/ollama
           sleep 4
-          docker run --rm --network container:offline -v "$PWD:/app:ro" -w /app -e PYTHONPATH=src python:3.12-slim python -u scripts/meaning.py "$MODEL" "$STYLE"
+          docker run --rm --network container:offline -v "$PWD:/app:ro" -w /app -e PYTHONPATH=src python:3.12-slim python -u scripts/meaning.py "$MODEL" "$STYLE" holdout
           docker stats offline --no-stream

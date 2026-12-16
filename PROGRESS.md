@@ -104,4 +104,6 @@ CPU review (docs/meaning-review.md) scores 6, 10, 26, 23 out of 48 in A–D orde
 
 48 local tests passed. Added HUD filtering, note column grouping, tolerance for small OCR shifts and game-relative subtitle positioning. Preserved left-aligned continuation lines after a mask regression test caught a missing line. Awaiting packaged checks.
 
-Previous verified remote commit: 592e8fbe9e065098d6fb5c96c8b517e8ecde9b93.
+Retained the 24-case suite and added a separate 16-item holdout including a coat/jacket gender contrast and whole clauses. Log request count to distinguish model calls from rule hits. Windows packaging tracked at 49771768689.
+
+Previous verified remote commit: 4bf871e3b0cb217b5b6d0b4be9cb9ba46fbff318.

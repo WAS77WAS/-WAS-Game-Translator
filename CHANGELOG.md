@@ -51,3 +51,4 @@
 - feat: resolve object references and emotional polarity from explicit dialogue cues
 - feat: show session latency and record selected Ollama model residency separately
 - feat: anchor captions to the game window and stabilize multi-column OCR for beta 9
+- test: separate 16 fresh dialogue and screen probes from tuned regression examples
