@@ -96,4 +96,6 @@ Release 0.2.0-beta.8 corresponds to 71aa599. Both public assets matched SHA-256.
 
 41 tests passed. Rechecked frames on inference completion, isolated context per in-flight request, and verified that a known caption displays before a blocked model returns.
 
-Previous verified remote commit: fe8bd3372dad5e3508d45db66b6fad3ce9cfb7ef.
+CPU review (docs/meaning-review.md) scores 6, 10, 26, 23 out of 48 in A–D order. Neither model approved as final. No GPU inference measured.
+
+Previous verified remote commit: 22368d41a9e756afc7ec02b3d4d5d791746fa908.
