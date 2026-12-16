@@ -40,4 +40,6 @@ Isolated integration job added for real Ollama download and installation, CPU mo
 
 23 tests passed. Two title fixtures, browser exclusion, coordinate projection and subtitle focus tested. Matching a visible title selects its display. F9 remains available. Real game titles and cutscenes unverified.
 
-Previous verified remote commit: ae1cb950fd01f2bb62201e547152179672631664.
+25 tests passed. Model context includes up to three English and Arabic pairs. Suppresses repeated lines, obvious explanations and altered numbers. Semantic accuracy still requires human review.
+
+Previous verified remote commit: ffe92323e1389ee3f40a264c2d0d4e64a7f8e6d0.

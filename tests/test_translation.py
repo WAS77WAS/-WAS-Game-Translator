@@ -75,3 +75,21 @@ class Offline(unittest.TestCase):
         self.assertEqual(t.translate(question), "هل يمكنك فتحه؟")
         t.reset_scene()
         self.assertFalse(t.translate(question))
+
+    def test_context_pairs_and_numbers(self):
+        requests = []
+        def chat(request):
+            requests.append(json.loads(request["messages"][1]["content"]))
+            return "الغرفة ٣"
+        t = Translator({},chat=chat)
+        t.translate("The window is broken.")
+        self.assertEqual(t.translate("Room 3"),"الغرفة ٣")
+        self.assertEqual(requests[0]["prior_arabic"],["النافذة مكسورة."])
+        self.assertEqual(t.translate("Room 4"),"")
+        t.reset_scene()
+        self.assertFalse(t.arabic)
+
+    def test_no_commentary(self):
+        from translation import clean_output
+        self.assertFalse(clean_output("Relax","الترجمة: اهدأ"))
+        self.assertEqual(clean_output("Relax","اهدأ\nاهدأ"),"اهدأ")
