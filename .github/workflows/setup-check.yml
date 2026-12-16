@@ -1,0 +1,20 @@
+name: Verify optional local engine
+on:
+  push:
+    paths: ['src/bootstrap.py', 'scripts/engine_check.py', '.github/workflows/setup-check.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  setup:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the verified official Ollama release on the temporary runner
+        run: python scripts/engine_check.py

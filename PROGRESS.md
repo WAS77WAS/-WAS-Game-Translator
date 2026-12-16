@@ -36,4 +36,6 @@ Packaging milestone. 17 local tests plus desktop card passed. Fresh runner insta
 
 Beta 2 adds first-run consent, GPU-aware defaults, retry and progress per model layer, and manual release checks. Installer uses publisher UI. Live setup still needs verification.
 
-Previous verified remote commit: 32f000aef7eccc95005fd7f545cc4c215780855e.
+Isolated integration job added for real Ollama download and installation, CPU model pull, cached startup, translation and update lookup. No software installed on the user's device.
+
+Previous verified remote commit: b86d585e7318fb6d73725c0e671a8747e9cc70b4.
