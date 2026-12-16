@@ -12,3 +12,7 @@ outputs/
 *.png
 *.jpg
 *.exe
+
+Logs/
+WAS-Diagnostics*.zip
+WAS-Diagnostics*.json

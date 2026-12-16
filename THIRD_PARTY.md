@@ -10,3 +10,5 @@ Windows beta for x64. See Notices/versions.txt for the exact build and upstream 
 - Ollama (MIT) and Qwen3 1.7B and 4B (Apache 2.0) are separate, optional downloads, not redistributed here. https://github.com/ollama/ollama/blob/main/LICENSE and https://huggingface.co/Qwen/Qwen3-1.7B and https://huggingface.co/Qwen/Qwen3-4B
 
 No game files or game dialogue corpus are included.
+
+TranslateGemma 4B is an optional, separately downloaded experiment. No Google weights are included in the installer or portable archive. Review the [model card](https://huggingface.co/google/translategemma-4b-it) and [Gemma terms](https://gemma.ai/resources/terms/) before selecting it. Gemma 3 was evaluated on a temporary runner only.

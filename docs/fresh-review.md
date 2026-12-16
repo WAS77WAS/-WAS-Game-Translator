@@ -157,3 +157,22 @@ One pass per runner cannot establish speed differences or GPU performance. Trans
 - C — أنا أُعَدّ لك، لكنه لم يُسَلَّم.
 - G — "لم يَدِينْكَ، يا لَهث!"
 - B — أنا أُدينك شيءًا.
+
+## Development regression replay
+
+Ran scripts/meaning.py fixtures through the actual application translator with inference disabled on both 174e36a and 3b566cb. Rules alone produced 13/40 and 23/40 nonempty outputs respectively. This measures reviewed coverage. For the ten newly covered cases, below is a separate assistant judgement using the earlier C column as a historical 4B reference. The previous outputs are archived in meaning-review.md. We did not rerun the old model for this comparison.
+
+|Set and case|Prior C|Current rule|Output|Observation|
+|---|---:|---:|---|---|
+|24 × 7|1|2|أجل، وكأنّ الأمر نجح في المرة الماضية!|Explicit irony in response to exaggerated praise|
+|24 × 8|0|2|يا لسوء حظي! ها هو المطر يعود.|Rain and exasperation restored|
+|24 × 9|1|1|ليتني ودّعت.|Clear regret, farewell still elliptical|
+|24 × 10|2|2|لا أصدّق أنك عدت من أجلي.|Disbelief and beneficiary|
+|24 × 11|1|2|إن توقفت عن الكلام فسأبكي.|Natural conditional, same speaker|
+|24 × 12|2|2|لا تقل لي أن أهدأ!|Protest preserved|
+|24 × 15|2|2|لا يمكننا العودة بعد.|Group and time preserved|
+|24 × 19|2|2|وأنا أيضًا لم أسمع شيئًا.|Agreement and prior action|
+|24 × 20|1|2|لم أعد أخاف.|Change over time resolved|
+|16 × 4|1|2|آبي: أكره أن أبقى وحدي.|Idiomatic solitude with label|
+
+These ten tuned cases score 13/20 versus 19/20 on that rubric. Selection by rule coverage favors this build. Do not extrapolate to arbitrary dialogue. New probes above remain separate. Human review with game footage is pending.

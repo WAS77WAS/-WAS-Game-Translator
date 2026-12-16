@@ -136,3 +136,5 @@ Blind CPU comparison 49793309225 scored 25, 13, 0, 17 / 36 in T C G B order. No 
 66 tests including crop and FPS export, OCR spacing, crash recovery and privacy. Real Qwen 1.7B install, activation and repair passed on Windows 49794275255. Rule-only coverage rose from 13/40 to 23/40 prior examples, not a generalization score. Previous verified head 772bb902c46492a7d054cbbc6b85cc661cd06034.
 
 66 tests, one platform skip. Added event alignment and initial game focus wait. Developer timing harness ready. Verify beta 11 packaging, SHA-256 and live game behavior separately. Previous verified head 59cee019129fd8aae8f4c2d32f5eef482620f0c5.
+
+Six mocked pipeline-to-ZIP combinations passed. Measured Detailed vs disabled CPU time in scripts/log_cost.py and documented limits. Known cases with newly added rules scored 19/20 versus 13/20 historical model, selected subset only. Previous verified head 3b566cbddc97f8dccd584f4501100158812bbae3.

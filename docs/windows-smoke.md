@@ -48,3 +48,11 @@ try:
 finally:
  r.close()
 ```
+
+## Beta 11 diagnostics evidence
+
+- Windows hosted [model setup](https://github.com/WAS77WAS/WAS-Game-Translator/actions/runs/49794275255) resumed the official installer after 20 MiB, installed Ollama, pulled Qwen3 1.7B and produced Arabic after activation and repair. Repair was a verification pull on an installed model, not recovery of deliberately corrupted weights.
+- Linux 3.12 regression suite included an abruptly exited process, interrupted-session recognition, JSONL rotation, suppression of sensitive strings, developer PNG opt-in and manual FPS export. A separate synthetic integration check passed six profile × level combinations with mocked game focus, capture and OCR. This does not verify live capture or shortcut availability.
+- scripts/log_cost.py at 5 events per second for ten seconds per condition, single Linux trial with generated English lines, offline rules, no capture or actual rendering. Disabled vs Detailed process CPU 23.73 vs 48.58 ms including the logging worker. Median foreground duration 0.091 vs 0.156 ms. P95 2.031 vs 0.244 ms, too few samples to interpret tails. No game FPS, GPU or long-session result.
+- Two rotating 2 MiB event segments with a possible last-record overrun, 512 pending events and up to 12 small PNGs per session. Archives and marked records may be larger than raw segments. Five most recent sessions retained during normal operation. Older interrupted sessions receive a 24-hour grace period. New sessions can evict older reports. Copy important ZIPs elsewhere. Abrupt shutdown can lose queued events. An incomplete session does not prove a crash.
+- Timestamps use UTC Unix seconds. A paint callback is not proof of pixel visibility in exclusive fullscreen. Missing frames, exact physical display time, independent game CPU, engine CPU and GPU execution split, and confidence unavailable from Windows OCR cannot be inferred. No true dropped-frame count, only observed skipped frames and stale results. A matching title and client bounds do not prove that another window never obscures the game. Avoid overlays with personal information.
