@@ -126,3 +126,5 @@ Reviewed all 40 prior cases. 52 tests on Linux, one Windows skip. CPU comparison
 Blind CPU comparison 49793309225 scored 25, 13, 0, 17 / 36 in T C G B order. No final model or GPU claim. Local 500-event synthetic burst showed 0 dropped, median enqueue 0.931 microseconds, p95 11.177 microseconds. Excludes writer cost and game FPS. Previous verified head 9cf70bc697db1e89900b88a241388bd6cd1a1381.
 
 62 tests with one platform skip. Model allowlist, offline reuse, verified response path, repair by re-pull without deletion and throughput events. Windows model integration pending. Previous verified head a2b326900513047630a8c45f6f8b1c88787c441f.
+
+62 tests with one skip. Added model manager with speed, layer progress, consent, retry, repair and test-before-activation. Auto start opt-in on detection with automatic region. Hosted Windows UI check pending. Previous verified head f38d895ee104b0933fc42f1a435bc5da0920fe2f.

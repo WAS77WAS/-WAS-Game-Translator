@@ -201,6 +201,8 @@ def run(config, stop, send):
         reader = Reader()
         translator = Translator(config["terms"], config["model"], cpu=config["cpu"],
                                 hints=config.get("hints"))
+        if config.get("model_name"):
+            translator.model_name = config["model_name"]
         if stats and config["model"]:
             translator.chat = stats.timed_chat(translator.chat)
         if config["full"]:

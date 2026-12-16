@@ -25,81 +25,154 @@ class Task(QThread):
 
 
 class Wizard(QDialog):
-    def __init__(self, panel):
+    def __init__(self,panel):
         super().__init__(panel)
+        from PySide6.QtWidgets import QComboBox,QGridLayout
+        from model_manager import CATALOG,MODELS
         self.panel = panel
         self.task = None
-        self.cpu = panel.cpu.isChecked()
         self.ar = panel.ar
-        self.setMinimumWidth(410)
-        self.setWindowTitle(self.tr2("Local translation","الترجمة المحلية"))
+        self.tr2 = panel.pick
+        self.setWindowTitle(self.tr2("AI Model Manager","إدارة نماذج الذكاء الاصطناعي"))
         layout = QVBoxLayout(self)
-        name,size = bootstrap.MODELS[self.cpu]
-        info = self.tr2(
-            f"Use {name} · about {size}. If missing, WAS also downloads and opens the official Ollama installer from GitHub. The wizard asks before installing. Internet is needed for setup only. No screen content is uploaded. You can skip and use the limited dictionary.",
-            f"النموذج {name} بحجم تقريبي {size}. إذا لم يكن Ollama مثبتًا، سيُنزّل البرنامج مثبّته الرسمي من GitHub ويفتحه لتأكيد التثبيت. يحتاج الإعداد إلى الإنترنت مرة واحدة. لا تُرفع صور الشاشة. يمكنك الاكتفاء بالقاموس المحدود.")
-        label = QLabel(info)
-        label.setWordWrap(True)
-        layout.addWidget(label)
-        self.status = QLabel(panel.device)
-        self.status.setWordWrap(True)
+        gpu,total,free = bootstrap.adapter()
+        self.best = MODELS[bootstrap.prefer_cpu(total,free)][0]
+        self.combo = QComboBox()
+        for name,size in CATALOG.items():
+            self.combo.addItem(f"{name} · {size}",name)
+        self.combo.setCurrentIndex(self.combo.findData(panel.selected_model()))
+        self.info = QLabel()
+        self.info.setWordWrap(True)
+        self.status = QLabel()
         self.status.setTextFormat(Qt.PlainText)
-        layout.addWidget(self.status)
+        self.status.setWordWrap(True)
         self.bar = QProgressBar()
-        self.bar.setValue(0)
-        layout.addWidget(self.bar)
-        self.go = QPushButton(self.tr2("Agree and set up","أوافق وابدأ الإعداد"))
-        self.go.clicked.connect(self.start)
-        layout.addWidget(self.go)
-        self.skip = QPushButton(self.tr2("Later","لاحقًا"))
-        self.skip.clicked.connect(self.reject)
-        layout.addWidget(self.skip)
+        self.rate = QLabel()
+        layout.addWidget(QLabel(self.tr2("Recommended · ","الموصى به · ")+self.best))
+        layout.addWidget(QLabel(gpu+(f" · VRAM {free}/{total} MiB "+self.tr2("free","متاحة") if total else "")))
+        for w in (self.combo,self.info,self.status,self.bar,self.rate):
+            layout.addWidget(w)
+        self.setMinimumWidth(470)
+        grid = QGridLayout()
+        layout.addLayout(grid)
+        self.buttons = {}
+        for i,(action,en,ar) in enumerate([
+                ("best","Download recommended model","تنزيل النموذج الموصى به"),
+                ("download","Download model","تنزيل النموذج"),
+                ("activate","Activate model","تفعيل النموذج"),
+                ("test","Test model","اختبار النموذج"),
+                ("pause","Pause download","إيقاف التنزيل مؤقتًا"),
+                ("resume","Resume download","استكمال التنزيل"),
+                ("retry","Retry download","إعادة محاولة التنزيل"),
+                ("repair","Repair model","إصلاح النموذج"),
+                ("remove","Remove model","حذف النموذج"),
+                ("close","Close","إغلاق")]):
+            b = QPushButton(self.tr2(en,ar))
+            b.clicked.connect(lambda checked=False,a=action:self.start(a))
+            self.buttons[action] = b
+            grid.addWidget(b,i//2,i%2)
+        self.buttons["pause"].setEnabled(False)
+        self.combo.currentIndexChanged.connect(self.refresh)
+        self.refresh()
 
-    def tr2(self,en,ar):
-        return ar if self.ar else en
+    def refresh(self):
+        from model_manager import CATALOG,DIRECT,MODELS
+        name = self.combo.currentData()
+        size = CATALOG[name]
+        try:
+            present = name in (bootstrap.tags() or set())
+        except Exception:
+            present = False
+        active = name==self.panel.selected_model() and self.panel.model.isChecked() and present
+        self.status.setText(self.tr2("Active","مفعّل") if active else
+            self.tr2("Installed","مثبّت") if present else self.tr2("Not installed or engine offline","غير مثبّت أو المحرك غير متاح"))
+        route = "CPU" if name==MODELS[True][0] else "GPU / CPU"
+        self.info.setText(f"{route} · "+self.tr2(
+            f"Download and estimated weight storage {size}. Allow extra disk and runtime memory for Ollama and context. Actual memory varies.",
+            f"التنزيل ومساحة الأوزان التقديرية {size}. يلزم حيز إضافي للمحرك والسياق. تختلف الذاكرة الفعلية.")+
+            (self.tr2(" Experimental. Single line only, no previous turns."," تجريبي. يترجم الجملة دون الحوار السابق.") if name==DIRECT else ""))
 
-    def start(self):
-        self.skip.setText(self.tr2("Pause","إيقاف مؤقت"))
-        self.go.setEnabled(False)
-        self.update_status("check",-1)
-        self.task = Task(self,lambda report,stop:
-                         bootstrap.setup(self.panel.folder,self.cpu,report,stop))
+    def start(self,action):
+        if action=="close":
+            return self.reject()
+        if action=="pause":
+            if self.task:
+                self.task.stop.set()
+                self.status.setText(self.tr2("Stopping after current step","بانتظار انتهاء الخطوة الحالية"))
+            return
+        if action=="best":
+            self.combo.setCurrentIndex(self.combo.findData(self.best))
+            action="download"
+        if action in ("retry","resume"):
+            action="download"
+        self.name = self.combo.currentData()
+        if action in ("download","repair","remove"):
+            ask = self.tr2("Remove shared local weights?","حذف أوزان النموذج المشتركة محليًا؟") if action=="remove" else self.tr2(
+                "Allow downloading the selected model and opening the official Ollama installer if needed? Old models will be kept.",
+                "هل توافق على تنزيل النموذج وفتح مثبّت Ollama الرسمي عند الحاجة؟ ستبقى النماذج السابقة.")
+            if QMessageBox.question(self,"WAS",self.combo.currentText()+"\n"+ask)!=QMessageBox.Yes:
+                return
+        self.action = action
+        self.combo.setEnabled(False)
+        for key,b in self.buttons.items():
+            b.setEnabled(key=="pause" and action in ("download","repair"))
+        self.rate.clear()
+        self.update_status("preparing",-1)
+        self.task = Task(self,lambda report,stop: bootstrap.remove_model(self.name)
+            if action=="remove" else bootstrap.prepare(self.panel.folder,self.name,report,stop,action))
         self.task.progress.connect(self.update_status)
-        self.task.failed.connect(self.error)
-        self.task.finished.connect(self.finish_task)
+        self.task.result.connect(self.success)
+        self.task.failed.connect(self.failure)
+        self.task.finished.connect(self.done_task)
         self.task.start()
 
     def update_status(self,phase,value):
-        self.phase = phase
-        states = {"check":("Checking…","جارٍ التحقق…"),
-                  "install":("Finish the Ollama installer","أكمل خطوات مثبّت Ollama"),
-                  "download":("Ollama download","تنزيل Ollama"),
-                  "layer":("Current model layer","الجزء الحالي من النموذج"),
-                  "ready":("Ready offline","جاهز دون إنترنت")}
-        self.bar.setRange(0,100 if value >= 0 else 0)
+        if phase=="speed":
+            self.rate.setText(f"{value/1024:.2f} MiB/s")
+            return
+        labels = {"preparing":("Preparing model","تجهيز النموذج"),
+                  "download":("Downloading Ollama","تنزيل Ollama"),
+                  "install":("Finish Ollama installation","أكمل تثبيت Ollama"),
+                  "layer":("Downloading model · current layer","تنزيل النموذج · الجزء الحالي"),
+                  "testing":("Testing model","اختبار النموذج"),
+                  "tested":("Test completed","اكتمل الاختبار")}
+        self.bar.setRange(0,100 if value>=0 else 0)
         self.bar.setValue(max(0,value))
-        self.status.setText(self.tr2(*states[phase]))
+        self.status.setText(self.tr2(*labels[phase]))
 
-    def error(self,message):
-        self.phase = "error"
-        self.status.setText(self.tr2("Setup paused. ","توقف الإعداد. ")+message)
+    def failure(self,message):
+        self.bar.setRange(0,100)
+        self.status.setText(self.tr2("Paused or failed · ","توقف أو فشل · ")+message[:120])
 
-    def finish_task(self):
-        if self.phase == "ready":
+    def success(self,value):
+        from model_manager import MODELS,DIRECT
+        self.bar.setRange(0,100)
+        if self.action=="remove":
+            if self.panel.selected_model()==self.name:
+                self.panel.model.setChecked(False)
+                self.panel.save()
+            self.refresh()
+        elif self.action=="test":
+            self.status.setText(self.tr2("Sample · ","عينة · ")+value)
+        elif not self.task.stop.is_set():
+            self.panel.cpu.setChecked(self.name==MODELS[True][0])
+            self.panel.direct = self.name==DIRECT
             self.panel.model.setChecked(True)
             self.panel.save()
+            self.panel.labels()
+            self.activated = True
+
+    def done_task(self):
+        if getattr(self,"activated",False):
             self.accept()
             return
-        self.go.setEnabled(True)
-        self.go.setText(self.tr2("Resume","استكمال"))
-        self.skip.setEnabled(True)
-        self.skip.setText(self.tr2("Close","إغلاق"))
+        self.combo.setEnabled(True)
+        for key,b in self.buttons.items():
+            b.setEnabled(key!="pause")
 
     def reject(self):
         if self.task and self.task.isRunning():
             self.task.stop.set()
-            self.skip.setEnabled(False)
-            self.status.setText(self.tr2("Finishing current step…","بانتظار انتهاء الخطوة الحالية…"))
             return
         super().reject()
 

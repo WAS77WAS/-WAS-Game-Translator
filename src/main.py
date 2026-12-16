@@ -4,7 +4,7 @@ import threading
 from PySide6.QtCore import QSettings, QLocale
 from PySide6.QtWidgets import QHBoxLayout, QScrollArea
 from bootstrap import gpu, tags
-from model_manager import MODELS
+from model_manager import MODELS,DIRECT
 from diagnostics import Metrics, export
 from PySide6.QtWidgets import QFileDialog, QMessageBox
 from wizard import Wizard, check_updates
@@ -101,6 +101,10 @@ class Panel(QWidget):
         self.reset_area = form.itemAt(form.rowCount()-1,QFormLayout.SpanningRole).widget()
         self.form = form
         self.setup_button = button("Set up", self.configure, form)
+        self.auto = QCheckBox()
+        self.auto.setChecked(self.prefs.value("auto",False,type=bool))
+        self.auto.toggled.connect(lambda value:self.prefs.setValue("auto",value))
+        form.addRow(self.auto)
         self.advanced = button("Preferences",lambda: edit(self),form)
         self.numbers = list(map(int,self.prefs.value("keys","6,7,8,9,10").split(",")))
         self.live = button("Start · F6", self.toggle)
@@ -158,6 +162,16 @@ class Panel(QWidget):
             self.games.setCurrentText(hit[0])
             self.monitor.setCurrentIndex(hit[1])
             self.status.setText(self.pick("Detected · ","تم اكتشاف ")+hit[0])
+            if self.auto.isChecked() and self.isVisible() and not self.region:
+                if self.model.isChecked():
+                    try:
+                        if self.selected_model() not in (tags() or set()):
+                            self.status.setText(self.pick("Set up the model first","أعدّ النموذج أولًا"))
+                            self.matched = hit
+                            return
+                    except Exception:
+                        return
+                self.start(False)
         self.matched = hit
 
     def pick(self,en,ar):
@@ -190,10 +204,16 @@ class Panel(QWidget):
         self.export_button.setText(self.pick("Save diagnostic report","حفظ تقرير التشخيص"))
         self.form.labelForField(self.fps_before).setText(self.pick("Manual FPS before","الإطارات قبل · يدوي"))
         self.form.labelForField(self.fps_after).setText(self.pick("Manual FPS during","الإطارات أثناء · يدوي"))
+        self.auto.setText(self.pick("Auto start on detection","تشغيل تلقائي عند اكتشاف اللعبة"))
+        self.setup_button.setText(self.pick("AI Model Manager","إدارة نماذج الذكاء الاصطناعي"))
+        self.model.setText("Ollama · "+("TranslateGemma" if self.direct else "Qwen3"))
         self.advanced.setText(self.pick("Glossary, shortcuts and history","القاموس والاختصارات والسجل"))
         for widget,index in ((self.live,0),(self.single,1),(self.hide_button,2),(self.subtitles,4)):
             widget.setText(widget.text().split(" · F")[0]+f" · F{self.numbers[index]}")
         self.set_region(self.region)
+
+    def selected_model(self):
+        return DIRECT if self.direct and not self.cpu.isChecked() else MODELS[self.cpu.isChecked()][0]
 
     def configure(self):
         if self.worker:
@@ -201,7 +221,7 @@ class Panel(QWidget):
         self.prefs.setValue("introduced",True)
         if Wizard(self).exec():
             self.prefs.setValue("defaultModel","cpu" if self.cpu.isChecked() else "gpu")
-            self.status.setText(self.pick("Ready offline","جاهز دون إنترنت"))
+            self.status.setText(self.pick("Ready to play","جاهز للعب"))
             return True
         return False
 
@@ -209,7 +229,7 @@ class Panel(QWidget):
         self.store.save(self.game, dict(monitor=self.monitor.currentIndex(),
             size=self.size.value(), opacity=self.opacity.value(),
             position=self.position.value(), mode=self.mode.currentText(),
-            model=self.model.isChecked(), cpu=self.cpu.isChecked(), color=self.color,
+            model=self.model.isChecked(), direct=self.direct, cpu=self.cpu.isChecked(), color=self.color,
             subtitles=self.subtitles.isChecked(), mask=self.mask.isChecked(), region=self.region, terms=self.terms, keep=self.keep))
 
     def load(self):
@@ -226,6 +246,8 @@ class Panel(QWidget):
             getattr(self,key).setValue(data[key])
         for key in ("model","cpu","subtitles","mask"):
             getattr(self,key).setChecked(data[key])
+        self.direct = data.get("direct",False)
+        self.model.setText("Ollama · "+("TranslateGemma" if self.direct else "Qwen3"))
         self.terms = data["terms"]
         self.keep = data.get("keep",False)
         self.color = data["color"]
@@ -288,7 +310,7 @@ class Panel(QWidget):
                 installed = tags() or set()
             except Exception:
                 installed = set()
-            if MODELS[self.cpu.isChecked()][0] not in installed and not self.configure():
+            if self.selected_model() not in installed and not self.configure():
                 return
         self.save()
         if self.layer:
@@ -308,7 +330,7 @@ class Panel(QWidget):
                   else (0,0,1,1))
         self.layer.viewport = window
         band = self.region or project(window, GAMES[self.game][0])
-        config = dict(hints=PROFILES[self.game]["context"],screen=self.screens[self.monitor.currentIndex()],
+        config = dict(model_name=self.selected_model(),hints=PROFILES[self.game]["context"],screen=self.screens[self.monitor.currentIndex()],
                       terms=self.store.load(self.game)["terms"], full=full, once=once,
                       hz=hz, width=width, model=self.model.isChecked(), cpu=self.cpu.isChecked(),
                       region=window if full else band, auto=not self.region and not full)

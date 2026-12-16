@@ -69,3 +69,4 @@
 - feat: persist consent-gated diagnostic events and recover incomplete sessions into offline ZIP reports
 - docs: grade all 72 raw Arabic responses for meaning and response time
 - feat: test local inference before activation and add opt-in TranslateGemma backend
+- feat: manage and test local models in Arabic or English and opt into profile auto start
