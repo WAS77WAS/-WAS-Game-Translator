@@ -9,3 +9,4 @@
 - test: measure duplicate suppression and check two positioned menu entries
 - ci: add Windows panel smoke test and portable build workflow
 - docs: add Arabic setup and troubleshooting guide
+- docs: record successful Windows CI and identify untested portable build
