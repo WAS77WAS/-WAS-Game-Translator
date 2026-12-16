@@ -51,6 +51,20 @@ def reviewed(text, terms, genders):
 
 def contextual(phrase, previous, gender):
     """Resolve only explicit antecedents and complete clauses."""
+    suffixes = {"you":"ك","him":"ه","her":"ها","them":"هم"}
+    intent = re.fullmatch(r"i ((?:didn't|did not) mean|never meant) to (scare|hurt|worry|upset|wake) (you|him|her|them)([.!]?)",phrase)
+    if intent:
+        verb = {"scare":"أخيف","hurt":"أؤذي","worry":"أقلق","upset":"أزعج","wake":"أوقظ"}[intent[2]]
+        emphasis = " قط" if intent[1]=="never meant" else ""
+        return f"لم أقصد{emphasis} أن {verb}{suffixes[intent[3]]}{intent[4]}"
+    regret = re.fullmatch(r"(i|we) should(?:'ve| have) listened to (you|him|her|them)([.!]?)",phrase)
+    if regret:
+        subject = "عليّ أن أصغي" if regret[1]=="i" else "علينا أن نصغي"
+        return f"كان {subject} إلي{suffixes[regret[2]]}{regret[3]}"
+    garment = re.fullmatch(r"try (?:on )?(?:this|the) (coat|shirt|dress|jacket|hat)[.!]?",previous.casefold())
+    if garment and phrase in {"it won't fit.","it won't fit","it won't fit!"}:
+        verb = "تناسب" if garment[1] in {"jacket","hat"} else "يناسب"
+        return "لن "+verb+"ني"+("!" if phrase.endswith("!") else ".")
     question = re.fullmatch(r"where(?:'s| is) the (\w+)\?", previous.casefold().replace("’","'"))
     if question and question[1] in OBJECTS:
         suffix = "ه" if question[1] in {"key","notebook","flashlight"} else "ها"

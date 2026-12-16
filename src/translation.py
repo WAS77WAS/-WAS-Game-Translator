@@ -31,6 +31,9 @@ PHRASES = {
     "save game": "حفظ اللعبة", "settings": "الإعدادات", "options": "الخيارات",
     "accessibility": "إمكانية الوصول", "subtitles": "الترجمة",
     "quit to desktop": "الخروج إلى سطح المكتب", "back": "رجوع",
+    "restore default controls": "استعادة إعدادات التحكم الافتراضية",
+    "restore defaults": "استعادة الإعدادات الافتراضية",
+    "reset to defaults": "إعادة ضبط الإعدادات الافتراضية",
     "resume": "استئناف", "restart checkpoint": "إعادة من نقطة الحفظ",
     "difficulty": "مستوى الصعوبة", "collectibles": "المقتنيات",
     "notes": "الملاحظات", "objectives": "الأهداف", "tutorials": "التعليمات",
@@ -80,6 +83,13 @@ PATTERNS = {
 def navigation(phrase, lookup):
     """Match a complete objective only. Never discard an unknown qualifier."""
     line = phrase.removesuffix(".").removesuffix("?")
+    timed = re.fullmatch(r"(return to|reach|leave|search|find) the (\w+) (before|after) (sunset|sunrise|dark|dawn|midnight)",line)
+    if timed and timed[2] in PLACES:
+        objective = PATTERNS[timed[1]].format(lookup.get(timed[2],PLACES[timed[2]]))
+        when = "قبل" if timed[3]=="before" else "بعد"
+        event = {"sunset":"غروب الشمس","sunrise":"شروق الشمس","dark":"حلول الظلام",
+                 "dawn":"الفجر","midnight":"منتصف الليل"}[timed[4]]
+        return f"{objective} {when} {event}"
     for prefix,template in PATTERNS.items():
         if line.startswith(prefix+" the "):
             word = line[len(prefix)+5:]

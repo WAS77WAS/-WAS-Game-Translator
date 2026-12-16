@@ -53,3 +53,4 @@
 - feat: anchor captions to the game window and stabilize multi-column OCR for beta 9
 - test: separate 16 fresh dialogue and screen probes from tuned regression examples
 - fix: keep the named listener separate from the speaker in expressions of concern
+- feat: preserve regret intent and objective time qualifiers in beta 10

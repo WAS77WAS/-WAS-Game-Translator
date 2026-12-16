@@ -108,4 +108,6 @@ Retained the 24-case suite and added a separate 16-item holdout including a coat
 
 49 local tests passed. Live CPU check 49771318047 exposed malformed concern addressed to Ellie. Extended reviewed grammar for both profiles and kept the failing assertion. Awaiting offline rerun before tagging a fix.
 
-Previous verified remote commit: 8bdc52463b35017fd84ccf0f17fd07f9819fb74f.
+Beta 9 released from 8bdc524, public SHA-256 checks passed in 49772050751. Concern regression passed offline in 49772288186. 52 local checks passed for beta 10 including gender-aware replies, regret and timed objectives. Retest installation before updating links.
+
+Previous verified remote commit: 983e0998a60b3c7791257912a16b9bf3481df644.
