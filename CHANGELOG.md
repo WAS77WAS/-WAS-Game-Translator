@@ -8,3 +8,4 @@
 - feat: connect display selection, subtitle controls and global hotkeys
 - test: measure duplicate suppression and check two positioned menu entries
 - ci: add Windows panel smoke test and portable build workflow
+- docs: add Arabic setup and troubleshooting guide
