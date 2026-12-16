@@ -29,4 +29,6 @@ Added offscreen EXE validation for bundled English OCR, Arabic lookup, transpare
 
 13 tests passed including delayed translation with three rapidly changing subtitles. Desktop 20-frame comparison measured Pillow 65.65 ms vs GDI 10.36 ms per grab. Windows packaged self-test passed on a284a55. The 4B CPU test timed out at 45 seconds. Smaller CPU model under evaluation.
 
-Previous verified remote commit: 2a433b7e363bd806747d42c9ce1a359fede385e6.
+14 tests passed. CPU now selects Qwen3 1.7B. Local model retest queued. GPU path keeps 4B. No RTX benchmarks yet.
+
+Previous verified remote commit: 8f42fe181a5cd836c9c17e4c6eab8f01f4828546.

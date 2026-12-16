@@ -15,7 +15,7 @@ jobs:
         run: |
           docker run -d --name local -p 127.0.0.1:11434:11434 ollama/ollama
           for n in {1..20}; do curl -fsS http://127.0.0.1:11434/api/tags && break || sleep 2; done
-          docker exec local ollama pull qwen3:4b
-          docker exec local ollama run qwen3:4b "Say hello" >/dev/null
+          docker exec local ollama pull qwen3:1.7b
+          curl -fsS http://127.0.0.1:11434/api/chat -d '{"model":"qwen3:1.7b","options":{"num_ctx":2048,"num_gpu":0},"messages":[]}'
       - name: Translate synthetic captions on CPU
         run: PYTHONPATH=src python3 scripts/model_check.py

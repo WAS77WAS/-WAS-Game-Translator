@@ -42,3 +42,14 @@ class Offline(unittest.TestCase):
         t.reset_scene()
         self.assertFalse(t.previous)
         self.assertEqual(t.translate("ellie"), "إيلي")
+
+    def test_cpu_prompt(self):
+        requests = []
+        def check(request):
+            requests.append(request)
+            return "إيلي"
+        Translator({"Ellie":"إيلي","Joel":"جويل"}, cpu=True, chat=check).translate("Hi Ellie")
+        request = requests[0]
+        self.assertEqual(request["model"],"qwen3:1.7b")
+        self.assertEqual(request["options"]["num_gpu"],0)
+        self.assertEqual(json.loads(request["messages"][1]["content"])["glossary"],{"Ellie":"إيلي"})
