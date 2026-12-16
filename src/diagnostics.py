@@ -1,0 +1,98 @@
+"""Bounded session statistics. No OCR text, frames, paths or window titles."""
+from collections import defaultdict, deque
+import ctypes as ct
+import json
+import os
+from pathlib import Path
+import statistics
+import subprocess
+from threading import Event, Thread
+import time
+from version import VERSION
+
+
+def memory_mb():
+    class Counters(ct.Structure):
+        _fields_ = [("cb",ct.c_uint32),("faults",ct.c_uint32),
+                    ("peak",ct.c_size_t),("current",ct.c_size_t),
+                    ("rest",ct.c_size_t*6)]
+    value = Counters()
+    value.cb = ct.sizeof(value)
+    if ct.windll.psapi.GetProcessMemoryInfo(ct.c_void_p(-1),ct.byref(value),value.cb):
+        return round(value.current/1048576,1)
+
+
+def video():
+    exe = Path(os.getenv("SystemRoot","C:/Windows"))/"System32/nvidia-smi.exe"
+    if not exe.is_file():
+        return {}
+    try:
+        output = subprocess.check_output([str(exe),
+            "--query-gpu=utilization.gpu,memory.used,memory.free,memory.total",
+            "--format=csv,noheader,nounits"],creationflags=subprocess.CREATE_NO_WINDOW,
+            text=True,timeout=3)
+        values = [float(x) for x in output.splitlines()[0].split(",")]
+        return dict(zip(["system_gpu_percent","system_vram_used_MiB",
+                         "system_vram_free_MiB","system_vram_total_MiB"],values))
+    except (OSError,subprocess.SubprocessError,ValueError,IndexError):
+        return {}
+
+
+def summarize(values):
+    ordered = sorted(values)
+    return {"samples":len(values),"median":round(statistics.median(values),2),
+            "p95":round(ordered[int((len(ordered)-1)*.95)],2),
+            "peak":round(ordered[-1],2)}
+
+
+class Metrics:
+    def __init__(self, game, config):
+        l,t,r,b = config["screen"]
+        self.header = dict(version=VERSION,profile=game,resolution=[r-l,b-t],
+            mode="screen" if config["full"] else "subtitles",scan_limit_hz=config["hz"],
+            device_request="cpu" if config["cpu"] else "auto",model_enabled=config["model"])
+        self.series = defaultdict(lambda:deque(maxlen=1800))
+        self.dropped = 0
+        self.frames = 0
+        self.started = time.monotonic()
+        self.stop = Event()
+        self.thread = Thread(target=self.sample,daemon=True)
+
+    def observe(self,key,start):
+        if key=="capture":
+            self.frames += 1
+        self.series[key+"_ms"].append((time.monotonic()-start)*1000)
+
+    def sample(self):
+        previous = time.monotonic()
+        cpu = time.process_time()
+        while not self.stop.is_set():
+            now,used = time.monotonic(),time.process_time()
+            if now-previous>=1:
+                self.series["app_cpu_percent"].append(
+                    100*(used-cpu)/(now-previous)/(os.cpu_count() or 1))
+            previous,cpu = now,used
+            if os.name=="nt":
+                ram = memory_mb()
+                if ram is not None:
+                    self.series["app_ram_MiB"].append(ram)
+                for key,value in video().items():
+                    self.series[key].append(value)
+            self.stop.wait(3)
+
+    def finish(self):
+        self.stop.set()
+        elapsed = max(.001,time.monotonic()-self.started)
+        if self.thread.is_alive():
+            self.thread.join(4)
+        return dict(self.header, duration_s=round(elapsed,2),captures=self.frames,
+                    capture_hz=round(self.frames/elapsed,2),stale_results=self.dropped,
+                    metrics={k:summarize(v) for k,v in self.series.items() if v})
+
+
+def export(report,path,before,after):
+    fps = None
+    if before and after:
+        fps = {"source":"manual","baseline":before,"active":after,
+               "change_percent":round((after-before)*100/before,2)}
+    Path(path).write_text(json.dumps(dict(report,game_fps=fps),indent=2),encoding="utf8")

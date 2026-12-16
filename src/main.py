@@ -4,6 +4,8 @@ import threading
 from PySide6.QtCore import QSettings, QLocale
 from PySide6.QtWidgets import QHBoxLayout, QScrollArea
 from bootstrap import gpu
+from diagnostics import Metrics, export
+from PySide6.QtWidgets import QFileDialog, QMessageBox
 from wizard import Wizard, check_updates
 from preferences import edit
 from version import VERSION
@@ -104,6 +106,17 @@ class Panel(QWidget):
         self.live.setObjectName("start")
         self.single = button("Translate screen once · F7", self.snapshot)
         self.hide_button = button("Show / hide overlay · F8", self.visibility)
+        self.last_report = None
+        self.diagnostics = QCheckBox()
+        form.addRow(self.diagnostics)
+        self.fps_before = spin("FPS · Off",0,999)
+        self.fps_after = spin("FPS · On",0,999)
+        for box in (self.fps_before,self.fps_after):
+            box.setSpecialValueText("—")
+        self.export_button = button("Export",self.save_report,form)
+        self.export_button.setEnabled(False)
+        self.diagnostics.toggled.connect(self.diagnostic_fields)
+        self.diagnostic_fields(False)
         self.update_button = button("Update",lambda: check_updates(self))
         self.status = QLabel(self.pick("Ready","جاهز"))
         self.status.setTextFormat(Qt.PlainText)
@@ -122,6 +135,19 @@ class Panel(QWidget):
         self.keys = Keys(self,self.actions,self.numbers)
         if self.keys.failed:
             self.status.setText("Shortcut conflict: "+", ".join(self.keys.failed))
+
+    def diagnostic_fields(self, enabled):
+        for widget in (self.fps_before,self.fps_after,self.export_button):
+            self.form.setRowVisible(widget,enabled)
+
+    def save_report(self):
+        path,_ = QFileDialog.getSaveFileName(self,"WAS","WAS-Diagnostics.json","JSON (*.json)")
+        if path and self.last_report:
+            try:
+                export(self.last_report,path,self.fps_before.value(),self.fps_after.value())
+                self.status.setText(self.pick("Saved locally","حُفظ محليًا"))
+            except OSError as error:
+                QMessageBox.warning(self,"WAS",str(error))
 
     def find_game(self):
         if self.worker or QApplication.activeModalWidget():
@@ -159,6 +185,10 @@ class Panel(QWidget):
             (self.update_button,"Check for updates","التحقق من التحديثات")]:
             widget.setText(self.pick(en,ar))
         self.mask.setText(self.pick("Cover detected English captions","تغطية الحوار الإنجليزي المكتشف"))
+        self.diagnostics.setText(self.pick("Measure next session · optional FPS","قياس الجلسة التالية · الإطارات اختياريًا"))
+        self.export_button.setText(self.pick("Save diagnostic report","حفظ تقرير التشخيص"))
+        self.form.labelForField(self.fps_before).setText(self.pick("Manual FPS before","الإطارات قبل · يدوي"))
+        self.form.labelForField(self.fps_after).setText(self.pick("Manual FPS during","الإطارات أثناء · يدوي"))
         self.advanced.setText(self.pick("Glossary, shortcuts and history","القاموس والاختصارات والسجل"))
         for widget,index in ((self.live,0),(self.single,1),(self.hide_button,2),(self.subtitles,4)):
             widget.setText(widget.text().split(" · F")[0]+f" · F{self.numbers[index]}")
@@ -265,6 +295,10 @@ class Panel(QWidget):
                       terms=self.store.load(self.game)["terms"], full=full, once=once,
                       hz=hz, width=width, model=self.model.isChecked(), cpu=self.cpu.isChecked(),
                       region=window if full else band, auto=not self.region and not full)
+        if self.diagnostics.isChecked():
+            config["metrics"] = Metrics(self.game,config)
+            self.last_report = None
+            self.export_button.setEnabled(False)
         self.stop.clear()
         self.fields.setEnabled(False)
         self.single.setEnabled(False)
@@ -276,11 +310,18 @@ class Panel(QWidget):
         QTimer.singleShot(350, self.worker.start)
 
     def process(self, config):
+        stats = config.get("metrics")
         try:
-            run(config, self.stop, self.result.emit)
-            self.finished.emit("Snapshot" if config["once"] else "Stopped")
+            if stats:
+                stats.thread.start()
+            run(config,self.stop,self.result.emit)
+            status = "Snapshot" if config["once"] else "Stopped"
         except Exception as exc:
-            self.finished.emit("Error: "+str(exc))
+            status = "Error: "+str(exc)
+        finally:
+            if stats:
+                self.last_report = stats.finish()
+        self.finished.emit(status)
 
     def display(self, rows, status):
         if not self.stop.is_set() and self.layer:
@@ -292,6 +333,7 @@ class Panel(QWidget):
 
     def done(self, status):
         self.worker = None
+        self.export_button.setEnabled(bool(self.last_report))
         self.fields.setEnabled(True)
         self.single.setEnabled(True)
         self.language.setEnabled(True)

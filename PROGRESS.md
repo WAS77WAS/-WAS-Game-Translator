@@ -61,4 +61,6 @@ First network-isolated run: 1.7B median 0.995s and 3/8 word probes. Original 4B 
 
 33 tests passed. Windows OCR returns full line bounds. Optional source mask follows OCR. Empty captions now invalidate active inference before refocusing. Multi-speaker splits and long-note grouping tested. No fixed 24-line scan cutoff.
 
-Previous verified remote commit: 2a40076688b6cdbf568b6aa1877000b1c4628ef1.
+35 tests passed. 5,000 synthetic turns across both profiles, bounded memory structures and report privacy. Manual FPS entry is optional. CPU and RAM cover the app process, GPU and VRAM cover the first NVIDIA adapter.
+
+Previous verified remote commit: 27d8fb24b379e1b4a502b0cccf07fc21afeda26c.
