@@ -1,0 +1,17 @@
+# WAS Game Translator · WAS77WAS
+
+Target Windows 10/11. Prioritize The Last of Us Part I (PC) and The Last of Us Part II Remastered (PC). Neither is verified until actually played with the translator. Keep separate profiles. Develop in order:
+
+1. External screen capture, multiple monitors, physical DPI coordinates and manual regions at 1080p, 1440p and 4K. Prefer DXcam or Windows Graphics Capture with fallback.
+2. English OCR, automatic subtitle localization with manual override, preprocessing and accuracy fixtures. Compare RapidOCR and PaddleOCR.
+3. Natural offline English to Arabic translation without subscriptions. Respect emotion, previous dialogue, names and game terms. Never generate spoilers or invent lines. Verify model support and licensing.
+4. Transparent click-through RTL overlay with wrapping, capture exclusion, adjustable font, color, opacity and position. Configurable conflict-checked F6 start/stop, F7 snapshot, F8 visibility, F9 region, F10 subtitles.
+5. Dedicated game profiles with per-game settings, terminology and OS window suggestions.
+6. Tune for i5-12400F, RTX 5060 Ti and 32 GB RAM. Bound worker queues, deduplicate frames and text, cache translations, cap capture and OCR rates. Provide CPU fallback and low, balanced and quality modes. Measure actual performance.
+7. Menus, objectives, tutorials, notes and collectibles with positioned full-screen translations. Cinematics require visible captions until voice support.
+8. Additional games, language detection, Japanese, Chinese and Korean, optional providers and later voice translation.
+
+Use modular Python, PySide6 dark bilingual UI, system tray, SQLite settings, profiles, dictionaries, cache and optional erasable history. Build functional dashboard, live view, profiles, engines, history, dictionary, performance, settings and about. Never fake metrics. Use English code, docs and commits. Provide Arabic and English guides.
+No injection, game file or memory access, protection bypass or screenshot uploads. Keep data local by default. Explain optional transfers before opt-in. Use official providers only, secure secrets and never commit keys, environments, large models or generated files.
+
+Verify WAS77WAS/WAS-Game-Translator before publishing. Commit and push every meaningful task immediately, verify remote SHA, use feature branches and PRs for major work. Keep main stable. Never force push or delete work without permission. Update PROGRESS.md with tested counts, percentages, known issues, remaining work, previous verified SHA and next task. Update README and CHANGELOG. Report each phase. Separate automated, desktop and real in-game tests. Add Windows CI, unit and integration tests. Release only tested builds with portable executable, installer, scripts, developer docs, test report and third-party notices.
