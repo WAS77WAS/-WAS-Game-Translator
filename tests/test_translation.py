@@ -65,3 +65,13 @@ class Offline(unittest.TestCase):
         t = Translator({}, chat=wrong)
         self.assertEqual(t.translate("The window is broken."), "النافذة مكسورة.")
         self.assertEqual(t.translate("The window is locked."), "النافذة مقفلة.")
+
+    def test_gender_and_scene_boundary(self):
+        t = Translator({}, False)
+        question = "Can you open it?"
+        t.translate("The window is broken.")
+        self.assertEqual(t.translate(question), "هل يمكنك فتحها؟")
+        t.translate("The door is locked.")
+        self.assertEqual(t.translate(question), "هل يمكنك فتحه؟")
+        t.reset_scene()
+        self.assertFalse(t.translate(question))

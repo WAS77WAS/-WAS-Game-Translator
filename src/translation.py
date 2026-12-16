@@ -78,6 +78,11 @@ class Translator:
         speaker = self.lookup.get(name.strip().casefold()) if sep and body.strip() else None
         phrase = (body.strip() if speaker else source).replace("’", "'").casefold()
         exact = self.lookup.get(phrase) or PHRASES.get(phrase)
+        if dialogue and phrase == "can you open it?" and context:
+            nouns = re.findall(r"\b(window|door)\b", context[-1], re.I)
+            if len(nouns) == 1 and context[-1].casefold() in PHRASES:
+                exact = ("هل يمكنك فتحها؟" if nouns[0].lower() == "window"
+                         else "هل يمكنك فتحه؟")
         if exact and speaker:
             exact = f"{speaker}: {exact}"
         result = exact or self.cache.get(key)

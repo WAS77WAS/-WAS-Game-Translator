@@ -15,7 +15,7 @@ if "كسر" not in raw and "مكسور" not in raw and "محطم" not in raw:
 model = Translator(COMMON, cpu=True)
 for source, required in [
         (source, ("النافذة","مكسورة")),
-        ("Can you open it?", ("فتح",)),
+        ("Can you open it?", ("فتحها",)),
         ("Ellie, I was worried about you!", ("إيلي","قلق"))]:
     start = perf_counter()
     result = model.translate(source)

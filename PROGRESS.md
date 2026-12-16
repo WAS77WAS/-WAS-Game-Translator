@@ -28,4 +28,6 @@ Branch remains under review in PR #1. Latest wording fix passed locally. Windows
 
 16 local tests passed. Manual review of a426833 found an incorrect raw broken-window translation despite the Arabic script check. Added reviewed entries and separate raw model reporting. Acceptance tests now check expected Arabic words in three synthetic outputs. Unseen sentences remain unreliable. No in-game validation.
 
-Previous verified remote commit: a42683333352d5e9342bc743d1da8b687da573fe.
+17 tests passed. Follow-up gender now follows the immediately preceding reviewed door or window caption. The raw model previously used a masculine pronoun after window. Unknown referents still require model review. No in-game verification.
+
+Previous verified remote commit: b8f87a817342c6386c1c17bf063f4520efbbbd9d.

@@ -19,3 +19,4 @@
 - test: check native Windows overlay visibility and input transparency
 - fix: preserve the distinction between locked and closed in Arabic
 - fix: verify Arabic meaning and prefer reviewed window translations
+- fix: resolve Arabic pronoun gender after reviewed door and window captions
