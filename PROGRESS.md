@@ -42,4 +42,6 @@ Isolated integration job added for real Ollama download and installation, CPU mo
 
 25 tests passed. Model context includes up to three English and Arabic pairs. Suppresses repeated lines, obvious explanations and altered numbers. Semantic accuracy still requires human review.
 
-Previous verified remote commit: ffe92323e1389ee3f40a264c2d0d4e64a7f8e6d0.
+Real Ollama installer and CPU model download completed in a disposable Windows VM. Cached startup produced Arabic. The test failed writing Arabic to cp1252 output. UTF-8 rerun pending.
+
+Previous verified remote commit: 9d26aad5ee5b54594926cf78b56a11b8111729f4.

@@ -1,6 +1,7 @@
 """One-time opt-in download integration test on an ephemeral Windows runner."""
 from pathlib import Path
 import os
+import sys
 import threading
 import subprocess
 import tempfile
@@ -12,6 +13,7 @@ from translation import Translator
 if os.environ.get("GITHUB_ACTIONS") != "true":
     raise SystemExit("CI only")
 
+sys.stdout.reconfigure(encoding="utf-8")
 stop = threading.Event()
 seen = set()
 

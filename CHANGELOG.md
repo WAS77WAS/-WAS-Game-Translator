@@ -26,3 +26,4 @@
 - test: exercise official Ollama download, installation and local model reuse on Windows
 - feat: map both game windows to displays and track OCR subtitle bands
 - feat: use bilingual dialogue context and reject changed quest numbers
+- fix: emit Arabic Windows integration results as UTF-8
