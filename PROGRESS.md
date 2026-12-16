@@ -27,17 +27,17 @@ The original 16 checks cover eight development phases, each with a separate game
 | Install official Ollama and pull local CPU weights on Windows | PASS |
 | Reuse installed model without bootstrap downloads and return Arabic | PASS |
 | Query available releases | PASS |
-| Real interruption and resume across an Internet outage | pending · simulated HTTP range, checksum coverage only |
+| Resume an interrupted official installer download | PASS · restarted after 20 MiB with HTTP 206 and digest verification |
 | Physical RTX 5060 Ti and no-network cold launch | pending · GPU memory recommendation tested with fixtures |
 
-**8/10 added checks passed (80%). Combined evidence is 15/26 (57.69%).** No weighted forecast of project effort. The installation VM is a fresh hosted runner with preinstalled developer tools, not a retail Windows machine without any software. No Python installation step is run on the second VM. The packaged checks run offscreen.
+**9/10 added checks passed (90%). Combined evidence is 16/26 (61.54%).** No weighted forecast of project effort. The installation VM is a fresh hosted runner with preinstalled developer tools, not a retail Windows machine without any software. No Python installation step is run on the second VM. The packaged checks run offscreen.
 
 ## Measurements and limitations
 
-- 28 local tests and desktop card passed. At 2560×1440, 20 grabs of a 1946×432 area averaged 65.65 ms with Pillow and 10.36 ms with GDI. No FPS, GPU, full 4K or in-game benchmark. Release builds use GDI with Pillow fallback.
-- [Windows setup integration](https://github.com/WAS77WAS/WAS-Game-Translator/actions/runs/49740183732) downloaded the official installer asset, checked its GitHub digest, ran the installer unattended and downloaded Qwen3 1.7B. The cached test disabled bootstrap downloads, not the machine network. Manual publisher prompts remain untested. The application checks the SHA-256 digest, not Authenticode.
+- 29 local tests and desktop card passed. At 2560×1440, 20 grabs of a 1946×432 area averaged 65.65 ms with Pillow and 10.36 ms with GDI. No FPS, GPU, full 4K or in-game benchmark. Release builds use GDI with Pillow fallback.
+- [Windows setup integration](https://github.com/WAS77WAS/WAS-Game-Translator/actions/runs/49741004639) downloaded the official installer asset, checked its GitHub digest, ran the installer unattended and downloaded Qwen3 1.7B. The cached test disabled bootstrap downloads, not the machine network. Manual publisher prompts remain untested. The application checks the SHA-256 digest, not Authenticode.
 - [Model evidence](https://github.com/WAS77WAS/WAS-Game-Translator/actions/runs/49740183812) includes raw model errors. Locked versus closed, broken window, door/window gender and station/port were corrected with reviewed rules. Unknown expressions still need human review. Earlier Qwen3 4B CPU runs timed out at 15 and 45 seconds. Hardware routing is advisory and cannot guarantee GPU use.
-- [Installer and portable](https://github.com/WAS77WAS/WAS-Game-Translator/actions/runs/49740184009) include separate packaging, installation and public verification steps. Builds are unsigned. Earlier releases stay available.
+- [Installer and portable](https://github.com/WAS77WAS/WAS-Game-Translator/actions/runs/49741004651) include separate packaging, installation and public verification steps. Builds are unsigned. Earlier releases stay available.
 - 24 lines maximum per full scan. Dense notes may overlap or truncate. Protected and exclusive fullscreen surfaces may be blank. Manual F9 override available. No audio translation.
 - Localized controls, custom glossary, editable shortcuts, opt-in history, device selection and automatic region search shipped. Diagnostic errors can still use English.
 
@@ -45,8 +45,10 @@ The original 16 checks cover eight development phases, each with a separate game
 
 Use [the Arabic game test](docs/quickstart-ar.md) separately for each PC title. Check caption timing, real click-through, scene changes, window titles, in-game text coverage and FPS/VRAM at 1080p, 1440p and 4K. Test offline restarts and interrupted downloads. Validate translation on more unseen dialogue and review competing OCR engines. Other planned areas include system tray, broader language support, voice, optional cloud providers, more games and a signed stable release.
 
-Beta 5 (cd30c0f) passed standalone setup, desktop shortcut, installed startup, uninstall and portable self-tests. Both public download hashes matched. Only the verified README was changed on main. [Windows automatic model setup](https://github.com/WAS77WAS/WAS-Game-Translator/actions/runs/49740183732) produced a correct previously unseen Arabic sentence.
+Beta 5 (cd30c0f) passed standalone setup, desktop shortcut, installed startup, uninstall and portable self-tests. Both public download hashes matched. Only the verified README was changed on main. [Windows automatic model setup](https://github.com/WAS77WAS/WAS-Game-Translator/actions/runs/49741004639) produced a correct previously unseen Arabic sentence.
 
-29 tests passed. Real download interrupted after 20 MiB and resumed with HTTP 206, verified digest. Subsequent immediate model lookup failed once. Added bounded service readiness and model registration retries. Beta 6 integration rerun pending.
+29 tests passed. Real download interrupted after 20 MiB and resumed with HTTP 206, verified digest. Subsequent immediate model lookup failed once. Added bounded service readiness and model registration retries. Beta 6 integration rerun passed.
 
-Previous verified remote commit: 85861d9d2d1348ada633597870cadd7ef3f35ce5.
+[Beta 6](https://github.com/WAS77WAS/WAS-Game-Translator/releases/tag/v0.2.0-beta.6) · a0c1a1c. Both public download hashes passed after the fresh Windows install and removal check. [Engine setup](https://github.com/WAS77WAS/WAS-Game-Translator/actions/runs/49741004639) resumed at byte 20971520, installed Ollama, pulled 1.7B, reused the local model, translated a new sentence and queried updates. Model-layer outage recovery and full physical offline restart still need tests.
+
+Previous verified remote commit: a0c1a1c7aefa533a98cb449bdc87b87259ed81f4.

@@ -1,10 +1,10 @@
 # WAS Game Translator
 
-[![Download Windows Setup](https://img.shields.io/badge/Download-Windows%20Setup-008865?style=for-the-badge&logo=windows)](https://github.com/WAS77WAS/WAS-Game-Translator/releases/download/v0.2.0-beta.5/WAS-Game-Translator-Setup.exe) [![Download Portable](https://img.shields.io/badge/Download-Portable%20ZIP-2851a3?style=for-the-badge)](https://github.com/WAS77WAS/WAS-Game-Translator/releases/download/v0.2.0-beta.5/WAS-Game-Translator-Portable.zip)
+[![Download Windows Setup](https://img.shields.io/badge/Download-Windows%20Setup-008865?style=for-the-badge&logo=windows)](https://github.com/WAS77WAS/WAS-Game-Translator/releases/download/v0.2.0-beta.6/WAS-Game-Translator-Setup.exe) [![Download Portable](https://img.shields.io/badge/Download-Portable%20ZIP-2851a3?style=for-the-badge)](https://github.com/WAS77WAS/WAS-Game-Translator/releases/download/v0.2.0-beta.6/WAS-Game-Translator-Portable.zip)
 
-**[Download Setup.exe](https://github.com/WAS77WAS/WAS-Game-Translator/releases/download/v0.2.0-beta.5/WAS-Game-Translator-Setup.exe)** · [Portable ZIP](https://github.com/WAS77WAS/WAS-Game-Translator/releases/download/v0.2.0-beta.5/WAS-Game-Translator-Portable.zip) · [SHA-256](https://github.com/WAS77WAS/WAS-Game-Translator/releases/download/v0.2.0-beta.5/SHA256SUMS.txt) · [All releases](https://github.com/WAS77WAS/WAS-Game-Translator/releases)
+**[Download Setup.exe](https://github.com/WAS77WAS/WAS-Game-Translator/releases/download/v0.2.0-beta.6/WAS-Game-Translator-Setup.exe)** · [Portable ZIP](https://github.com/WAS77WAS/WAS-Game-Translator/releases/download/v0.2.0-beta.6/WAS-Game-Translator-Portable.zip) · [SHA-256](https://github.com/WAS77WAS/WAS-Game-Translator/releases/download/v0.2.0-beta.6/SHA256SUMS.txt) · [All releases](https://github.com/WAS77WAS/WAS-Game-Translator/releases)
 
-Windows x64 · Beta 0.2.0-beta.5 · English to Arabic · WAS77WAS
+Windows x64 · Beta 0.2.0-beta.6 · English to Arabic · WAS77WAS
 
 [دليل التثبيت والتجربة بالعربية](https://github.com/WAS77WAS/WAS-Game-Translator/blob/feat/tlou-live/docs/quickstart-ar.md) · [Source](https://github.com/WAS77WAS/WAS-Game-Translator/tree/feat/tlou-live) · [Test evidence](https://github.com/WAS77WAS/WAS-Game-Translator/blob/feat/tlou-live/PROGRESS.md) · [Third-party notices](https://github.com/WAS77WAS/WAS-Game-Translator/blob/feat/tlou-live/THIRD_PARTY.md)
 

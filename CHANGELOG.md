@@ -32,3 +32,4 @@
 - test: interrupt a real installer transfer and verify HTTP partial content on resume
 - docs: publish verified setup links, Arabic game checklist and Windows evidence
 - fix: tolerate Ollama startup and delayed Windows model registration
+- docs: record successful beta 6 recovery, Windows checks and release hashes
