@@ -29,3 +29,4 @@
 - fix: emit Arabic Windows integration results as UTF-8
 - feat: add editable game glossaries, hotkeys and optional local history
 - feat: translate complete navigation objectives and verify installed onboarding
+- test: interrupt a real installer transfer and verify HTTP partial content on resume

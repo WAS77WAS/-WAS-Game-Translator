@@ -6,7 +6,8 @@ import threading
 import subprocess
 import tempfile
 from unittest.mock import patch
-from bootstrap import fetch_installer, setup, tags, updates
+from bootstrap import fetch_installer, setup, tags, updates, pull
+import urllib.request
 from translation import Translator
 
 
@@ -25,7 +26,27 @@ def report(label, percent):
 
 
 with tempfile.TemporaryDirectory() as folder:
-    exe = fetch_installer(Path(folder),report,stop)
+    root = Path(folder)
+    def interrupt(label, percent):
+        if percent >= 1:
+            stop.set()
+    try:
+        fetch_installer(root,interrupt,stop)
+        raise AssertionError("Expected interruption")
+    except InterruptedError:
+        stop.clear()
+    saved = next(root.glob("*.part")).stat().st_size
+    original = urllib.request.urlopen
+    resumed = []
+    def monitor(request,*args,**kwargs):
+        response = original(request,*args,**kwargs)
+        if request.get_header("Range") == f"bytes={saved}-":
+            resumed.append(response.status)
+        return response
+    with patch("urllib.request.urlopen",side_effect=monitor):
+        exe = fetch_installer(root,report,stop)
+    assert resumed == [206], resumed
+    print("Resumed official installer at",saved,flush=True)
     subprocess.run([str(exe),"/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART"],
                    timeout=420,check=True)
     setup(Path(folder),True,report,stop)

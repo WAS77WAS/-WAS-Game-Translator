@@ -48,4 +48,6 @@ Real Ollama installer and CPU model download completed in a disposable Windows V
 
 28 local tests passed. 26 place terms, complete objective patterns, custom overrides and word boundary checks. Corrects the observed station/port error without truncating unrecognized instructions. Added installed panel and first-run wizard smoke check.
 
-Previous verified remote commit: fc8bf898b1d151ddb19559763113a6de44e1e0b7.
+A fresh Windows job now interrupts the live Ollama installer after 1%, requires HTTP 206 at the exact saved offset and validates the completed digest. Result pending.
+
+Previous verified remote commit: cd30c0f42d2aa9374c8ea75f6f0b4348d49ade0f.
