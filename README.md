@@ -1,38 +1,45 @@
 # WAS Game Translator
-Windows 10/11 · WAS77WAS · English to Arabic
 
-First targets are The Last of Us Part I and Part II Remastered on PC. Support is unverified. See PROGRESS.md.
+[![Download Windows Setup](https://img.shields.io/badge/Download-Windows%20Setup-008865?style=for-the-badge&logo=windows)](https://github.com/WAS77WAS/WAS-Game-Translator/releases/download/v0.2.0-beta.5/WAS-Game-Translator-Setup.exe) [![Download Portable](https://img.shields.io/badge/Download-Portable%20ZIP-2851a3?style=for-the-badge)](https://github.com/WAS77WAS/WAS-Game-Translator/releases/download/v0.2.0-beta.5/WAS-Game-Translator-Portable.zip)
 
-Use 64-bit Python 3.12. Run `py -3.12 -m pip install -r requirements.txt` then `py -3.12 src/capture.py` for a ten-frame primary monitor check. No image files are written. GDI handles multi-display crops.
+**[Download Setup.exe](https://github.com/WAS77WAS/WAS-Game-Translator/releases/download/v0.2.0-beta.5/WAS-Game-Translator-Setup.exe)** · [Portable ZIP](https://github.com/WAS77WAS/WAS-Game-Translator/releases/download/v0.2.0-beta.5/WAS-Game-Translator-Portable.zip) · [SHA-256](https://github.com/WAS77WAS/WAS-Game-Translator/releases/download/v0.2.0-beta.5/SHA256SUMS.txt) · [All releases](https://github.com/WAS77WAS/WAS-Game-Translator/releases)
 
-Install English OCR under Windows language options. Run tests in PowerShell with `$env:PYTHONPATH="src"` and `py -3.12 -m unittest discover -s tests -v`. Windows OCR is the first offline backend. Comparative RapidOCR and PaddleOCR testing is pending.
+Windows x64 · Beta 0.2.0-beta.5 · English to Arabic · WAS77WAS
 
-For open vocabulary install [Ollama](https://ollama.com), run `ollama pull qwen3:4b` once with internet, and keep the local server running. Only OCR text, glossary and up to three previous lines go to 127.0.0.1. Dictionary mode skips unknown lines. Model output can contain errors. Review before relying on it.
+[دليل التثبيت والتجربة بالعربية](https://github.com/WAS77WAS/WAS-Game-Translator/blob/feat/tlou-live/docs/quickstart-ar.md) · [Source](https://github.com/WAS77WAS/WAS-Game-Translator/tree/feat/tlou-live) · [Test evidence](https://github.com/WAS77WAS/WAS-Game-Translator/blob/feat/tlou-live/PROGRESS.md) · [Third-party notices](https://github.com/WAS77WAS/WAS-Game-Translator/blob/feat/tlou-live/THIRD_PARTY.md)
 
-Use windowed or borderless display on Windows 10 2004+ or Windows 11. Protected and exclusive fullscreen surfaces may be black. The overlay requires Windows capture exclusion.
+## Start playing
 
-With PYTHONPATH set to src, `py -3.12 scripts/desktop_check.py` briefly displays a native test card and checks the translation. Search bands are provisional and can be overridden.
+1. Run Setup and open the desktop shortcut. Alternatively extract the entire portable ZIP and open WAS.exe. Neither route requires Python or a terminal.
+2. Accept the optional local AI setup for open-ended dialogue. Finish the official Ollama wizard if prompted. Internet is needed for the initial download. Choose CPU for Qwen3 1.7B (~1.4 GB) or accelerated Qwen3 4B (~2.5 GB). The engine installer needs additional space. Wait until setup reports ready. Skipping setup leaves only the limited dictionary.
+3. Enable English subtitles in a window or borderless game. Select Part I or Part II Remastered and the display if detection misses. Click Start translation. Press F6 to stop.
 
-Launch with `py -3.12 src/main.py`. Choose the game and monitor. F9 draws a manual subtitle box while stopped. F6 toggles continuous capture. F7 scans the whole screen once while idle. F8 toggles visibility. F10 toggles subtitles versus full screen while stopped. Check shortcut conflicts before minimizing. Default dictionary mode only handles known phrases. Enable Ollama for dialogue.
+The two The Last of Us PC titles are priority targets. **Neither has been verified in-game.** This unsigned beta needs English Windows OCR and modern Windows 10 (2004+) or 11. Check new versions with the update button. Checksum verification confirms file integrity, not publisher identity.
 
-Performance presets cap scan loops at 2, 4 or 5 Hz. One worker handles frames sequentially. Full-screen mode processes up to 24 lines per pass. Long notes and dense menus may overlap or be truncated.
+| Default | Action |
+|---|---|
+| F6 | Start or stop |
+| F7 | Scan the current screen or detected game window once while idle |
+| F8 | Toggle overlay visibility |
+| F9 | Drag a replacement subtitle region while stopped |
+| F10 | Switch between captions and screen translation while stopped |
 
-The Windows workflow runs tests and builds an unverified folder with PyInstaller. Test artifacts are not stable releases. Use only licensed dependencies. Review PySide6 (LGPL/GPL/commercial), Pillow (HPND), DXcam and bundled libraries before redistribution. No model weights are bundled.
+## Data and limits
 
-[دليل التشغيل بالعربية](docs/quickstart-ar.md) · [Windows builds](https://github.com/WAS77WAS/WAS-Game-Translator/actions)
+Capture stays in memory. Only text, a relevant glossary and up to three dialogue pairs go to local Ollama. No paid API. Full-screen modes can read private windows. Optional local history keeps up to 100 translated entries per game. Configuration remains on the PC after uninstalling. The separate Ollama installation and downloaded models are not removed by WAS.
 
-Open a successful Windows checks run in Actions and download WAS-unverified-windows. Extract the full folder and launch WAS.exe. No Python install needed for this build. No installer or stable release yet.
+Use the glossary editor for names or recurring phrases. The local model can miss nuance, produce wrong words or omit short dialogue. Automatic scanning reads visible captions only. Long screens can overlap or drop text, with up to 24 lines per scan. No speech translation yet. Never inject into games, edit game data or bypass protected capture.
 
-The model workflow runs synthetic captions against local Qwen weights on a CPU runner. It never reads the desktop.
+## Developer checks
 
-The session cache distinguishes previous dialogue. Known speaker labels and common phrases also work offline without model weights.
+Use Windows x64 with Python 3.12, English OCR and dependencies in requirements.txt. The development tree can use DXcam. Release builds use native GDI and Pillow. The [Windows workflow](.github/workflows/windows.yml) tests, packages and publishes versioned betas after verification on a second runner. A release is never overwritten.
 
-Run WAS.exe --self-test for a noninteractive OCR and Arabic rendering check. Exit code 0 indicates success. The check uses synthetic data.
+```powershell
+py -3.12 -m pip install -r requirements.txt
+$env:PYTHONPATH="src"
+py -3.12 -m unittest discover -s tests -v
+py -3.12 scripts/desktop_check.py
+py -3.12 src/main.py
+```
 
-DXcam is preferred on a single monitor. GDI copies just the selected pixels, with Pillow as a last fallback.
-
-Live subtitles now use one inference worker with only the latest caption waiting. Slow replies are dropped after a caption changes.
-
-For CPU mode install `ollama pull qwen3:1.7b` once. The default accelerated Ollama path still uses qwen3:4b. Only matching glossary entries enter the prompt.
-
-First launch offers local AI setup after consent. The dialog shows the approximate model size and downloads Ollama if needed. Complete its official wizard. Retry interrupted transfers using Resume. Use Check for updates to query GitHub. English and Arabic controls are selectable.
+Use `WAS.exe --self-test` to test the packaged OCR and rendering path with synthetic data. The interactive first launch is also tested offscreen using `--startup-check`. Neither mode captures gameplay.

@@ -1,53 +1,50 @@
-# Windows verification · WAS Game Translator
+# Windows beta verification · WAS Game Translator
 
-**7/16 gates passed (43.75%)**. This measures evidence, not effort or release readiness. Each phase has one local or CI gate and one validation gate inside both target games. Neither title has been tested.
+## Interpreting the numbers
 
-| Phase | Local or CI evidence | Both games |
+The original 16 checks cover eight development phases, each with a separate game gate. **7/16 passed (43.75%)**. Both PC games still need live tests. Installation was added separately, so it cannot change the original denominator. Do not infer total product completion from either percentage.
+
+| Original phase | Local or CI evidence | Both titles |
 |---|---|---|
 | 1 Capture | PASS · physical Windows crop, 3 resolution calculations | pending |
-| 2 OCR | PASS · synthetic English and blank images, desktop card | pending |
-| 3 Translation | PASS · three real local model outputs reviewed, one precision correction | pending |
-| 4 Overlay | PASS · RTL pixels, native visibility, input transparency and exclusion flags | pending |
-| 5 Profiles | PASS · SQLite isolation and panel switching | pending |
-| 6 Performance | PASS · measured crop time, duplicate and stale-result tests | pending |
-| 7 Screen | PASS · two positioned menu entries with simulated OCR | pending |
-| 8 Other games | pending | pending |
+| 2 OCR | PASS · synthetic English, blank frames and desktop card | pending |
+| 3 Translation | PASS · limited real CPU output review with corrections | pending |
+| 4 Overlay | PASS · RTL pixels, native visibility and Windows flags | pending |
+| 5 Profiles | PASS · SQLite isolation, title fixtures and panel switching | pending |
+| 6 Performance | PASS · timed crops, duplicate and stale-result tests | pending |
+| 7 Screen | PASS · two positioned simulated menu entries | pending |
+| 8 Additional games | pending | pending |
 
-## Evidence and limitations
+## Windows delivery
 
-- 15 local tests and Windows desktop card passed. On 2560×1440, 20 grabs of a 1946×432 area averaged 65.65 ms with Pillow and 10.36 ms with GDI. No FPS, GPU or real 4K benchmark. DXcam not verified locally.
-- [CPU model run](https://github.com/WAS77WAS/WAS-Game-Translator/actions/runs/49726660866) · warm Qwen3 1.7B with Ollama returned three translations in 1.01, 0.78 and 1.09 seconds on GitHub Linux CPU. The follow-up pronoun and Ellie were correct. Locked lost precision, so a dictionary correction and regression test now distinguish locked and closed. No comprehensive quality or disconnected-network test. Model files require a one-time download. Qwen3 4B timed out on CPU at 15 and 45 seconds. RTX inference untested.
-- [Packaged check](https://github.com/WAS77WAS/WAS-Game-Translator/actions/runs/49726660890) · EXE launched with --self-test for synthetic OCR, Arabic lookup and transparent rendering. [Native overlay check](https://github.com/WAS77WAS/WAS-Game-Translator/actions/runs/49726757377) · visibility, hiding and Windows flags passed. Actual pointer behavior, display capture exclusion and borderless games still need live verification.
-- Full screen capped at 24 lines. Dense notes may truncate. Automatic subtitle bands provisional. Unknown dictionary entries are skipped. A slow model may miss short lines. No speech recognition.
+| Additional verification | Result |
+|---|---|
+| Build a standalone installer | PASS |
+| Install into a fresh per-user target on a second Windows runner, check desktop shortcut and uninstall | PASS |
+| Extract portable archive and launch packaged self-test | PASS |
+| Publish both to a versioned GitHub prerelease | PASS |
+| Download both from public URLs and verify SHA-256 | PASS |
+| Install official Ollama and pull local CPU weights on Windows | PASS |
+| Reuse installed model without bootstrap downloads and return Arabic | PASS |
+| Query available releases | PASS |
+| Real interruption and resume across an Internet outage | pending · simulated HTTP range, checksum coverage only |
+| Physical RTX 5060 Ti and no-network cold launch | pending · GPU memory recommendation tested with fixtures |
 
-## Next
+**8/10 added checks passed (80%). Combined evidence is 15/26 (57.69%).** No weighted forecast of project effort. The installation VM is a fresh hosted runner with preinstalled developer tools, not a retail Windows machine without any software. No Python installation step is run on the second VM. The packaged checks run offscreen.
 
-Test both games with English subtitles at 1080p, 1440p and 4K. Review timing, names, menus, tutorials, objectives, notes, collectibles and real input. Measure FPS and VRAM. Remaining broader work includes configurable shortcuts, editable glossary, bilingual controls, history, alternate OCR, additional games, optional languages and voice, installer and license review.
+## Measurements and limitations
 
-Branch remains under review in PR #1. Latest wording fix passed locally. Windows build runs after each code push.
+- 28 local tests and desktop card passed. At 2560×1440, 20 grabs of a 1946×432 area averaged 65.65 ms with Pillow and 10.36 ms with GDI. No FPS, GPU, full 4K or in-game benchmark. Release builds use GDI with Pillow fallback.
+- [Windows setup integration](https://github.com/WAS77WAS/WAS-Game-Translator/actions/runs/49740183732) downloaded the official installer asset, checked its GitHub digest, ran the installer unattended and downloaded Qwen3 1.7B. The cached test disabled bootstrap downloads, not the machine network. Manual publisher prompts remain untested. The application checks the SHA-256 digest, not Authenticode.
+- [Model evidence](https://github.com/WAS77WAS/WAS-Game-Translator/actions/runs/49740183812) includes raw model errors. Locked versus closed, broken window, door/window gender and station/port were corrected with reviewed rules. Unknown expressions still need human review. Earlier Qwen3 4B CPU runs timed out at 15 and 45 seconds. Hardware routing is advisory and cannot guarantee GPU use.
+- [Installer and portable](https://github.com/WAS77WAS/WAS-Game-Translator/actions/runs/49740184009) include separate packaging, installation and public verification steps. Builds are unsigned. Earlier releases stay available.
+- 24 lines maximum per full scan. Dense notes may overlap or truncate. Protected and exclusive fullscreen surfaces may be blank. Manual F9 override available. No audio translation.
+- Localized controls, custom glossary, editable shortcuts, opt-in history, device selection and automatic region search shipped. Diagnostic errors can still use English.
 
-16 local tests passed. Manual review of a426833 found an incorrect raw broken-window translation despite the Arabic script check. Added reviewed entries and separate raw model reporting. Acceptance tests now check expected Arabic words in three synthetic outputs. Unseen sentences remain unreliable. No in-game validation.
+## Open work
 
-17 tests passed. Follow-up gender now follows the immediately preceding reviewed door or window caption. The raw model previously used a masculine pronoun after window. Unknown referents still require model review. No in-game verification.
+Use [the Arabic game test](docs/quickstart-ar.md) separately for each PC title. Check caption timing, real click-through, scene changes, window titles, in-game text coverage and FPS/VRAM at 1080p, 1440p and 4K. Test offline restarts and interrupted downloads. Validate translation on more unseen dialogue and review competing OCR engines. Other planned areas include system tray, broader language support, voice, optional cloud providers, more games and a signed stable release.
 
-Packaging milestone. 17 local tests plus desktop card passed. Fresh runner install, shortcut, EXE, removal and portable checks gate each new beta. No game tests.
+Beta 5 (cd30c0f) passed standalone setup, desktop shortcut, installed startup, uninstall and portable self-tests. Both public download hashes matched. Only the verified README was changed on main. [Windows automatic model setup](https://github.com/WAS77WAS/WAS-Game-Translator/actions/runs/49740183732) produced a correct previously unseen Arabic sentence.
 
-21 tests including simulated range resume, checksum rejection, installed-model offline detection, GPU memory selection and version ordering. Live installer download not tested locally.
-
-Beta 2 adds first-run consent, GPU-aware defaults, retry and progress per model layer, and manual release checks. Installer uses publisher UI. Live setup still needs verification.
-
-Isolated integration job added for real Ollama download and installation, CPU model pull, cached startup, translation and update lookup. No software installed on the user's device.
-
-23 tests passed. Two title fixtures, browser exclusion, coordinate projection and subtitle focus tested. Matching a visible title selects its display. F9 remains available. Real game titles and cutscenes unverified.
-
-25 tests passed. Model context includes up to three English and Arabic pairs. Suppresses repeated lines, obvious explanations and altered numbers. Semantic accuracy still requires human review.
-
-Real Ollama installer and CPU model download completed in a disposable Windows VM. Cached startup produced Arabic. The test failed writing Arabic to cp1252 output. UTF-8 rerun pending.
-
-26 tests passed. Optional Arabic translation history is off by default and capped at 100 per game. Glossary overrides and shortcut editor added. Native key conflicts roll back changes.
-
-28 local tests passed. 26 place terms, complete objective patterns, custom overrides and word boundary checks. Corrects the observed station/port error without truncating unrecognized instructions. Added installed panel and first-run wizard smoke check.
-
-A fresh Windows job now interrupts the live Ollama installer after 1%, requires HTTP 206 at the exact saved offset and validates the completed digest. Result pending.
-
-Previous verified remote commit: cd30c0f42d2aa9374c8ea75f6f0b4348d49ade0f.
+Previous verified remote commit: ef6ed4d15bfdbe35075620fc1187cfa315ec3d1d.
