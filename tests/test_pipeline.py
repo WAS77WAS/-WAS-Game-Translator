@@ -22,3 +22,24 @@ class Pipeline(unittest.TestCase):
             lambda rows, status: output.extend(rows))
         self.assertEqual(output, [("متابعة",None,None)])
         reader.return_value.close.assert_called_once()
+    @patch("pipeline.Reader")
+    @patch("pipeline.Capture")
+    def test_idle_and_menu(self, capture, reader):
+        stop = threading.Event()
+        calls = []
+        def grab(region):
+            calls.append(region)
+            if len(calls) == 4:
+                stop.set()
+            return Image.new("RGB",(200,100))
+        capture.return_value.grab.side_effect = grab
+        reader.return_value.read.return_value = [
+            {"text":"Continue", "x":.35, "y":.6},
+            {"text":"Settings", "x":.32, "y":.7}]
+        output = []
+        run(dict(screen=(), terms={}, region=(0,0,1,1), cpu=True, model=False,
+                 width=640, full=True, once=False, hz=100), stop,
+            lambda rows, status: output.append(rows))
+        self.assertEqual(len(calls),4)
+        reader.return_value.read.assert_called_once()
+        self.assertEqual(output[-1], [("متابعة",.35,.6),("الإعدادات",.32,.7)])

@@ -14,3 +14,5 @@ Use windowed or borderless display on Windows 10 2004+ or Windows 11. Protected 
 With PYTHONPATH set to src, `py -3.12 scripts/desktop_check.py` briefly displays a native test card and checks the translation. Search bands are provisional and can be overridden.
 
 Launch with `py -3.12 src/main.py`. Choose the game and monitor. F9 draws a manual subtitle box while stopped. F6 toggles continuous capture. F7 scans the whole screen once while idle. F8 toggles visibility. F10 toggles subtitles versus full screen while stopped. Check shortcut conflicts before minimizing. Default dictionary mode only handles known phrases. Enable Ollama for dialogue.
+
+Performance presets cap scan loops at 2, 4 or 5 Hz. One worker handles frames sequentially. Full-screen mode processes up to 24 lines per pass. Long notes and dense menus may overlap or be truncated.
