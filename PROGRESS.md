@@ -51,4 +51,6 @@ Beta 5 (cd30c0f) passed standalone setup, desktop shortcut, installed startup, u
 
 [Beta 6](https://github.com/WAS77WAS/WAS-Game-Translator/releases/tag/v0.2.0-beta.6) · a0c1a1c. Both public download hashes passed after the fresh Windows install and removal check. [Engine setup](https://github.com/WAS77WAS/WAS-Game-Translator/actions/runs/49741004639) resumed at byte 20971520, installed Ollama, pulled 1.7B, reused the local model, translated a new sentence and queried updates. Model-layer outage recovery and full physical offline restart still need tests.
 
-Previous verified remote commit: a0c1a1c7aefa533a98cb449bdc87b87259ed81f4.
+29 checks and desktop card rerun. Identical eight synthetic captions queued for CPU-only 1.7B and 4B comparison with networking disabled after download.
+
+Previous verified remote commit: 41d0f3f1b24650f2056ddab57a1dc03846e5ade1.

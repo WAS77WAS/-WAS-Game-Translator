@@ -33,3 +33,4 @@
 - docs: publish verified setup links, Arabic game checklist and Windows evidence
 - fix: tolerate Ollama startup and delayed Windows model registration
 - docs: record successful beta 6 recovery, Windows checks and release hashes
+- test: compare offline Arabic models and lock scope to both PC titles

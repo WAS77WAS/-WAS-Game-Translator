@@ -19,3 +19,9 @@ Verify repository ID 1498729936 before publishing. The confirmed remote is WAS77
 Verify the branch after each push. Create a new Windows test artifact at each stable milestone. Never merge untested changes into main.
 
 For a stable beta, bump src/version.py, keep earlier tags and artifacts, test the installed panel, shortcut, removal and portable app on a separate runner, and publish only when checks pass. Verify the public SHA-256 downloads before changing README links. Use opt-in local engine setup with size disclosure and retry. Do not redistribute model weights. No Python or terminal required for users.
+
+## Scope from beta 6 onward
+
+Only The Last of Us Part I PC and Part II Remastered PC are active. Do not add other games until both are stable and the owner explicitly requests expansion. Keep engine code independent of title data. Store profile, window aliases, glossary, speaker hints and display settings separately per game. Preserve overrides on upgrades.
+Use only observed dialogue and non-plot terminology. Preserve speaker, gender when known, emotion, sarcasm, idioms, negation, numbers and names. Never introduce later story facts. Test unseen dialogue, objectives, inventory, crafting, upgrades, tutorials, notices, world text, menus and long notes. Match subtitle timing, expire old results, support optional source masking and manual selection, avoid blocking controls.
+Compare local models with identical synthetic fixtures, timings and measured memory before changing defaults. Check available VRAM with CPU fallback. Prioritize the RTX 5060 Ti, i5-12400F and 32 GB without claiming target hardware tests on hosted runners. Maintain privacy-safe local diagnostics including frame pacing and resource observations. Never label capture frequency as game FPS. Keep offline setup, GUI, beta installation and verified download links accessible without shell commands. Follow the original permanent release instructions after every meaningful task.
