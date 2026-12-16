@@ -12,6 +12,7 @@ Invoke-CheckedApp "$PWD\packages\WAS-Game-Translator-Setup.exe" '/VERYSILENT /SU
 $link = Join-Path ([Environment]::GetFolderPath('Desktop')) 'WAS Game Translator.lnk'
 if (!(Test-Path $link)) { throw 'Missing desktop shortcut' }
 Invoke-CheckedApp "$dir\WAS.exe" '--self-test'
+Invoke-CheckedApp "$dir\WAS.exe" '--startup-check'
 Invoke-CheckedApp "$dir\unins000.exe" '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART'
 if ((Test-Path "$dir\WAS.exe") -or (Test-Path $link)) { throw 'Incomplete uninstall' }
 Expand-Archive packages\WAS-Game-Translator-Portable.zip portable

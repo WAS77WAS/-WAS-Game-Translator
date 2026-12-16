@@ -32,7 +32,9 @@ with tempfile.TemporaryDirectory() as folder:
     assert "qwen3:1.7b" in tags()
     with patch("bootstrap.github",side_effect=AssertionError), patch("bootstrap.pull",side_effect=AssertionError):
         setup(Path(folder),True,report,stop)
-        text = Translator({},cpu=True).translate("Where is the station?")
+        translator = Translator({},cpu=True)
+        assert translator.translate("Where is the station?") == "أين المحطة؟"
+        text = translator.translate("I am glad you are here.")
         assert text
         print("Local response",text)
     print("Update query", updates())

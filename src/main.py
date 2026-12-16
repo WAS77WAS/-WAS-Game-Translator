@@ -342,6 +342,11 @@ if __name__ == "__main__":
         sys.exit(0)
     window = Panel()
     window.show()
-    if not window.prefs.value("introduced",False,type=bool):
+    if "--startup-check" in sys.argv:
+        wizard = Wizard(window)
+        wizard.show()
+        QTimer.singleShot(350,wizard.reject)
+        QTimer.singleShot(550,window.close)
+    elif not window.prefs.value("introduced",False,type=bool):
         QTimer.singleShot(150,window.configure)
     sys.exit(app.exec())

@@ -28,3 +28,4 @@
 - feat: use bilingual dialogue context and reject changed quest numbers
 - fix: emit Arabic Windows integration results as UTF-8
 - feat: add editable game glossaries, hotkeys and optional local history
+- feat: translate complete navigation objectives and verify installed onboarding

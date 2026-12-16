@@ -46,4 +46,6 @@ Real Ollama installer and CPU model download completed in a disposable Windows V
 
 26 tests passed. Optional Arabic translation history is off by default and capped at 100 per game. Glossary overrides and shortcut editor added. Native key conflicts roll back changes.
 
-Previous verified remote commit: 49d5c12edd3bcd51de9212adfdbc65d5964ce159.
+28 local tests passed. 26 place terms, complete objective patterns, custom overrides and word boundary checks. Corrects the observed station/port error without truncating unrecognized instructions. Added installed panel and first-run wizard smoke check.
+
+Previous verified remote commit: fc8bf898b1d151ddb19559763113a6de44e1e0b7.

@@ -93,3 +93,21 @@ class Offline(unittest.TestCase):
         from translation import clean_output
         self.assertFalse(clean_output("Relax","الترجمة: اهدأ"))
         self.assertEqual(clean_output("Relax","اهدأ\nاهدأ"),"اهدأ")
+
+    def test_navigation(self):
+        local = Translator({},False)
+        self.assertEqual(local.translate("Where is the station?"),"أين المحطة؟")
+        self.assertEqual(local.translate("Find the train station"),"اعثر على محطة القطار")
+        self.assertEqual(local.translate("Return to the hospital"),"عُد إلى المستشفى")
+        self.assertEqual(local.translate("North of the bridge"),"شمال الجسر")
+        self.assertFalse(local.translate("Do not enter the tunnel"))
+        self.assertFalse(local.translate("Find the station near the museum"))
+
+    def test_glossary_boundaries(self):
+        calls = []
+        def check(payload):
+            calls.append(json.loads(payload["messages"][1]["content"]))
+            return "إلى مركز الشرطة"
+        t = Translator({}, chat=check)
+        t.translate("The airport is near the police station.")
+        self.assertEqual(calls[0]["glossary"],{"police station":"مركز الشرطة"})
