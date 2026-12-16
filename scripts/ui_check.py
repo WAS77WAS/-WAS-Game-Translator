@@ -12,6 +12,15 @@ with tempfile.TemporaryDirectory() as folder, patch.dict(os.environ, {"LOCALAPPD
         window = Panel()
         window.show()
         app.processEvents()
+        from wizard import Wizard
+        from unittest.mock import Mock
+        before = window.ar
+        window.language.click()
+        assert window.ar != before
+        wizard = Wizard(window)
+        assert "GB" in " ".join(label.text() for label in wizard.findChildren(type(window.status)))
+        wizard.reject()
+        window.language.click()
         window.size.setValue(55)
         window.games.setCurrentIndex(1)
         assert window.size.value() == 38

@@ -34,3 +34,5 @@ DXcam is preferred on a single monitor. GDI copies just the selected pixels, wit
 Live subtitles now use one inference worker with only the latest caption waiting. Slow replies are dropped after a caption changes.
 
 For CPU mode install `ollama pull qwen3:1.7b` once. The default accelerated Ollama path still uses qwen3:4b. Only matching glossary entries enter the prompt.
+
+First launch offers local AI setup after consent. The dialog shows the approximate model size and downloads Ollama if needed. Complete its official wizard. Retry interrupted transfers using Resume. Use Check for updates to query GitHub. English and Arabic controls are selectable.

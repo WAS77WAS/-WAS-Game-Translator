@@ -1,6 +1,11 @@
 import sys
 import os
 import threading
+from PySide6.QtCore import QSettings, QLocale
+from PySide6.QtWidgets import QHBoxLayout, QScrollArea
+from bootstrap import gpu
+from wizard import Wizard, check_updates
+from version import VERSION
 from pathlib import Path
 from PySide6.QtCore import Signal, Qt, QTimer
 from PySide6.QtWidgets import (QApplication, QWidget, QVBoxLayout, QLabel,
@@ -18,16 +23,33 @@ class Panel(QWidget):
 
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("WAS Game Translator")
+        self.setWindowTitle("WAS Game Translator   "+VERSION)
+        self.prefs = QSettings("WAS77WAS","Translator")
+        self.ar = self.prefs.value("language", QLocale.system().name()[:2]) == "ar"
+        self.device, self.use_cpu = gpu()
+        self.updater = None
         folder = Path(os.getenv("LOCALAPPDATA", Path.home()))/"WAS-Game-Translator"
         folder.mkdir(parents=True, exist_ok=True)
+        self.folder = folder
         self.store = Settings(folder/"settings.sqlite")
         self.game = self.layer = self.worker = None
         self.stop = threading.Event()
         self.screens = monitors()
-        layout = QVBoxLayout(self)
+        outer = QVBoxLayout(self)
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        body = QWidget()
+        scroll.setWidget(body)
+        outer.addWidget(scroll)
+        self.resize(510,min(820,QApplication.primaryScreen().availableGeometry().height()-60))
+        layout = QVBoxLayout(body)
         layout.setSpacing(12)
-        layout.addWidget(QLabel("<h2>WAS &nbsp; / &nbsp; Game Translator</h2>ENGLISH   →   العربية"))
+        head = QHBoxLayout()
+        head.addWidget(QLabel("<h2>WAS · Game Translator</h2>"+self.device))
+        self.language = QPushButton()
+        self.language.clicked.connect(self.switch_language)
+        head.addWidget(self.language)
+        layout.addLayout(head)
         self.fields = QWidget()
         form = QFormLayout(self.fields)
         layout.addWidget(self.fields)
@@ -69,13 +91,20 @@ class Panel(QWidget):
         self.tint = button("Text color", self.choose_color, form)
         self.area = button("Select region · F9", self.select, form)
         button("Reset to automatic band", lambda: self.set_region(None), form)
+        self.reset_area = form.itemAt(form.rowCount()-1,QFormLayout.SpanningRole).widget()
+        self.form = form
+        self.setup_button = button("Set up", self.configure, form)
         self.live = button("Start · F6", self.toggle)
+        self.live.setObjectName("start")
         self.single = button("Translate screen once · F7", self.snapshot)
-        button("Show / hide overlay · F8", self.visibility)
-        self.status = QLabel("Ready")
+        self.hide_button = button("Show / hide overlay · F8", self.visibility)
+        self.update_button = button("Update",lambda: check_updates(self))
+        self.status = QLabel(self.pick("Ready","جاهز"))
+        self.status.setTextFormat(Qt.PlainText)
         self.status.setWordWrap(True)
         layout.addWidget(self.status)
         self.load()
+        self.labels()
         self.games.currentIndexChanged.connect(self.load)
         self.result.connect(self.display)
         self.finished.connect(self.done)
@@ -83,6 +112,41 @@ class Panel(QWidget):
                                 self.select, self.switch_mode])
         if self.keys.failed:
             self.status.setText("Shortcut conflict: "+", ".join(self.keys.failed))
+
+    def pick(self,en,ar):
+        return ar if self.ar else en
+
+    def switch_language(self):
+        self.ar = not self.ar
+        self.prefs.setValue("language","ar" if self.ar else "en")
+        self.labels()
+
+    def labels(self):
+        self.setLayoutDirection(Qt.RightToLeft if self.ar else Qt.LeftToRight)
+        self.language.setText(self.pick("العربية","English"))
+        for widget,en,ar in [(self.games,"Game","اللعبة"),(self.monitor,"Display","الشاشة"),
+                             (self.mode,"Performance","الأداء"),(self.size,"Font size","حجم الخط"),
+                             (self.opacity,"Background %","عتامة الخلفية %"),
+                             (self.position,"Top offset %","الموضع الرأسي %")]:
+            self.form.labelForField(widget).setText(self.pick(en,ar))
+        for widget,en,ar in [(self.subtitles,"Subtitle mode · F10","الحوار · F10"),
+            (self.live,"Start translation · F6","ابدأ الترجمة · F6"),
+            (self.tint,"Text color","لون النص"),
+            (self.single,"Scan screen · F7","ترجمة الشاشة · F7"),
+            (self.hide_button,"Show / hide subtitles · F8","إظهار أو إخفاء الترجمة · F8"),
+            (self.reset_area,"Automatic region","تحديد تلقائي للمنطقة"),
+            (self.setup_button,"Set up offline translation","إعداد الترجمة المحلية"),
+            (self.update_button,"Check for updates","التحقق من التحديثات")]:
+            widget.setText(self.pick(en,ar))
+        self.set_region(self.region)
+
+    def configure(self):
+        if self.worker:
+            return
+        self.prefs.setValue("introduced",True)
+        if Wizard(self).exec():
+            self.prefs.setValue("defaultModel","cpu" if self.cpu.isChecked() else "gpu")
+            self.status.setText(self.pick("Ready offline","جاهز دون إنترنت"))
 
     def save(self):
         self.store.save(self.game, dict(monitor=self.monitor.currentIndex(),
@@ -96,6 +160,9 @@ class Panel(QWidget):
             self.save()
         self.game = self.games.currentText()
         data = self.store.load(self.game)
+        if not self.store.exists(self.game):
+            selected = self.prefs.value("defaultModel","")
+            data.update(cpu=selected=="cpu" if selected else self.use_cpu, model=bool(selected))
         self.monitor.setCurrentIndex(min(data["monitor"],len(self.screens)-1))
         self.mode.setCurrentText(data["mode"])
         for key in ("size","opacity","position"):
@@ -114,7 +181,7 @@ class Panel(QWidget):
 
     def set_region(self, region):
         self.region = region
-        self.area.setText(("Change custom region" if region else "Select region")+" · F9")
+        self.area.setText((self.pick("Change region","تغيير المنطقة") if region else self.pick("Select region","تحديد المنطقة"))+" · F9")
 
     def screen(self):
         l,t,r,b = self.screens[self.monitor.currentIndex()]
@@ -171,7 +238,8 @@ class Panel(QWidget):
         self.stop.clear()
         self.fields.setEnabled(False)
         self.single.setEnabled(False)
-        self.live.setText("Stop · F6")
+        self.live.setText(self.pick("Stop · F6","إيقاف · F6"))
+        self.language.setEnabled(False)
         self.status.setText("Running")
         self.showMinimized()
         self.worker = threading.Thread(target=self.process, args=(config,), daemon=True)
@@ -194,7 +262,8 @@ class Panel(QWidget):
         self.worker = None
         self.fields.setEnabled(True)
         self.single.setEnabled(True)
-        self.live.setText("Start · F6")
+        self.language.setEnabled(True)
+        self.labels()
         self.status.setText(status)
         if status != "Snapshot" or self.stop.is_set():
             self.layer.hide()
@@ -202,6 +271,10 @@ class Panel(QWidget):
             self.showNormal()
 
     def closeEvent(self, event):
+        if self.updater and self.updater.isRunning():
+            event.ignore()
+            self.updater.finished.connect(self.close)
+            return
         if self.worker:
             self.stop.set()
             event.ignore()
@@ -225,6 +298,9 @@ if __name__ == "__main__":
         QPushButton:hover {background:#235451}
         QPushButton:disabled {color:#788494}
         QLabel {color:#9fe6d6}
+        QScrollArea {border:none}
+        QPushButton#start {background:#54e6bf;color:#09241f;font-weight:bold;padding:12px}
+        QPushButton#start:hover {background:#85f8da}
     """)
     if "--self-test" in sys.argv:
         from selfcheck import verify
@@ -237,4 +313,6 @@ if __name__ == "__main__":
         sys.exit(0)
     window = Panel()
     window.show()
+    if not window.prefs.value("introduced",False,type=bool):
+        QTimer.singleShot(150,window.configure)
     sys.exit(app.exec())

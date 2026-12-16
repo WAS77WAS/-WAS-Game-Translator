@@ -34,4 +34,6 @@ Packaging milestone. 17 local tests plus desktop card passed. Fresh runner insta
 
 21 tests including simulated range resume, checksum rejection, installed-model offline detection, GPU memory selection and version ordering. Live installer download not tested locally.
 
-Previous verified remote commit: 4a729e0c7a9eff936e2d50066a0c154162f76835.
+Beta 2 adds first-run consent, GPU-aware defaults, retry and progress per model layer, and manual release checks. Installer uses publisher UI. Live setup still needs verification.
+
+Previous verified remote commit: 32f000aef7eccc95005fd7f545cc4c215780855e.
