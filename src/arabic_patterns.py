@@ -25,10 +25,10 @@ def reviewed(text, terms, genders):
     if m and m[3] in ACTIONS:
         verb = "اضغط باستمرار على" if m[1]=="hold" else "اضغط على"
         return f"{verb} \u2066{m[2].upper()}\u2069 من أجل {ACTIONS[m[3]]}"
-    m = re.fullmatch(r"(\w+), (please )?(stay with me|wait|come back|don't leave me)([.!?]?)",phrase)
+    m = re.fullmatch(r"(\w+), (please )?(don't let go|stay with me|wait|come back|don't leave me)([.!?]?)",phrase)
     if m and m[1] in genders and m[1] in terms:
         female = genders[m[1]]=="female"
-        verb = {"stay with me":("ابقَ معي","ابقي معي"),"wait":("انتظر","انتظري"),
+        verb = {"don't let go":("تمسّك جيدًا","تمسّكي جيدًا"),"stay with me":("ابقَ معي","ابقي معي"),"wait":("انتظر","انتظري"),
                 "come back":("عُد","عودي"),"don't leave me":("لا تتركني","لا تتركيني")}[m[3]][female]
         please = "أرجوك، " if m[2] else ""
         return f"{terms[m[1]]}، {please}{verb}{m[4]}"
@@ -38,3 +38,34 @@ def reviewed(text, terms, genders):
                    "worried":"ساورني القلق","furious":"استبدّ بي الغضب"}[m[1]]
         return f"{emotion} يا {terms[m[2]]}{m[3]}"
     return None
+
+
+
+def contextual(phrase, previous, gender):
+    """Resolve only explicit antecedents and complete clauses."""
+    question = re.fullmatch(r"where(?:'s| is) the (\w+)\?", previous.casefold().replace("’","'"))
+    if question and question[1] in OBJECTS:
+        suffix = "ه" if question[1] in {"key","notebook","flashlight"} else "ها"
+        move = re.fullmatch(r"i (left|put|found|hid) it (.+?) the (\w+)([.!]?)",phrase)
+        if move and move[3] in SPOTS and move[2] in RELATIONS.keys() | {"by"}:
+            verb = {"left":"تركت","put":"وضعت","found":"وجدت","hid":"أخفيت"}[move[1]]
+            return f"{verb}{suffix} {RELATIONS.get(move[2],'بجانب')} {SPOTS[move[3]]}{move[4]}"
+    feeling = re.fullmatch(r"i (was|wasn't|was not) (mad at|angry with|worried about|afraid of) (you|him|her|them)([.!]?)",phrase)
+    if feeling and gender:
+        emotion,prep = {"mad at":("غاضب","من"),"angry with":("غاضب","من"),
+                        "worried about":("قلق","علي"),"afraid of":("خائف","من")}[feeling[2]]
+        suffix = {"you":"ك","him":"ه","her":"ها","them":"هم"}[feeling[3]]
+        verb = "كنت" if feeling[1]=="was" else "لم أكن"
+        return f"{verb} {emotion}{'ة' if gender=='female' else 'ًا'} {prep}{suffix}{feeling[4]}"
+    m = re.fullmatch(r"i (thought|was afraid) (i'd|i had|we'd|we had) lost (you|him|her|them)([.!]?)",phrase)
+    if m:
+        plural = m[2].startswith("we")
+        tail = {"you":"ك","him":"ه","her":"ها","them":"هم"}[m[3]]
+        if m[1]=="thought":
+            return ("ظننت أننا فقدنا" if plural else "ظننت أنني فقدت")+tail+m[4]
+        return ("خشيت أن نكون قد فقدنا" if plural else "خشيت أن أكون قد فقدت")+tail+m[4]
+    m = re.fullmatch(r"i(?:'m| am) not leaving without (you|him|her|them)([.!]?)",phrase)
+    if m:
+        return "لن أغادر من دون"+{"you":"ك","him":"ه","her":"ها","them":"هم"}[m[1]]+m[2]
+    if re.fullmatch(r"you (?:nearly|almost) gave me a heart attack[.!]?",phrase):
+        return "كدت أموت من الخوف!"

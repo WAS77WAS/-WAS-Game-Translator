@@ -5,7 +5,7 @@ import unicodedata
 import json
 import re
 from collections import OrderedDict
-from arabic_patterns import reviewed
+from arabic_patterns import reviewed, contextual
 from context_engine import Dialogue, inflect, IDIOMS
 from model_manager import MODELS, options as model_options
 
@@ -92,6 +92,9 @@ def clean_output(source, result):
     """Reject obvious commentary, duplicated lines and unexpected numeric facts."""
     result = result.strip().strip('“”"')
     if (not re.search("[ء-ي]", result) or "<" in result
+            or re.search("[\u0400-\u052f\u3040-\u30ff\u3400-\u9fff]",result)
+            or any(word.casefold() not in re.findall(r"[a-z]+",source.casefold())
+                   for word in re.findall(r"[a-zA-Z]{2,}",result))
             or len(result) > max(60, len(source)*3)
             or re.match(r"^(?:translation|الترجمة|ملاحظة|شرح)\s*:",result,re.I)):
         return ""
@@ -141,6 +144,8 @@ class Translator:
         phrase = body.strip().replace("’", "'").casefold()
         exact = (self.lookup.get(phrase) or inflect(phrase,gender) or PHRASES.get(phrase)
                  or reviewed(phrase,self.lookup,self.dialogue.gender)
+                 or contextual(phrase,self.dialogue.parse(context[-1],self.lookup)[1]
+                               if context else "",gender)
                  or IDIOMS.get(phrase) or navigation(phrase,self.lookup))
         if dialogue and phrase == "can you open it?" and context:
             nouns = re.findall(r"\b(window|door)\b", context[-1], re.I)
