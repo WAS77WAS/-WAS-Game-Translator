@@ -58,3 +58,10 @@ class Offline(unittest.TestCase):
         t = Translator({}, False)
         self.assertEqual(t.translate("The door is locked."), "الباب مقفل.")
         self.assertEqual(t.translate("The door is closed."), "الباب مغلق.")
+
+    def test_reviewed_translation_precedes_inference(self):
+        def wrong(request):
+            raise AssertionError("Reviewed caption should skip inference")
+        t = Translator({}, chat=wrong)
+        self.assertEqual(t.translate("The window is broken."), "النافذة مكسورة.")
+        self.assertEqual(t.translate("The window is locked."), "النافذة مقفلة.")

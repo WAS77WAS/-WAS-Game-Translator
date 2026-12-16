@@ -26,4 +26,6 @@ Test both games with English subtitles at 1080p, 1440p and 4K. Review timing, na
 
 Branch remains under review in PR #1. Latest wording fix passed locally. Windows build runs after each code push.
 
-Previous verified remote commit: aa62c67eca900176b9a418cac9480106ad986f62.
+16 local tests passed. Manual review of a426833 found an incorrect raw broken-window translation despite the Arabic script check. Added reviewed entries and separate raw model reporting. Acceptance tests now check expected Arabic words in three synthetic outputs. Unseen sentences remain unreliable. No in-game validation.
+
+Previous verified remote commit: a42683333352d5e9342bc743d1da8b687da573fe.
