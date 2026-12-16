@@ -2,6 +2,7 @@
 from collections import defaultdict, deque
 import ctypes as ct
 import json
+import http.client
 import os
 from pathlib import Path
 import statistics
@@ -39,6 +40,25 @@ def video():
         return {}
 
 
+def residency(name):
+    """Sample only the selected model. Absence of evidence is not CPU use."""
+    conn = http.client.HTTPConnection("127.0.0.1",11434,timeout=.45)
+    try:
+        conn.request("GET","/api/ps")
+        response = conn.getresponse()
+        if response.status==200:
+            for row in json.loads(response.read(262144)).get("models",[]):
+                if row.get("name")==name or row.get("model")==name:
+                    return {key+"_MiB":row[field]/1048576
+                            for field,key in (("size","model_size"),("size_vram","model_vram"))
+                            if type(row.get(field)) is int and row[field]>=0}
+    except (OSError,http.client.HTTPException,ValueError,AttributeError,TypeError):
+        pass
+    finally:
+        conn.close()
+    return {}
+
+
 def summarize(values):
     ordered = sorted(values)
     return {"samples":len(values),"median":round(statistics.median(values),2),
@@ -65,6 +85,16 @@ class Metrics:
             self.frames += 1
         self.series[key+"_ms"].append((time.monotonic()-start)*1000)
 
+    def timed_chat(self, chat):
+        def measure(payload):
+            started = time.monotonic()
+            try:
+                return chat(payload)
+            finally:
+                if not self.stop.is_set():
+                    self.observe("model_request",started)
+        return measure
+
     def sample(self):
         previous = time.monotonic()
         cpu = time.process_time()
@@ -79,6 +109,9 @@ class Metrics:
                 if ram is not None:
                     self.series["app_ram_MiB"].append(ram)
                 for key,value in video().items():
+                    self.series[key].append(value)
+            if self.header["requested_model"]:
+                for key,value in residency(self.header["requested_model"]).items():
                     self.series[key].append(value)
             self.stop.wait(3)
 

@@ -356,6 +356,14 @@ class Panel(QWidget):
         self.single.setEnabled(True)
         self.language.setEnabled(True)
         self.labels()
+        if self.last_report and status=="Stopped":
+            metrics = self.last_report["metrics"]
+            timing = metrics.get("end_to_end_ms") or metrics.get("block_ms")
+            if timing:
+                status = self.pick("Median delay","وسيط التأخير")+f" {timing['median']} ms"
+                status += self.pick(" · Stale "," · استُبعدت ")+str(self.last_report["stale_results"])
+                if "model_vram_MiB" in metrics:
+                    status += f" · VRAM {metrics['model_vram_MiB']['peak']:.0f} MiB"
         self.status.setText(status)
         if status != "Snapshot" or self.stop.is_set():
             self.layer.hide()

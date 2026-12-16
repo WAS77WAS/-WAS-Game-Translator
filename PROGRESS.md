@@ -100,4 +100,6 @@ CPU review (docs/meaning-review.md) scores 6, 10, 26, 23 out of 48 in A–D orde
 
 44 local tests passed. Added contextual object agreement, fear, loss, negative feelings and mixed-language output filters. The CPU review predates these fixes.
 
-Previous verified remote commit: 16b9c7cbccf9cbf4e5c23f147e0bbb86e20cb6c1.
+45 local tests passed. Two Windows synthetic OCR sessions on 22368d4, 60 seconds per profile, 466 captures and 94 outputs. Median OCR 16 ms each, no model or game. Diagnostics now distinguish observed model VRAM from system GPU use.
+
+Previous verified remote commit: 40b862a1d77d529ca912500ca79cfc3e06e2313f.

@@ -183,6 +183,8 @@ def run(config, stop, send):
         reader = Reader()
         translator = Translator(config["terms"], config["model"], cpu=config["cpu"],
                                 hints=config.get("hints"))
+        if stats and config["model"]:
+            translator.chat = stats.timed_chat(translator.chat)
         if config["full"]:
             return screen_scan(config,camera,reader,translator,stop,send,pool,stats)
         previous = None

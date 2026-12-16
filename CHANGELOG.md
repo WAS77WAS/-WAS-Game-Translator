@@ -49,3 +49,4 @@
 - perf: let reviewed captions bypass busy inference and discard obsolete dialogue state
 - docs: score all 96 translations against meaning and dialogue context
 - feat: resolve object references and emotional polarity from explicit dialogue cues
+- feat: show session latency and record selected Ollama model residency separately
