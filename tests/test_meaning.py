@@ -26,3 +26,9 @@ class Meaning(unittest.TestCase):
         self.assertFalse(clean_output("Go back","ارجع назад"))
         self.assertFalse(clean_output("More","أكثر من than"))
         self.assertEqual(clean_output("Press TAB","اضغط TAB"),"اضغط TAB")
+
+    def test_named_listener(self):
+        t = Translator({"Joel":"جويل","Ellie":"إيلي"},False)
+        self.assertEqual(t.translate("Joel, I was so worried about her!"),"جويل، ساورني قلق شديد عليها!")
+        self.assertEqual(t.translate("Ellie, I wasn't worried about you."),"إيلي، لم يساورني القلق عليك.")
+        self.assertFalse(t.translate("Joel, I was worried about her until yesterday."))

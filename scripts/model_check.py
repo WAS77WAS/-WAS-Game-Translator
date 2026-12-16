@@ -1,7 +1,7 @@
 """Report raw model quality separately from application acceptance checks."""
 import re
 from time import perf_counter
-from profiles import COMMON
+from profiles import COMMON, PROFILES
 from translation import Translator, local_chat
 
 source = "The window is broken."
@@ -23,3 +23,9 @@ for source, required in [
     normalized = re.sub("[ً-ْ]", "", result)
     assert all(term in normalized for term in required), result
     assert model.translate(source) == result
+
+
+for profile in PROFILES.values():
+    app = Translator(profile["dictionary"],cpu=True,hints=profile["context"])
+    assert app.translate("Ellie, I was worried about you!") == "إيلي، ساورني القلق عليك!"
+    assert app.translate("Joel, I wasn't worried about her.") == "جويل، لم يساورني القلق عليها."

@@ -16,6 +16,14 @@ ACTIONS = {"jump":"القفز","read":"القراءة","open":"الفتح","clos
 
 def reviewed(text, terms, genders):
     phrase = text.casefold().strip().replace("’","'")
+    # Direct address identifies the listener, never the speaker's gender.
+    m = re.fullmatch(r"(\w+), i (was|wasn't|was not|am|am not) (really |so )?worried about (you|him|her|them)([.!]?)",phrase)
+    if m and m[1] in terms and (not genders or m[1] in genders):
+        verb = {"was":"ساورني","wasn't":"لم يساورني","was not":"لم يساورني",
+                "am":"يساورني","am not":"لا يساورني"}[m[2]]
+        noun = "قلق شديد" if m[3] else "القلق"
+        suffix = {"you":"ك","him":"ه","her":"ها","them":"هم"}[m[4]]
+        return f"{terms[m[1]]}، {verb} {noun} علي{suffix}{m[5]}"
     m = re.fullmatch(r"the (\w+) is (.+?) the (\w+)\.?",phrase)
     if m and m[1] in OBJECTS and m[2] in RELATIONS and m[3] in SPOTS:
         item = OBJECTS[m[1]]

@@ -106,4 +106,6 @@ CPU review (docs/meaning-review.md) scores 6, 10, 26, 23 out of 48 in A–D orde
 
 Retained the 24-case suite and added a separate 16-item holdout including a coat/jacket gender contrast and whole clauses. Log request count to distinguish model calls from rule hits. Windows packaging tracked at 49771768689.
 
-Previous verified remote commit: 4bf871e3b0cb217b5b6d0b4be9cb9ba46fbff318.
+49 local tests passed. Live CPU check 49771318047 exposed malformed concern addressed to Ellie. Extended reviewed grammar for both profiles and kept the failing assertion. Awaiting offline rerun before tagging a fix.
+
+Previous verified remote commit: 8bdc52463b35017fd84ccf0f17fd07f9819fb74f.
