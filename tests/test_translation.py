@@ -111,3 +111,26 @@ class Offline(unittest.TestCase):
         t = Translator({}, chat=check)
         t.translate("The airport is near the police station.")
         self.assertEqual(calls[0]["glossary"],{"police station":"مركز الشرطة"})
+
+    def test_gender_and_tone(self):
+        from profiles import PROFILES
+        for game in PROFILES.values():
+            t = Translator(game["dictionary"],False,hints=game["context"])
+            self.assertEqual(t.translate("[Ellie] I'm ready."),"إيلي: أنا مستعدة.")
+            self.assertEqual(t.translate("Joel: I’m sorry."),"جويل: أنا آسف.")
+            self.assertEqual(t.translate("Ellie: I'm scared."),"إيلي: أنا خائفة.")
+            self.assertEqual(t.translate("Yeah, right."),"أجل، طبعًا!")
+            self.assertEqual(t.translate("I miss you."),"أشتاق إليك.")
+            self.assertEqual(t.translate("Joel: Leave me alone!"),"جويل: اتركني وشأني!")
+
+    def test_speaker_and_listener_hints(self):
+        from profiles import PROFILES
+        game = next(iter(PROFILES.values()))
+        def chat(payload):
+            info = json.loads(payload["messages"][1]["content"])
+            self.assertEqual(info["speaker_gender"],"female")
+            self.assertEqual(info["addressee_gender"],"male")
+            self.assertEqual(info["current"],"Joel, can we talk?")
+            return "جويل، هل يمكننا أن نتحدث؟"
+        t = Translator(game["dictionary"],True,chat,hints=game["context"])
+        self.assertEqual(t.translate("Ellie: Joel, can we talk?"),"إيلي: جويل، هل يمكننا أن نتحدث؟")

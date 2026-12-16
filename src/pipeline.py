@@ -36,7 +36,7 @@ def run(config, stop, send):
     try:
         camera = Capture(config["screen"])
         reader = Reader()
-        translator = Translator(config["terms"], config["model"], cpu=config["cpu"])
+        translator = Translator(config["terms"], config["model"], cpu=config["cpu"], hints=config.get("hints"))
         previous = None
         area = config["region"]
         rescan = 0
@@ -78,7 +78,7 @@ def run(config, stop, send):
                     if source != last_text:
                         last_text = source
                         generation += 1
-                        reset = start - last_seen > 20
+                        reset = start - last_seen > config.get("hints",{}).get("reset_seconds",20)
                         wanted = (source, reset) if source else None
                         send([], "Reading" if source else "Waiting")
                     if source:

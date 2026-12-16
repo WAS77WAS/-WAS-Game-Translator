@@ -55,4 +55,6 @@ Beta 5 (cd30c0f) passed standalone setup, desktop shortcut, installed startup, u
 
 30 tests passed. Each title has its own profile, dictionary, spoiler-free speaker context and display file. Windows packaging includes both folders. User overrides persist.
 
-Previous verified remote commit: fb87f4cbc5d9d41ab721e29d830c7cca65677853.
+32 tests passed. Known speaker labels, explicit vocatives, common inflections, fear, sadness, sarcasm and anger fixtures covered. Missing labels remain ambiguous. No future story data supplied.
+
+Previous verified remote commit: c2f485fe95edd1a2885fd146b82c109a6c4849d8.

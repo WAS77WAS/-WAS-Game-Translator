@@ -16,7 +16,7 @@ from game_window import detect, project
 from controls import Keys, Picker
 from overlay import Overlay
 from pipeline import run
-from profiles import GAMES, MODES, Settings
+from profiles import PROFILES, GAMES, MODES, Settings
 
 
 class Panel(QWidget):
@@ -258,7 +258,7 @@ class Panel(QWidget):
         window = (hit[2] if hit and hit[:2] == (self.game,self.monitor.currentIndex())
                   else (0,0,1,1))
         band = self.region or project(window, GAMES[self.game][0])
-        config = dict(screen=self.screens[self.monitor.currentIndex()],
+        config = dict(hints=PROFILES[self.game]["context"],screen=self.screens[self.monitor.currentIndex()],
                       terms=self.store.load(self.game)["terms"], full=full, once=once,
                       hz=hz, width=width, model=self.model.isChecked(), cpu=self.cpu.isChecked(),
                       region=window if full else band, auto=not self.region and not full)
