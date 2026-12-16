@@ -1,5 +1,5 @@
 """Freshness-aware caption and screen translation."""
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, wait
 import re
 import time
 from PIL import ImageChops, ImageStat
@@ -73,6 +73,69 @@ def display_blocks(rows):
     return blocks
 
 
+def screen_scan(config, camera, reader, engine, stop, send, pool, stats):
+    """Translate one block at a time while checking the original screen for changes."""
+    area = config["region"]
+    active = None
+    key = previous = None
+    blocks = []
+    output = []
+    generation = index = 0
+    last_scan = 0
+    while not stop.is_set():
+        start = time.monotonic()
+        image = camera.grab(area)
+        if stats:
+            stats.observe("capture",start)
+        signature = image.convert("L").resize((320,180))
+        if (previous is None or start-last_scan>=1.5 or
+                ImageStat.Stat(ImageChops.difference(previous,signature)).rms[0]>1.25):
+            previous = signature
+            last_scan = start
+            before = time.monotonic()
+            current = display_blocks(reader.read(image,config["width"]))
+            if stats:
+                stats.observe("ocr",before)
+            token = tuple((r["text"],round(r["x"],2),round(r["y"],2)) for r in current)
+            if token != key:
+                generation += 1
+                key = token
+                blocks = current
+                index = 0
+                output = []
+                send([], "Scanning" if blocks else "Waiting")
+        while not stop.is_set():
+            if active is not None:
+                if not active.done():
+                    break
+                if issued == generation:
+                    translated = active.result()
+                    if translated:
+                        x,y,_,_ = project(area,(row["x"],row["y"],1,1))
+                        output.append((translated,x,y))
+                    if stats:
+                        stats.observe("block",submitted)
+                    send(output.copy(),"Scan complete" if index==len(blocks) else "Scanning")
+                elif stats:
+                    stats.dropped += 1
+                active = None
+            if index >= len(blocks):
+                break
+            issued = generation
+            row = blocks[index]
+            index += 1
+            submitted = time.monotonic()
+            active = pool.submit(engine.translate,row["text"],False)
+            if config["once"]:
+                while not active.done() and not stop.is_set():
+                    stop.wait(.02)
+            else:
+                wait([active],timeout=.003)
+        if config["once"]:
+            return
+        stop.wait(max(0,1/config["hz"]-(time.monotonic()-start)))
+
+
 def run(config, stop, send):
     reader = camera = None
     pool = ThreadPoolExecutor(max_workers=1)
@@ -86,6 +149,8 @@ def run(config, stop, send):
         reader = Reader()
         translator = Translator(config["terms"], config["model"], cpu=config["cpu"],
                                 hints=config.get("hints"))
+        if config["full"]:
+            return screen_scan(config,camera,reader,translator,stop,send,pool,stats)
         previous = None
         area = config["region"]
         rescan = 0
@@ -110,40 +175,27 @@ def run(config, stop, send):
                 rows = reader.read(image, config["width"])
                 if stats:
                     stats.observe("ocr",before)
-                if config["full"]:
-                    output = []
-                    for row in display_blocks(rows):
-                        if stop.is_set():
-                            return
-                        translated = translator.translate(row["text"], False)
-                        if translated:
-                            x,y,_,_ = project(area,(row["x"], row["y"],1,1))
-                            output.append((translated,x,y))
-                            if config["once"]:
-                                send(output.copy(), "Scanning")
-                    send(output, "Scan complete")
-                else:
-                    source = caption(rows)
-                    latest_rect = bounds(area,rows)
-                    if config.get("auto"):
-                        if source and area == config["region"]:
-                            area = focus_region(area,rows)
-                            rescan = start + 2
-                            previous = None
-                        elif not source and area != config["region"]:
-                            area = config["region"]
-                            previous = None
-                    if source != last_text:
-                        last_text = source
-                        generation += 1
-                        reset = start-last_seen > config.get("hints",{}).get("reset_seconds",20)
-                        wanted = (source,reset,start) if source else None
-                        send([], "Reading" if source else "Waiting")
-                    if source:
-                        last_seen = start
+                source = caption(rows)
+                latest_rect = bounds(area,rows)
+                if config.get("auto"):
+                    if source and area == config["region"]:
+                        area = focus_region(area,rows)
+                        rescan = start + 2
+                        previous = None
+                    elif not source and area != config["region"]:
+                        area = config["region"]
+                        previous = None
+                if source != last_text:
+                    last_text = source
+                    generation += 1
+                    reset = start-last_seen > config.get("hints",{}).get("reset_seconds",20)
+                    wanted = (source,reset,start) if source else None
+                    send([], "Reading" if source else "Waiting")
+                if source:
+                    last_seen = start
             if pending and pending.done():
-                result = pending.result()
                 if active == generation and not stop.is_set():
+                    result = pending.result()
                     elapsed = round((time.monotonic()-submitted)*1000)
                     if stats:
                         stats.observe("end_to_end",submitted)
@@ -163,7 +215,6 @@ def run(config, stop, send):
                     send(Output([(result,None,None)],latest_rect) if result else [],"Snapshot")
                 else:
                     # Immediate dictionary/cache hits avoid a full capture interval.
-                    from concurrent.futures import wait
                     if wait([pending],timeout=.008).done:
                         result = pending.result()
                         if stats:

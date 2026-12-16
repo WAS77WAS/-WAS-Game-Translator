@@ -67,4 +67,6 @@ First network-isolated run: 1.7B median 0.995s and 3/8 word probes. Original 4B 
 
 37 tests passed. Warm Windows OCR with a single synthetic 1500×330 card averaged 48.20 ms with BMP and 13.11 ms with grayscale PNG (12 recognitions each). New rules handle named requests, location prepositions and UI buttons with direction isolation. Beta 7 queued.
 
-Previous verified remote commit: 2ce1d4571b02a4ced15a89e05f6cedefbeddf34a.
+38 checks passed. Live screen scans now invalidate delayed blocks and stop queuing old menu rows when OCR changes. F7 remains a manual snapshot.
+
+Previous verified remote commit: f7b5e027f853687bcf82d2ef8c241582f9ab3e06.

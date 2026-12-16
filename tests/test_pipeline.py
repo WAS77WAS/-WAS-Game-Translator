@@ -89,3 +89,35 @@ class Pipeline(unittest.TestCase):
             x,y,r,b = bounds((0,.5,1,1),rows)
             self.assertTrue(x*w<.1*w and r*w>.8*w and y*h<.6*h and b*h>.645*h)
         self.assertIsNone(bounds((0,0,1,1),[]))
+
+    @patch("pipeline.Translator")
+    @patch("pipeline.Reader")
+    @patch("pipeline.Capture")
+    def test_old_menu_result_is_ignored(self,capture,reader,engine):
+        stop = threading.Event()
+        gate = threading.Event()
+        colors = iter([0,100])
+        capture.return_value.grab.side_effect = lambda _: Image.new("RGB",(200,80),(next(colors,100),)*3)
+        def read(image,width):
+            if image.getpixel((0,0))[0]:
+                gate.set()
+                return [dict(text="New",x=.1,y=.5)]
+            return [dict(text="Old",x=.1,y=.5)]
+        reader.return_value.read.side_effect = read
+        def translate(text,dialogue):
+            gate.wait(.7)
+            return text
+        engine.return_value.translate.side_effect = translate
+        visible = []
+        def send(rows,status):
+            if rows:
+                visible.extend(r[0] for r in rows)
+                stop.set()
+        timer = threading.Timer(2,stop.set)
+        timer.start()
+        try:
+            run(dict(screen=(),terms={},region=(0,0,1,1),cpu=True,model=False,
+                     width=800,full=True,once=False,hz=50),stop,send)
+        finally:
+            timer.cancel()
+        self.assertEqual(visible,["New"])
