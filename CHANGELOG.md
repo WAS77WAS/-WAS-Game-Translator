@@ -75,3 +75,4 @@
 - feat: measure model load and capture-to-paint latency and label manual FPS comparisons
 - feat: retain the displayed caption in reports and validate explicit consent for beta 11
 - docs: explain diagnostic consent recovery and model tradeoffs and report replay results
+- docs: verify beta 11 release installation and public asset hashes

@@ -1,10 +1,10 @@
 # Windows beta verification · WAS Game Translator
 
-## Beta 10 · current status
+## Beta 11 · current status
 
-[Download](https://github.com/WAS77WAS/WAS-Game-Translator/releases/tag/v0.2.0-beta.10) · [Windows checks](https://github.com/WAS77WAS/WAS-Game-Translator/actions/runs/49772833671) · [Arabic guide](docs/quickstart-ar.md) · [Model comparison](docs/meaning-review.md) · [Synthetic session](docs/windows-smoke.md)
+[Download](https://github.com/WAS77WAS/WAS-Game-Translator/releases/tag/v0.2.0-beta.11) · [Windows checks](https://github.com/WAS77WAS/WAS-Game-Translator/actions/runs/49795727996) · [Arabic guide](docs/quickstart-ar.md) · [Model comparison](docs/fresh-review.md) · [Synthetic session](docs/windows-smoke.md)
 
-Only Part I and Part II Remastered are in scope. 52 automated tests passed. Beta 9 and 10 both passed Windows installation, shortcut, packaged checks, uninstall and public download verification. See [Beta 9](https://github.com/WAS77WAS/WAS-Game-Translator/actions/runs/49772050751) and the Beta 10 checks above. Beta 7 and beta 8 both passed clean-target installation, shortcut, startup, uninstall, portable launch and independent SHA-256 checks. Beta 8 tested offscreen rendering and masking at 1920×1080, 2560×1440 and 3840×2160. These checks are not in-game tests. The historical 26 gates below have not changed. The new work improves tested components without counting extra desktop tests as game acceptance.
+Only Part I and Part II Remastered are in scope. 66 Windows tests passed, including opt-in logging, privacy filters and abrupt exit recovery. The installer and portable package passed on a separate hosted runner. Both public assets were downloaded again and matched SHA-256. Beta 9 and 10 both passed Windows installation, shortcut, packaged checks, uninstall and public download verification. See [Beta 9](https://github.com/WAS77WAS/WAS-Game-Translator/actions/runs/49772050751) and [Beta 10](https://github.com/WAS77WAS/WAS-Game-Translator/actions/runs/49772833671). Beta 7 and beta 8 both passed clean-target installation, shortcut, startup, uninstall, portable launch and independent SHA-256 checks. Beta 8 tested offscreen rendering and masking at 1920×1080, 2560×1440 and 3840×2160. These checks are not in-game tests. The historical 26 gates below have not changed. The new work improves tested components without counting extra desktop tests as game acceptance.
 
 | System | Implementation |
 |---|---|
@@ -138,3 +138,5 @@ Blind CPU comparison 49793309225 scored 25, 13, 0, 17 / 36 in T C G B order. No 
 66 tests, one platform skip. Added event alignment and initial game focus wait. Developer timing harness ready. Verify beta 11 packaging, SHA-256 and live game behavior separately. Previous verified head 59cee019129fd8aae8f4c2d32f5eef482620f0c5.
 
 Six mocked pipeline-to-ZIP combinations passed. Measured Detailed vs disabled CPU time in scripts/log_cost.py and documented limits. Known cases with newly added rules scored 19/20 versus 13/20 historical model, selected subset only. Previous verified head 3b566cbddc97f8dccd584f4501100158812bbae3.
+
+Beta 11 at 3b566cb passed 49795727996. PR #1 remains open. Next: dual game, target GPU and sustained frame-rate checks. No live acceptance gates advanced. Previous verified head d4fc68f8e0d8ac9636b8c02f6556eaaaece9c405.
