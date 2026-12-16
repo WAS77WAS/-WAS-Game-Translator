@@ -23,4 +23,6 @@ Verified all 25 files against 11f1bcd before edits. Windows desktop check and 10
 
 11 tests and desktop check passed. Repeated replies in different contexts no longer share model output. Name matching handles OCR case and curly apostrophes. Local model quality pending CI.
 
-Previous verified remote commit: d4de769625fffe2d262c408def895fd8a415038b.
+Added offscreen EXE validation for bundled English OCR, Arabic lookup, transparent pixels and two rendered labels. Real desktop click-through still pending.
+
+Previous verified remote commit: 8e533c2d51f0d59ea9d1d242513989409b048f34.

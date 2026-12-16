@@ -12,3 +12,4 @@
 - docs: record successful Windows CI and identify untested portable build
 - ci: verify renamed origin and add CPU Arabic model integration check
 - fix: isolate dialogue cache by scene context and preserve speaker names
+- feat: handle menu collisions and launch packaged Windows OCR and RTL checks

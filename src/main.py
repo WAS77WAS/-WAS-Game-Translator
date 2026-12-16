@@ -226,6 +226,15 @@ if __name__ == "__main__":
         QPushButton:disabled {color:#788494}
         QLabel {color:#9fe6d6}
     """)
+    if "--self-test" in sys.argv:
+        from selfcheck import verify
+        try:
+            verify()
+        except Exception:
+            import traceback
+            traceback.print_exc()
+            sys.exit(1)
+        sys.exit(0)
     window = Panel()
     window.show()
     sys.exit(app.exec())

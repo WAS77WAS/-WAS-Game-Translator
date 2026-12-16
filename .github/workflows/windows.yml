@@ -18,6 +18,10 @@ jobs:
       - run: python -m unittest discover -s tests -v
       - run: python scripts/ui_check.py
       - run: python -m PyInstaller --windowed --onedir --name WAS --add-data "src/ocr.ps1:." src/main.py
+      - name: Run packaged OCR and RTL renderer
+        run: |
+          $process = Start-Process -FilePath .\dist\WAS\WAS.exe -ArgumentList '--self-test' -WindowStyle Hidden -PassThru
+          if (!$process.WaitForExit(60000) -or $process.ExitCode -ne 0) { throw "Packaged self-test failed" }
       - uses: actions/upload-artifact@v4
         with:
           name: WAS-unverified-windows
