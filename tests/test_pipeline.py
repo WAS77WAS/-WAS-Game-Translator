@@ -43,3 +43,36 @@ class Pipeline(unittest.TestCase):
         self.assertEqual(len(calls),4)
         reader.return_value.read.assert_called_once()
         self.assertEqual(output[-1], [("متابعة",.35,.6),("الإعدادات",.32,.7)])
+
+    @patch("pipeline.Translator")
+    @patch("pipeline.Reader")
+    @patch("pipeline.Capture")
+    def test_superseded(self, capture, reader, translator):
+        stop = threading.Event()
+        gate = threading.Event()
+        def translate(source):
+            gate.wait(1)
+            return source
+        translator.return_value.translate.side_effect = translate
+        colors = iter([0,90,180])
+        def grab(region):
+            color = next(colors,180)
+            if color == 180:
+                gate.set()
+            return Image.new("RGB",(200,100),(color,)*3)
+        capture.return_value.grab.side_effect = grab
+        reader.return_value.read.side_effect = [[{"text":x,"y":.7}]
+                                                for x in ("First","Second","Third")]
+        visible = []
+        def send(rows, status):
+            if rows:
+                visible.append(rows[0][0])
+                stop.set()
+        timer = threading.Timer(2,stop.set)
+        timer.start()
+        try:
+            run(dict(screen=(),terms={},region=(),cpu=True,model=False,
+                     width=640,full=False,once=False,hz=100),stop,send)
+        finally:
+            timer.cancel()
+        self.assertEqual(visible,["Third"])

@@ -30,3 +30,5 @@ The session cache distinguishes previous dialogue. Known speaker labels and comm
 Run WAS.exe --self-test for a noninteractive OCR and Arabic rendering check. Exit code 0 indicates success. The check uses synthetic data.
 
 DXcam is preferred on a single monitor. GDI copies just the selected pixels, with Pillow as a last fallback.
+
+Live subtitles now use one inference worker with only the latest caption waiting. Slow replies are dropped after a caption changes.

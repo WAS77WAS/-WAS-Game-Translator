@@ -14,3 +14,4 @@
 - fix: isolate dialogue cache by scene context and preserve speaker names
 - feat: handle menu collisions and launch packaged Windows OCR and RTL checks
 - perf: limit fallback capture to the selected pixels and reuse idle DXcam frames
+- perf: discard superseded subtitles and bound inference backlog

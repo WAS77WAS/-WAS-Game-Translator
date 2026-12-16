@@ -27,4 +27,6 @@ Added offscreen EXE validation for bundled English OCR, Arabic lookup, transpare
 
 12 tests and desktop OCR passed. Same 1946×432 region on 2560×1440, two 10-grab desktop runs measured 10.05 and 9.98 ms/grab via GDI. No game FPS claim. Initial Ollama CPU job timed out at 15 s. Retry pending.
 
-Previous verified remote commit: a284a556723c99ec85ba2a83b4c6e1d87bd9b94c.
+13 tests passed including delayed translation with three rapidly changing subtitles. Desktop 20-frame comparison measured Pillow 65.65 ms vs GDI 10.36 ms per grab. Windows packaged self-test passed on a284a55. The 4B CPU test timed out at 45 seconds. Smaller CPU model under evaluation.
+
+Previous verified remote commit: 2a433b7e363bd806747d42c9ce1a359fede385e6.

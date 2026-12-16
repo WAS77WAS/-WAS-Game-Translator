@@ -1,3 +1,4 @@
+from concurrent.futures import ThreadPoolExecutor
 import re
 import time
 from PIL import ImageChops, ImageStat
@@ -18,6 +19,11 @@ def caption(rows):
 
 def run(config, stop, send):
     reader = camera = None
+    pool = ThreadPoolExecutor(max_workers=1)
+    pending = None
+    wanted = None
+    generation = 0
+    last_seen = 0
     try:
         camera = Capture(config["screen"])
         reader = Reader()
@@ -47,13 +53,35 @@ def run(config, stop, send):
                     source = caption(rows)
                     if source != last_text:
                         last_text = source
-                        result = translator.translate(source)
-                        elapsed = round((time.monotonic()-start)*1000)
-                        send([(result,None,None)] if result else [], f"{elapsed} ms")
+                        generation += 1
+                        reset = start - last_seen > 20
+                        wanted = (source, reset) if source else None
+                        send([], "Reading" if source else "Waiting")
+                    if source:
+                        last_seen = start
+            # Keep one active inference and only the latest unsubmitted caption.
+            if pending and pending.done():
+                output = pending.result()
+                if active == generation and not stop.is_set():
+                    elapsed = round((time.monotonic()-submitted)*1000)
+                    send([(output,None,None)] if output else [], f"{elapsed} ms")
+                pending = None
+            if wanted and pending is None:
+                source, reset = wanted
+                if reset:
+                    translator.reset_scene()
+                wanted = None
+                submitted = time.monotonic()
+                active = generation
+                pending = pool.submit(translator.translate, source)
+                if config["once"]:
+                    output = pending.result()
+                    send([(output,None,None)] if output else [], "Snapshot")
             if config["once"]:
                 return
             stop.wait(max(0, 1/config["hz"] - (time.monotonic()-start)))
     finally:
+        pool.shutdown(wait=False, cancel_futures=True)
         if reader:
             reader.close()
         if camera:
