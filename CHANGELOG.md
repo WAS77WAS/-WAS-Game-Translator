@@ -67,3 +67,4 @@
 - test: freeze 18 unseen probes and compare two new local model families
 - feat: distinguish fear for and fear of someone and preserve negative past clauses
 - feat: persist consent-gated diagnostic events and recover incomplete sessions into offline ZIP reports
+- docs: grade all 72 raw Arabic responses for meaning and response time
