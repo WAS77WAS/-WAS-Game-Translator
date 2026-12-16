@@ -46,3 +46,4 @@
 - test: record sustained Windows OCR timings for both synthetic profiles
 - docs: document the two-profile architecture, benchmark limits and verified beta 8 release
 - test: compare two prompt styles on 24 unseen dialogue and UI cases offline
+- perf: let reviewed captions bypass busy inference and discard obsolete dialogue state

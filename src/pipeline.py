@@ -47,10 +47,13 @@ def focus_region(base, rows):
     return project(base,(0,max(0,lines[0]["y"]-.15),1,min(1,lines[-1]["y"]+.2)))
 
 
-def translate_caption(engine, source):
+def split_turns(source):
     # Preserve separate speaker turns inside a single OCR frame.
-    turns = re.split(r"\s+(?=(?:\[[^\]]{1,22}\]|[A-Z][a-z]{1,15}:)\s)",source)
-    return "\n".join(filter(None,(engine.translate(turn) for turn in turns)))
+    return re.split(r"\s+(?=(?:\[[^\]]{1,22}\]|[A-Z][a-z]{1,15}:)\s)",source)
+
+
+def translate_caption(engine,source):
+    return "\n".join(filter(None,(engine.translate(turn) for turn in split_turns(source))))
 
 
 def display_blocks(rows):
@@ -150,6 +153,23 @@ def screen_scan(config, camera, reader, engine, stop, send, pool, stats):
         stop.wait(max(0,1/config["hz"]-(time.monotonic()-start)))
 
 
+def immediate(engine, source, reset):
+    # A blocked model must never delay a reviewed line or a cache hit.
+    if not callable(getattr(type(engine),"fork",None)):
+        return None
+    quick = engine.fork(offline=True)
+    if reset:
+        quick.reset_scene()
+    results = []
+    for turn in split_turns(source):
+        value = quick.translate(turn)
+        if not value:
+            return None
+        results.append(value)
+    quick.model = engine.model
+    return quick, "\n".join(results)
+
+
 def run(config, stop, send):
     reader = camera = None
     pool = ThreadPoolExecutor(max_workers=1)
@@ -210,6 +230,7 @@ def run(config, stop, send):
             if pending and pending.done():
                 if active == generation and not stop.is_set():
                     result = pending.result()
+                    translator = candidate
                     elapsed = round((time.monotonic()-submitted)*1000)
                     if stats:
                         stats.observe("end_to_end",submitted)
@@ -217,19 +238,32 @@ def run(config, stop, send):
                 elif stats:
                     stats.dropped += 1
                 pending = None
+            if wanted and pending is not None:
+                text,reset,seen = wanted
+                quick = immediate(translator,text,reset)
+                if quick:
+                    translator,result = quick
+                    wanted = None
+                    if stats:
+                        stats.observe("end_to_end",seen)
+                    send(Output([(result,None,None)],latest_rect),
+                         f"{round((time.monotonic()-seen)*1000)} ms")
             if wanted and pending is None:
                 source,reset,submitted = wanted
                 if reset:
                     translator.reset_scene()
                 wanted = None
                 active = generation
-                pending = pool.submit(translate_caption,translator,source)
+                candidate = (translator.fork() if callable(getattr(type(translator),"fork",None))
+                             else translator)
+                pending = pool.submit(translate_caption,candidate,source)
                 if config["once"]:
                     result = pending.result()
                     send(Output([(result,None,None)],latest_rect) if result else [],"Snapshot")
                 else:
                     # Immediate dictionary/cache hits avoid a full capture interval.
                     if wait([pending],timeout=.008).done:
+                        translator = candidate
                         result = pending.result()
                         if stats:
                             stats.observe("end_to_end",submitted)
@@ -239,7 +273,13 @@ def run(config, stop, send):
                         pending = None
             if config["once"]:
                 return
-            stop.wait(max(0, 1/config["hz"] - (time.monotonic()-start)))
+            # Wake at completion to recheck the newest pixels instead of waiting
+            # for the next scheduled interval. No busy polling while idle.
+            remaining = max(0, 1/config["hz"] - (time.monotonic()-start))
+            if pending and remaining:
+                wait([pending],timeout=remaining)
+            else:
+                stop.wait(remaining)
     finally:
         pool.shutdown(wait=False,cancel_futures=True)
         if reader:

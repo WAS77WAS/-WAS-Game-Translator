@@ -1,5 +1,6 @@
 """Offline phrase matching and optional local-only Ollama chat."""
 import http.client
+import copy
 import unicodedata
 import json
 import re
@@ -110,6 +111,16 @@ class Translator:
         self.previous, self.arabic = self.dialogue.sources, self.dialogue.targets
         self.last = None
         self.lookup = {k.casefold(): v for k,v in terms.items()}
+
+    def fork(self, offline=False):
+        # Only adopt a completed request if its source is still on screen.
+        other = copy.copy(self)
+        other.dialogue = copy.deepcopy(self.dialogue)
+        other.previous, other.arabic = other.dialogue.sources, other.dialogue.targets
+        other.cache = self.cache.copy()
+        if offline:
+            other.model = False
+        return other
 
     def reset_scene(self):
         self.dialogue.clear()

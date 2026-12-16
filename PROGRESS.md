@@ -94,4 +94,6 @@ Release 0.2.0-beta.8 corresponds to 71aa599. Both public assets matched SHA-256.
 
 39 regression checks passed. Added 24 original meaning probes and four isolated CPU runs. Results require contextual Arabic review before a routing decision.
 
-Previous verified remote commit: 53f63e13b408031200abafff3580b61c30c02057.
+41 tests passed. Rechecked frames on inference completion, isolated context per in-flight request, and verified that a known caption displays before a blocked model returns.
+
+Previous verified remote commit: fe8bd3372dad5e3508d45db66b6fad3ce9cfb7ef.
