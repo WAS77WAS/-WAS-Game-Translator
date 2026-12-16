@@ -1,0 +1,144 @@
+"""User-controlled diagnostics, review and local export."""
+import json
+import os
+import shutil
+from PySide6.QtCore import Qt,QTimer
+from PySide6.QtWidgets import (QDialog,QVBoxLayout,QGridLayout,QComboBox,QCheckBox,
+                               QLabel,QPushButton,QMessageBox,QInputDialog)
+from live_log import Journal,sessions,read_events,write_json,collect,redact
+
+
+class Reports(QDialog):
+    def __init__(self,p):
+        super().__init__(p)
+        self.p = p
+        tr = p.pick
+        self.root = p.folder/"Logs"
+        self.root.mkdir(exist_ok=True)
+        self.setWindowTitle(tr("Diagnostics & Bug Reports","التشخيص وبلاغات الأخطاء"))
+        layout = QVBoxLayout(self)
+        layout.addWidget(QLabel(tr("Live Diagnostics Mode","وضع التشخيص المباشر")))
+        self.level = QComboBox()
+        self.level.addItems(["Basic","Detailed","Developer"])
+        layout.addWidget(self.level)
+        self.text = QCheckBox(tr("Allow local dialogue, OCR and Arabic text","أوافق على حفظ النصوص والحوار والترجمة محليًا"))
+        self.photo = QCheckBox(tr("Allow marked subtitle crops only (Developer)","أوافق على صور منطقة الحوار عند وضع علامة فقط (Developer)"))
+        for box in (self.text,self.photo):
+            layout.addWidget(box)
+        self.files = QComboBox()
+        layout.addWidget(self.files)
+        self.notice = QLabel()
+        self.notice.setTextFormat(Qt.PlainText)
+        self.notice.setWordWrap(True)
+        layout.addWidget(self.notice)
+        grid = QGridLayout()
+        layout.addLayout(grid)
+        for i,(en,ar,fn) in enumerate([
+            ("Start logging","بدء التسجيل",self.begin),
+            ("Stop logging","إيقاف التسجيل",self.stop),
+            ("Mark translation error","تحديد خطأ ترجمة",lambda:p.mark("translation_error")),
+            ("Mark general issue","تحديد مشكلة عامة",lambda:p.mark("general")),
+            ("Review / correct","مراجعة وتصحيح",self.review),
+            ("Collect all logs","جمع كل السجلات",self.pack),
+            ("Export diagnostic report","تصدير تقرير التشخيص",self.export),
+            ("Open logs folder","فتح مجلد السجلات",lambda:os.startfile(self.root)),
+            ("Clear logs","حذف السجلات",self.clear),
+            ("Close","إغلاق",self.accept)]):
+            btn = QPushButton(tr(en,ar))
+            btn.clicked.connect(lambda checked=False,f=fn:self.safe(f))
+            grid.addWidget(btn,i//2,i%2)
+        self.refresh()
+
+    def safe(self,fn):
+        try:
+            fn()
+        except Exception as exc:
+            if self.p.journal:
+                self.p.journal.error("report",exc)
+            self.notice.setText(self.p.pick("Error · ","خطأ · ")+type(exc).__name__)
+
+    def refresh(self):
+        self.files.clear()
+        for folder in sessions(self.root):
+            self.files.addItem(folder.name,str(folder))
+        self.notice.setText(self.p.pick("Active" if self.p.journal else "Local only. Check before sharing.",
+                                        "التسجيل نشط" if self.p.journal else "محلي فقط. راجع الملف قبل مشاركته."))
+
+    def begin(self):
+        p = self.p
+        if p.worker or p.journal:
+            return
+        level = self.level.currentText()
+        if level!="Basic" and not self.text.isChecked():
+            self.notice.setText(p.pick("Consent required for text","يلزم الإذن بحفظ النصوص"))
+            return
+        if self.photo.isChecked() and level!="Developer":
+            self.notice.setText(p.pick("Images require Developer","يتطلب حفظ الصور مستوى Developer"))
+            return
+        p.journal = Journal(self.root,p.game,level,self.text.isChecked(),self.photo.isChecked())
+        p.status.setText(p.pick("Diagnostics active · start translation","التشخيص نشط · ابدأ الترجمة"))
+        p.games.setEnabled(False)
+        self.accept()
+
+    def stop(self):
+        if self.p.worker:
+            self.p.stop.set()
+            self.accept()
+        else:
+            self.p.end_log()
+            self.refresh()
+
+    def selected(self):
+        from pathlib import Path
+        if self.p.journal or self.p.worker or not self.files.currentData():
+            self.notice.setText(self.p.pick("Stop first or select a recorded session","أوقف التسجيل واختر جلسة مسجلة"))
+            return None
+        return Path(self.files.currentData())
+
+    def review(self):
+        folder = self.selected()
+        if not folder:
+            return
+        issues = [v for v in read_events(folder) if v["channel"]=="issue"]
+        if not issues:
+            self.notice.setText(self.p.pick("No marks","لا توجد علامات"))
+            return
+        names = [str(i+1)+" · "+v["event"] for i,v in enumerate(issues)]
+        title,ok = QInputDialog.getItem(self,"WAS",self.p.pick("Issue","المشكلة"),names,0,False)
+        if not ok:
+            return
+        issue = issues[names.index(title)]
+        row = issue["snapshot"].get("translation",{})
+        path = folder/"reviews.json"
+        notes = json.loads(path.read_text(encoding="utf8")) if path.exists() else {}
+        message = self.p.pick("Correction or description (saved locally)","التصحيح أو الوصف (يُحفظ محليًا)")
+        value,ok = QInputDialog.getMultiLineText(self,"WAS",
+            "\n".join([row.get("source",""),row.get("arabic",""),message]),notes.get(issue["id"],""))
+        if ok:
+            notes[issue["id"]] = redact(value)
+            write_json(path,notes)
+            self.notice.setText(self.p.pick("Saved. Collect again.","تم الحفظ. اجمع السجلات مجددًا."))
+
+    def pack(self):
+        folder = self.selected()
+        if folder:
+            path = collect(folder)
+            self.notice.setText(path.name)
+            os.startfile(folder)
+
+    def export(self):
+        import zipfile
+        folder = self.selected()
+        if folder:
+            with zipfile.ZipFile(collect(folder)) as z:
+                (folder/"report.html").write_bytes(z.read("report.html"))
+            os.startfile(folder/"report.html")
+
+    def clear(self):
+        if self.p.journal or self.p.worker:
+            return
+        if QMessageBox.question(self,"WAS",self.p.pick("Delete all local sessions and ZIPs?",
+                "حذف جميع الجلسات المحلية والملفات المضغوطة؟"))==QMessageBox.Yes:
+            for folder in sessions(self.root):
+                shutil.rmtree(folder)
+            self.refresh()

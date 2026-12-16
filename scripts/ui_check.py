@@ -20,6 +20,14 @@ with tempfile.TemporaryDirectory() as folder, patch.dict(os.environ, {"LOCALAPPD
         wizard = Wizard(window)
         assert "GB" in " ".join(label.text() for label in wizard.findChildren(type(window.status)))
         wizard.reject()
+        from report_ui import Reports
+        reports = Reports(window)
+        reports.begin()
+        window.mark("general")
+        reports.stop()
+        assert not window.journal and reports.files.count()>=1
+        assert len(window.numbers)==7
+        reports.reject()
         window.language.click()
         from PySide6.QtCore import QTimer
         from PySide6.QtWidgets import QDialogButtonBox

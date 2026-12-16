@@ -22,7 +22,7 @@ def edit(panel):
     choices = []
     for i,label in enumerate([pick("Start / stop","تشغيل وإيقاف"),pick("Scan","مسح الشاشة"),
                               pick("Visibility","إظهار وإخفاء"),pick("Region","تحديد المنطقة"),
-                              pick("Subtitle mode","وضع الحوار")]):
+                              pick("Subtitle mode","وضع الحوار"),pick("Translation error","خطأ ترجمة"),pick("General issue","مشكلة عامة")]):
         combo = QComboBox()
         combo.addItems([f"F{x}" for x in range(1,13)])
         combo.setCurrentIndex(panel.numbers[i]-1)
@@ -58,7 +58,7 @@ def edit(panel):
             QMessageBox.warning(dialog,"WAS",pick("Invalid glossary line ","خطأ في السطر ")+str(error))
             return
         numbers = [c.currentIndex()+1 for c in choices]
-        if len(set(numbers)) != 5:
+        if len(set(numbers)) != len(numbers):
             QMessageBox.warning(dialog,"WAS",pick("Choose unique keys","اختر مفاتيح مختلفة"))
             return
         if numbers != panel.numbers:

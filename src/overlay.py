@@ -39,6 +39,11 @@ class Overlay(QWidget):
             painter.fillRect(self.rect(), Qt.transparent)
             painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_SourceOver)
             self.draw_rows(painter)
+            if getattr(self,"toast",""):
+                painter.fillRect(QRect(18,18,260,46),QColor("#18493f"))
+                painter.setPen(QColor("white"))
+                painter.setFont(QFont("Segoe UI",13))
+                painter.drawText(QRect(18,18,260,46),Qt.AlignCenter.value,self.toast)
             if self.pages>1 and not self.timer.isActive():
                 self.timer.start()
             if self.pages<=1:
@@ -93,6 +98,14 @@ class Overlay(QWidget):
             pages[-1].append((rect,flags,text,QFont(font),kind))
         self.pages = len(pages)
         self.page = getattr(self,"page",0)%self.pages
+        journal = getattr(self,"journal",None)
+        if journal and self.rows:
+            boxes = [row[0] for row in pages[self.page]]
+            overlap = any(a.intersects(b) for i,a in enumerate(boxes) for b in boxes[i+1:])
+            clipped = any(not self.rect().contains(box) for box in boxes)
+            journal.event("overlay","paint","WARNING" if overlap or clipped else "INFO",
+                          overlap=overlap,clipped=clipped,rtl=True,opacity=self.alpha,
+                          rectangles=[box.getRect() for box in boxes],page=self.page)
         for rect,flags,text,selected,kind in pages[self.page]:
             painter.setFont(selected)
             painter.fillRect(rect.adjusted(-8,-6,8,6),QColor(0,0,0,round(self.alpha*2.55)))

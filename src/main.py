@@ -6,6 +6,8 @@ from PySide6.QtWidgets import QHBoxLayout, QScrollArea
 from bootstrap import gpu, tags
 from model_manager import MODELS,DIRECT
 from diagnostics import Metrics, export
+from report_ui import Reports
+from live_log import write_json
 from PySide6.QtWidgets import QFileDialog, QMessageBox
 from wizard import Wizard, check_updates
 from preferences import edit
@@ -36,6 +38,7 @@ class Panel(QWidget):
         folder = Path(os.getenv("LOCALAPPDATA", Path.home()))/"WAS-Game-Translator"
         folder.mkdir(parents=True, exist_ok=True)
         self.folder = folder
+        self.journal = None
         self.store = Settings(folder/"settings.sqlite")
         self.game = self.layer = self.worker = None
         self.stop = threading.Event()
@@ -112,6 +115,10 @@ class Panel(QWidget):
         self.single = button("Translate screen once · F7", self.snapshot)
         self.hide_button = button("Show / hide overlay · F8", self.visibility)
         self.last_report = None
+        for key in [11,12,*range(1,13)]:
+            if len(self.numbers)<7 and key not in self.numbers:
+                self.numbers.append(key)
+        self.reports = button("Reports",lambda:Reports(self).exec())
         self.diagnostics = QCheckBox()
         form.addRow(self.diagnostics)
         self.fps_before = spin("FPS · Off",0,999)
@@ -136,10 +143,31 @@ class Panel(QWidget):
         self.games.currentIndexChanged.connect(self.load)
         self.result.connect(self.display)
         self.finished.connect(self.done)
-        self.actions = [self.toggle,self.snapshot,self.visibility,self.select,self.switch_mode]
+        self.actions = [self.toggle,self.snapshot,self.visibility,self.select,self.switch_mode,lambda:self.mark("translation_error"),lambda:self.mark("general")]
         self.keys = Keys(self,self.actions,self.numbers)
         if self.keys.failed:
             self.status.setText("Shortcut conflict: "+", ".join(self.keys.failed))
+
+    def mark(self,kind):
+        if self.journal and self.journal.mark(kind):
+            message = self.pick("Issue marked","تم تسجيل المشكلة")
+            self.status.setText(message)
+            if self.layer and self.layer.isVisible():
+                self.layer.toast = message
+                self.layer.update()
+                QTimer.singleShot(1400,self.clear_toast)
+
+    def clear_toast(self):
+        if self.layer:
+            self.layer.toast = ""
+            self.layer.update()
+
+    def end_log(self):
+        if self.journal:
+            log,self.journal = self.journal,None
+            log.finish()
+            self.games.setEnabled(True)
+            self.status.setText(self.pick("Logging stopped","توقف التسجيل") if not log.failed else "Log write error")
 
     def diagnostic_fields(self, enabled):
         for widget in (self.fps_before,self.fps_after,self.export_button):
@@ -155,7 +183,7 @@ class Panel(QWidget):
                 QMessageBox.warning(self,"WAS",str(error))
 
     def find_game(self):
-        if self.worker or QApplication.activeModalWidget():
+        if self.worker or self.journal or QApplication.activeModalWidget():
             return
         hit = detect(self.screens)
         if hit and hit != self.matched:
@@ -200,6 +228,7 @@ class Panel(QWidget):
             (self.update_button,"Check for updates","التحقق من التحديثات")]:
             widget.setText(self.pick(en,ar))
         self.mask.setText(self.pick("Cover detected English captions","تغطية الحوار الإنجليزي المكتشف"))
+        self.reports.setText(self.pick("Diagnostics & Bug Reports","التشخيص وبلاغات الأخطاء"))
         self.diagnostics.setText(self.pick("Measure next session · optional FPS","قياس الجلسة التالية · الإطارات اختياريًا"))
         self.export_button.setText(self.pick("Save diagnostic report","حفظ تقرير التشخيص"))
         self.form.labelForField(self.fps_before).setText(self.pick("Manual FPS before","الإطارات قبل · يدوي"))
@@ -321,6 +350,8 @@ class Panel(QWidget):
             self.layer = Overlay(self.screen(), self.size.value(), self.opacity.value(),
                                  self.position.value(), self.color,self.mask.isChecked())
         except RuntimeError as exc:
+            if self.journal:
+                self.journal.error("overlay_setup",exc)
             self.status.setText(str(exc))
             return
         full = once or not self.subtitles.isChecked()
@@ -334,7 +365,20 @@ class Panel(QWidget):
                       terms=self.store.load(self.game)["terms"], full=full, once=once,
                       hz=hz, width=width, model=self.model.isChecked(), cpu=self.cpu.isChecked(),
                       region=window if full else band, auto=not self.region and not full)
-        if self.diagnostics.isChecked():
+        if self.journal or self.auto.isChecked():
+            if not hit or hit[:2]!=(self.game,self.monitor.currentIndex()):
+                self.status.setText(self.pick("Select a detected game window","اختر نافذة لعبة مكتشفة"))
+                self.layer.close()
+                return
+            config["guard"] = (self.screens,hit)
+        if self.journal:
+            config["journal"] = self.layer.journal = self.journal
+            self.journal.event("app","settings",region=config["region"],window=window,
+                full=full,font=self.size.value(),opacity=self.opacity.value(),position=self.position.value(),
+                resolution=[config["screen"][2]-config["screen"][0],config["screen"][3]-config["screen"][1]])
+            self.journal.event("model","selection",name=config["model_name"] if config["model"] else None,
+                               request="cpu" if config["cpu"] else "auto")
+        if self.diagnostics.isChecked() or self.journal:
             config["metrics"] = Metrics(self.game,config)
             self.last_report = None
             self.export_button.setEnabled(False)
@@ -356,14 +400,24 @@ class Panel(QWidget):
             run(config,self.stop,self.result.emit)
             status = "Snapshot" if config["once"] else "Stopped"
         except Exception as exc:
+            if self.journal:
+                self.journal.error("pipeline",exc)
             status = "Error: "+str(exc)
         finally:
             if stats:
                 self.last_report = stats.finish()
+        if self.journal and self.last_report:
+            try:
+                write_json(self.journal.path/"metrics.json",self.last_report)
+            except OSError as exc:
+                self.journal.error("save_metrics",exc)
         self.finished.emit(status)
 
     def display(self, rows, status):
         if not self.stop.is_set() and self.layer:
+            if self.journal:
+                self.journal.event("overlay","submitted" if rows else "cleared",
+                    visible=self.layer.isVisible(),bounds=getattr(rows,"source_rect",None),count=len(rows))
             if self.keep and rows and status != "Scanning" and (self.layer.rows != rows or status == "Scan complete"):
                 self.store.record(self.game,"\n".join(r[0] for r in rows))
             if not rows:
@@ -373,6 +427,9 @@ class Panel(QWidget):
             self.status.setText(status if rows else "No match · "+status)
 
     def done(self, status):
+        if self.journal:
+            self.journal.event("overlay","session_end")
+            self.end_log()
         self.worker = None
         self.export_button.setEnabled(bool(self.last_report))
         self.fields.setEnabled(True)
@@ -404,6 +461,7 @@ class Panel(QWidget):
             self.finished.connect(lambda _: QTimer.singleShot(0,self.close))
             return
         self.save()
+        self.end_log()
         self.store.db.close()
         self.keys.close()
         if self.layer:

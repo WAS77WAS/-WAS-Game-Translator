@@ -71,3 +71,4 @@
 - feat: test local inference before activation and add opt-in TranslateGemma backend
 - feat: manage and test local models in Arabic or English and opt into profile auto start
 - feat: trace OCR context translation routes and queue with guarded game capture
+- feat: add bilingual live diagnostics page configurable gameplay marks and local review
