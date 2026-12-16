@@ -6,3 +6,5 @@ First targets are The Last of Us Part I and Part II Remastered on PC. Support is
 Use 64-bit Python 3.12. Run `py -3.12 -m pip install -r requirements.txt` then `py -3.12 src/capture.py` for a ten-frame primary monitor check. No image files are written. Pillow is the multi-display fallback.
 
 Install English OCR under Windows language options. Run tests in PowerShell with `$env:PYTHONPATH="src"` and `py -3.12 -m unittest discover -s tests -v`. Windows OCR is the first offline backend. Comparative RapidOCR and PaddleOCR testing is pending.
+
+For open vocabulary install [Ollama](https://ollama.com), run `ollama pull qwen3:4b` once with internet, and keep the local server running. Only OCR text, glossary and up to three previous lines go to 127.0.0.1. Dictionary mode skips unknown lines. Model output can contain errors. Review before relying on it.

@@ -13,8 +13,8 @@ Verified checkpoints: 2/16 (12.5%). Each phase has one automated or desktop gate
 |7|Positioned menu scan pending|untested|
 |8|Additional game integration pending|untested|
 
-Pillow desktop check at 2560×1440 averaged 70.51 ms/grab (10 crops). DXcam untested. English Windows OCR read one generated caption at the correct location and returned no text on blank input. Three tests passed. Next: offline translation.
+Pillow desktop check at 2560×1440 averaged 70.51 ms/grab (10 crops). DXcam untested. English Windows OCR read one generated caption at the correct location and returned no text on blank input. Dictionary and mocked model requests passed. Ollama and model unavailable here. Real translation quality, latency and hallucination risk remain unverified. Six tests passed. Next: overlay integration and real model review.
 
 No game sessions tested. All in-game gates remain open. Remaining scope includes advanced OCR evaluation, performance on target hardware, optional languages, providers, voice, installer and release testing.
 
-Previous verified remote commit: e376c6d3334784224f3f00b26fba958219b7c4d6. Current revision is the commit containing this report.
+Previous verified remote commit: 4ed1ab9038deb8e6f93358c90d0c8ef3590af669. Current revision is the commit containing this report.
