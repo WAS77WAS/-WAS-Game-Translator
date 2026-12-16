@@ -58,4 +58,7 @@ with tempfile.TemporaryDirectory() as folder:
         text = translator.translate("I am glad you are here.")
         assert text
         print("Local response",text)
+    from bootstrap import prepare
+    for action in ("activate","repair"):
+        print(action,prepare(root,"qwen3:1.7b",report,stop,action),flush=True)
     print("Update query", updates())

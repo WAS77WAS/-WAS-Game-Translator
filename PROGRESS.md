@@ -124,3 +124,5 @@ Reviewed all 40 prior cases. 52 tests on Linux, one Windows skip. CPU comparison
 59 tests including an abruptly terminated subprocess, buffered rotation, marker context and ZIP privacy checks. Journal backend only. UI wiring follows. Previous verified head 1561b1c97c5149e289e3fa93301e2d81e0570140.
 
 Blind CPU comparison 49793309225 scored 25, 13, 0, 17 / 36 in T C G B order. No final model or GPU claim. Local 500-event synthetic burst showed 0 dropped, median enqueue 0.931 microseconds, p95 11.177 microseconds. Excludes writer cost and game FPS. Previous verified head 9cf70bc697db1e89900b88a241388bd6cd1a1381.
+
+62 tests with one platform skip. Model allowlist, offline reuse, verified response path, repair by re-pull without deletion and throughput events. Windows model integration pending. Previous verified head a2b326900513047630a8c45f6f8b1c88787c441f.

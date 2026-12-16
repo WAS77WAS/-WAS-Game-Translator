@@ -1,5 +1,6 @@
 """Opt-in setup. Runtime translation requires only loopback HTTP."""
 import hashlib
+import time
 import http.client
 import json
 import os
@@ -8,7 +9,7 @@ import re
 import subprocess
 import urllib.request
 from update_manager import check
-from model_manager import MODELS
+from model_manager import MODELS, CATALOG
 from performance import prefer_cpu
 
 REPO = "WAS77WAS/WAS-Game-Translator"
@@ -25,16 +26,21 @@ def updates():
     return check(github, REPO)
 
 
-def gpu():
+def adapter():
     exe = Path(os.environ.get("SystemRoot", "C:/Windows"))/"System32/nvidia-smi.exe"
     try:
         output = subprocess.check_output([str(exe),"--query-gpu=name,memory.total,memory.free",
                                           "--format=csv,noheader,nounits"],
                                          timeout=4, text=True, creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
         name,total,free = output.splitlines()[0].split(", ")
-        return name, prefer_cpu(int(total),int(free))
+        return name,int(total),int(free)
     except (OSError, ValueError, IndexError, subprocess.SubprocessError):
-        return "CPU", True
+        return "CPU",0,0
+
+
+def gpu():
+    name,total,free = adapter()
+    return name,prefer_cpu(total,free)
 
 
 def tags():
@@ -97,6 +103,7 @@ def pull(name, report, stop):
         if response.status != 200:
             raise RuntimeError("Ollama HTTP "+str(response.status))
         previous = None
+        start = prev_bytes = digest = None
         for line in response:
             if stop.is_set():
                 raise InterruptedError()
@@ -107,7 +114,14 @@ def pull(name, report, stop):
                 return
             total = info.get("total",0)
             if total:
-                percent = min(100,100*info.get("completed",0)//total)
+                done = info.get("completed",0)
+                if start is None or digest!=info.get("digest") or done<prev_bytes:
+                    start,prev_bytes,digest = time.monotonic(),done,info.get("digest")
+                elapsed = time.monotonic()-start
+                if elapsed>=1 and done>prev_bytes:
+                    report("speed",int((done-prev_bytes)/elapsed/1024))
+                    start,prev_bytes = time.monotonic(),done
+                percent = min(100,100*done//total)
                 if previous != percent:
                     report("layer",percent)
                     previous = percent
@@ -129,8 +143,10 @@ def wait_for_model(name,stop):
     raise RuntimeError("Model unavailable")
 
 
-def setup(folder, cpu, report, stop):
-    name = MODELS[cpu][0]
+def setup(folder, cpu, report, stop, name=None, repair=False):
+    name = name or MODELS[cpu][0]
+    if name not in CATALOG:
+        raise ValueError("Unknown model")
     installed = tags()
     if installed is None:
         path = Path(os.environ["LOCALAPPDATA"])/"Programs/Ollama/ollama.exe"
@@ -157,7 +173,7 @@ def setup(folder, cpu, report, stop):
                 break
         if installed is None:
             raise RuntimeError("Ollama")
-    if name not in installed:
+    if repair or name not in installed:
         for delay in (1,3,8,None):
             try:
                 pull(name,report,stop)
@@ -167,3 +183,40 @@ def setup(folder, cpu, report, stop):
                     raise
     wait_for_model(name,stop)
     report("ready",100)
+
+
+def remove_model(name):
+    if name not in CATALOG:
+        raise ValueError("Unknown model")
+    conn = http.client.HTTPConnection("127.0.0.1",11434,timeout=30)
+    try:
+        conn.request("DELETE","/api/delete",json.dumps({"model":name}),
+                     {"Content-Type":"application/json"})
+        if conn.getresponse().status!=200:
+            raise RuntimeError("Remove failed")
+    finally:
+        conn.close()
+
+
+def prepare(folder,name,report,stop,action="download"):
+    from translation import Translator
+    if name not in CATALOG:
+        raise ValueError("Unknown model")
+    cpu = name==MODELS[True][0]
+    if action in ("download","repair"):
+        setup(folder,cpu,lambda phase,n: report(phase,n) if phase!="ready" else None,
+              stop,name,action=="repair")
+    elif name not in (tags() or set()):
+        raise RuntimeError("Model not installed")
+    if stop.is_set():
+        raise InterruptedError()
+    report("testing",-1)
+    translator = Translator({},cpu=cpu)
+    translator.model_name = name
+    result = translator.translate("I am glad you are here.")
+    if stop.is_set():
+        raise InterruptedError()
+    if not result:
+        raise RuntimeError("No valid Arabic response")
+    report("tested",100)
+    return result

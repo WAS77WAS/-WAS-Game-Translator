@@ -6,3 +6,13 @@ def options(cpu, length):
     if cpu:
         result["num_gpu"] = 0
     return result
+
+DIRECT = "translategemma:4b"
+CATALOG = {name:size for name,size in MODELS.values()} | {DIRECT:"3.3 GB"}
+
+
+def direct_messages(line):
+    return [{"role":"user","content":
+        "You are a professional English (en) to Arabic (ar) translator. "
+        "Accurately convey meaning, idioms and tone in natural Arabic. "
+        "Provide only the translation. Translate from English to Arabic:\n\n\n"+line}]
