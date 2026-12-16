@@ -43,3 +43,4 @@
 - feat: improve Arabic prompts and reduce Windows OCR transfer overhead for beta 7
 - fix: invalidate outdated full-screen translations when menus change
 - feat: paginate crowded overlays and distinguish objectives, alerts and tutorials
+- test: record sustained Windows OCR timings for both synthetic profiles

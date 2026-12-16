@@ -71,4 +71,6 @@ First network-isolated run: 1.7B median 0.995s and 3/8 word probes. Original 4B 
 
 39 tests passed. Beta 8 includes paged screen translations and packaged offscreen rendering checks at 1080p, 1440p and 4K. Long frames with overflow cycle every nine seconds.
 
-Previous verified remote commit: efaf216da33d7a369ce8c08bdf005b9b405dacce.
+Two 60-second synthetic runs with real English OCR, 463 frames and 92 outputs. Median OCR 16 ms both. See docs/windows-smoke.md for method and limitations. No in-game test.
+
+Previous verified remote commit: 71aa599f6e81bf0e2f0efa3d96f92b45706cfebe.
