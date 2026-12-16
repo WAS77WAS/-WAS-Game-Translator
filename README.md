@@ -24,3 +24,5 @@ The Windows workflow runs tests and builds an unverified folder with PyInstaller
 [Test build for Windows x64](https://github.com/WAS77WAS/WAS-Game-Translator/actions/runs/49723853239/artifacts/16964518141) from e939cec. Sign in, extract the entire archive, keep the internal directory alongside WAS.exe. The executable itself has not been launched. No installer or stable release yet.
 
 The model workflow runs synthetic captions against local Qwen weights on a CPU runner. It never reads the desktop.
+
+The session cache distinguishes previous dialogue. Known speaker labels and common phrases also work offline without model weights.

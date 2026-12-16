@@ -5,6 +5,15 @@ import re
 from collections import OrderedDict, deque
 
 PHRASES = {
+    "i'm sorry.": "أعتذر.", "i'm scared.": "أشعر بالخوف.",
+    "i'm here.": "أنا هنا.", "it's okay.": "لا بأس.",
+    "we need to go.": "علينا أن نذهب.", "i don't know.": "لا أدري.",
+    "i'm fine.": "أنا بخير.", "i'm okay.": "أنا بخير.",
+    "oh my god!": "يا إلهي!", "what happened?": "ماذا حدث؟",
+    "thank you.": "شكرًا لك.", "let's go!": "هيا بنا!",
+    "photo mode": "وضع التصوير", "chapters": "الفصول",
+    "artifacts": "القطع الأثرية", "hints": "التلميحات",
+    "inventory": "المخزون", "journal": "المفكرة", "controls": "عناصر التحكم",
     "continue": "متابعة", "new game": "لعبة جديدة", "load game": "تحميل لعبة",
     "save game": "حفظ اللعبة", "settings": "الإعدادات", "options": "الخيارات",
     "accessibility": "إمكانية الوصول", "subtitles": "الترجمة",
@@ -19,14 +28,17 @@ PHRASES = {
 
 
 def local_chat(payload):
-    conn = http.client.HTTPConnection("127.0.0.1", 11434, timeout=15)
+    conn = http.client.HTTPConnection("127.0.0.1", 11434, timeout=45)
     try:
         conn.request("POST", "/api/chat", json.dumps(payload),
                      {"Content-Type": "application/json"})
         response = conn.getresponse()
         if response.status != 200:
             raise RuntimeError("Check Ollama and the installed qwen3:4b model")
-        return json.loads(response.read())["message"]["content"].strip()
+        data = json.loads(response.read())
+        if data.get("done_reason") == "length":
+            return ""
+        return data["message"]["content"].strip()
     finally:
         conn.close()
 
@@ -37,15 +49,30 @@ class Translator:
         self.cache = OrderedDict()
         self.previous = deque(maxlen=3)
         self.last = None
+        self.lookup = {k.casefold(): v for k,v in terms.items()}
+
+    def reset_scene(self):
+        self.previous.clear()
+        self.last = None
 
     def translate(self, source, dialogue=True):
         source = " ".join(source.split())
-        key = (dialogue, source.casefold())
         if not source:
+            self.last = None
             return ""
-        if self.last == key:
-            return self.cache[key]
-        result = self.cache.get(key) or self.terms.get(source) or PHRASES.get(key[1])
+        identity = (dialogue, source.casefold())
+        if self.last and self.last[:2] == identity:
+            return self.cache[self.last]
+        # A short reply may refer to a different person or object in another scene.
+        context = tuple(self.previous) if dialogue else ()
+        key = (*identity, context)
+        name, sep, body = source.partition(":")
+        speaker = self.lookup.get(name.strip().casefold()) if sep and body.strip() else None
+        phrase = (body.strip() if speaker else source).replace("’", "'").casefold()
+        exact = self.lookup.get(phrase) or PHRASES.get(phrase)
+        if exact and speaker:
+            exact = f"{speaker}: {exact}"
+        result = exact or self.cache.get(key)
         if not result and self.model:
             options = {"temperature": 0, "num_ctx": 2048, "num_predict": 384}
             if self.cpu:
@@ -74,5 +101,5 @@ class Translator:
             self.cache.popitem(last=False)
         self.last = key
         if dialogue:
-            self.previous.append(source)
+            self.previous.append(source[:400])
         return result

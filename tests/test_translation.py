@@ -25,3 +25,20 @@ class Offline(unittest.TestCase):
 
     def test_reject(self):
         self.assertEqual(Translator({}, chat=lambda _: "Noise").translate("Test"), "")
+
+    def test_scene_and_speaker(self):
+        calls = []
+        def fake(request):
+            calls.append(request)
+            return "بالتأكيد"
+        t = Translator({"Ellie":"إيلي"}, chat=fake)
+        self.assertEqual(t.translate("ELLIE: I’m fine."), "إيلي: أنا بخير.")
+        t.translate("Sure.")
+        t.translate("Sure.")
+        self.assertEqual(len(calls), 1)
+        t.translate("Continue")
+        t.translate("Sure.")
+        self.assertEqual(len(calls), 2)
+        t.reset_scene()
+        self.assertFalse(t.previous)
+        self.assertEqual(t.translate("ellie"), "إيلي")

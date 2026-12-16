@@ -21,4 +21,6 @@ No game sessions tested. All in-game gates remain open. Remaining scope includes
 
 Verified all 25 files against 11f1bcd before edits. Windows desktop check and 10 tests passed again. Synthetic model check queued.
 
-Previous verified remote commit: 11f1bcd6819892d05c82aba814c1e45452127811.
+11 tests and desktop check passed. Repeated replies in different contexts no longer share model output. Name matching handles OCR case and curly apostrophes. Local model quality pending CI.
+
+Previous verified remote commit: d4de769625fffe2d262c408def895fd8a415038b.
