@@ -120,3 +120,5 @@ Previous verified remote commit: c7cfc9228c1599a118f7845a4ad2637fa358a55f.
 Reviewed all 40 prior cases. 52 tests on Linux, one Windows skip. CPU comparisons pending. Existing acceptance gates unchanged. Previous verified head 174e36a5dc3533ba08d42f2e0cf3bdb1c284468e.
 
 55 tests, one platform skip. Added full-clause polarity, idioms, sarcasm and regret, foreign script checks and scene expiry before deduplication. Frozen test set excluded. Previous verified head d66a4ae9fac6189cfc94096431821a92a55af4c6.
+
+59 tests including an abruptly terminated subprocess, buffered rotation, marker context and ZIP privacy checks. Journal backend only. UI wiring follows. Previous verified head 1561b1c97c5149e289e3fa93301e2d81e0570140.

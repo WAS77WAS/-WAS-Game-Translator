@@ -66,3 +66,4 @@
 ## Beta 11 development
 - test: freeze 18 unseen probes and compare two new local model families
 - feat: distinguish fear for and fear of someone and preserve negative past clauses
+- feat: persist consent-gated diagnostic events and recover incomplete sessions into offline ZIP reports
