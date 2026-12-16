@@ -110,4 +110,6 @@ Retained the 24-case suite and added a separate 16-item holdout including a coat
 
 Beta 9 released from 8bdc524, public SHA-256 checks passed in 49772050751. Concern regression passed offline in 49772288186. 52 local checks passed for beta 10 including gender-aware replies, regret and timed objectives. Retest installation before updating links.
 
-Previous verified remote commit: 983e0998a60b3c7791257912a16b9bf3481df644.
+Second CPU set 49772050730 completed 64 inference calls across 16 cases with scores 8, 11, 20, 18 out of 32. 24 synthetic Windows OCR crops passed at 1080p, 1440p and 4K on cec58bb. No GPU inference, live game or game FPS claim.
+
+Previous verified remote commit: cec58bbfdd5fa68980e9eb333b64440c2e70819d.

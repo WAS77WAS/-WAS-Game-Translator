@@ -45,6 +45,9 @@
 - feat: paginate crowded overlays and distinguish objectives, alerts and tutorials
 - test: record sustained Windows OCR timings for both synthetic profiles
 - docs: document the two-profile architecture, benchmark limits and verified beta 8 release
+
+## 0.2.0-beta.9
+
 - test: compare two prompt styles on 24 unseen dialogue and UI cases offline
 - perf: let reviewed captions bypass busy inference and discard obsolete dialogue state
 - docs: score all 96 translations against meaning and dialogue context
@@ -52,5 +55,9 @@
 - feat: show session latency and record selected Ollama model residency separately
 - feat: anchor captions to the game window and stabilize multi-column OCR for beta 9
 - test: separate 16 fresh dialogue and screen probes from tuned regression examples
+
+## 0.2.0-beta.10
+
 - fix: keep the named listener separate from the speaker in expressions of concern
 - feat: preserve regret intent and objective time qualifiers in beta 10
+- docs: publish full holdout scores Windows measurements and Arabic diagnostics guide

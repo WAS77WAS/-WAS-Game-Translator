@@ -207,3 +207,147 @@ Retain the production baseline for now. The faster small-model candidate still f
 - B — المناشف المُستعملة هي upstairs، بجانب الحقيبة الأزرق.
 - C — المنسوبات المُستَعَدّة تقع في الطابق العلوي، بجانب الصندوق الأزرق.
 - D — السَّمَكَات المُتَرَكِّية في الطابق العلوي، بجانب الصندوق الأزرق.
+
+## Independent second pass
+
+[Holdout run](https://github.com/WAS77WAS/WAS-Game-Translator/actions/runs/49772050730) at 8bdc524. Same rubric and column order. Each run made 16 model requests with outbound networking disabled. The first suite's Docker memory snapshots A–D were 1.665, 1.663, 2.799 and 2.796 GiB. These are end samples, not peaks.
+
+|Run|Points / 32|Median seconds|Container GiB after run|
+|---|---:|---:|---:|
+|A|8|1.373|1.665|
+|B|11|1.033|1.676|
+|C|20|2.448|2.799|
+|D|18|1.862|3.139|
+
+Do not compare these totals as before/after improvement. Different examples, different runners. All four conditions still miss distinctions in meaning. In case 2, أخيفك means making the listener afraid, while أخافك makes the speaker afraid of the listener. Cases 9 and 10 test the Arabic noun in the supplied preceding turn. Subsequent rule changes mean this set is now regression material, not fresh validation.
+
+|Case|A|B|C|D|Reason|
+|---|---|---|---|---|---|
+|1|0|0|1|1|C/D hear her rather than heed her advice.|
+|2|1|1|2|0|A/B soften fear to annoyance. D reverses who fears whom.|
+|3|0|2|2|2|A empty. Other outputs preserve insistence.|
+|4|0|1|1|1|A substitutes poverty for solitude. Other Arabic is malformed but understandable.|
+|5|0|0|1|1|A/B lose the door, C/D lose the locked versus closed distinction.|
+|6|0|1|1|1|A substitutes guessing. Others preserve pretending with uneven phrasing.|
+|7|0|0|2|2|Only C/D preserve the fear versus anger contrast.|
+|8|0|0|1|1|C/D literal but understandable. B switches to jumping.|
+|9|0|1|1|1|B/C/D plausible masculine form but incomplete phrasing.|
+|10|1|1|1|1|A has agreement errors. B is feminine but closer to matching than fitting. C repeats the masculine verb. D uses feminine with awkward phrasing.|
+|11|1|1|2|2|C/D resolve the earlier question, A/B give generic replies.|
+|12|0|0|2|2|Only C/D preserve the warning.|
+|13|1|0|1|0|A/C preserve the action but miss dual grammar. B empty. D invents opening.|
+|14|1|1|1|1|All convey reset with limited terminology or phrasing.|
+|15|2|2|1|1|A/B accurate. C/D use a transitive verb instead of the imperative of return.|
+|16|1|0|0|1|A/D roughly convey the seat and plea. B changes location. C changes lateness to postponing.|
+
+### 1. "Joel: I should've listened to her.",
+
+- A — جويل: أنا يجب أن أسمعتها.
+- B — جويل: أنا يجب أن أسمعتها.
+- C — جويل: كان يجب أن أسمعها.
+- D — جويل: كان يجب أن أسمعها.
+
+### 2. "Ellie: I didn't mean to scare you.",
+
+- A — إيلي: أنا لم أقصد أن أزعجك.
+- B — إيلي: لا أقصد أن أزعجك.
+- C — إيلي: لم أقصد أن أخيفك.
+- D — إيلي: لم أقصد أن أخافك.
+
+### 3. "Dina: I'm fine. Really.",
+
+- A — (empty)
+- B — دينا: أنا بخير. حقًا.
+- C — دينا: أنا بخير. حقًا.
+- D — دينا: أنا بخير. حقًا.
+
+### 4. "Abby: I hate being alone.",
+
+- A — آبي: أنا أكره أن أكون فقيرة.
+- B — آبي: أنا أكره أن أكون بمفرديّة.
+- C — آبي: أنا أكره أن أكون وحدتي.
+- D — آبي: أنا أكره أن أكون وحدتي.
+
+### 5. "Oh, great. Another locked door.",
+
+- A — أه، رائع. وسطاً مغلقة أخرى.
+- B — أه، ممتاز. مفتاح آخر مغلق.
+- C — أوه، رائع. باب مغلق مرة أخرى.
+- D — أوه، رائع. باب مغلق مرة أخرى.
+
+### 6. "You can stop pretending now.",
+
+- A — يمكنك أن توقف عن التخمين الآن.
+- B — لا تستمر في التظاهر الآن.
+- C — يمكنك أن تنتهي من التظاهر الآن.
+- D — يمكنك أن تنتهي من التظاهر الآن.
+
+### 7. "She didn't leave because she was angry. She was scared.",
+
+- A — الذين لم يخرجوا لأنهم حزينون. كانوا مخاوف.
+- B — لم تغادر لأنها حبّت. كانت مخاوف.
+- C — لم تغادر لأنها كانت غاضبة. كانت تشعر بالخوف.
+- D — لم تغادر لأنها كانت غاضبة، بل كانت تشعر بالخوف.
+
+### 8. "I've been holding my breath this whole time.",
+
+- A — أنا أتملّت طوال الوقت.
+- B — أنا أقفز في نفس الوقت.
+- C — كنت أُمسك أنفاسي طوال الوقت.
+- D — كنت أُمسك أنفاسي طوال الوقت.
+
+### 9. "It won't fit.", "Try this coat.", "جرّب هذا المعطف."
+
+- A — سيعاني مناسبة.
+- B — لا يناسب.
+- C — لن يناسب.
+- D — لن يناسب.
+
+### 10. "It won't fit.", "Try this jacket.", "جرّب هذه السترة."
+
+- A — سيعُدّ هذا السترة غير متناسب.
+- B — لا تتناسب.
+- C — لن يناسب.
+- D — لن تتناسب.
+
+### 11. "I did.", "Did you tell them the truth?", "هل أخبرتهم بالحقيقة؟"
+
+- A — أنا فعلت.
+- B — فعلت.
+- C — لقد أخبرتُهم.
+- D — نعم، أخبرتهم.
+
+### 12. "Don't you dare.", "Maybe I should go alone.", "ربما عليّ أن أذهب وحدي."
+
+- A — يجب أن توقفوا من التهديد.
+- B — لا تدعوني أذهب وحدي.
+- C — لا تجرؤ.
+- D — لا تجرؤ على ذلك.
+
+### 13. "Hold for 2 seconds to confirm.",
+
+- A — اضغط باستمرار لتأكيد لمدة 2 ثانية.
+- B — (empty)
+- C — اضغط باستمرار لمدة 2 ثانية لتأكيد.
+- D — أبقِها مفتوحة لمدة 2 ثانية لتأكيد.
+
+### 14. "Restore default controls",
+
+- A — استعادة التحكم القياسي
+- B — إعادة تعيين التحكمات الافتراضية
+- C — إعادة تعيين الأزرار الافتراضية
+- D — أعد التحكم الافتراضي
+
+### 15. "Return to the shelter before sunset.",
+
+- A — العودة إلى الملجأ قبل غروب الشمس.
+- B — العودة إلى الملجأ قبل غروب الشمس.
+- C — أعد إلى الملجأ قبل غروب الشمس.
+- D — أعد إلى الملجأ قبل غروب الشمس.
+
+### 16. "I saved you a seat by the window. Don't be late.",
+
+- A — أنا حفظت لك مقعد أمام النافذة. لا تتأخر.
+- B — لقد حفظت لك مقعد بالجناح. لا تتأخر.
+- C — أنا حفظت لك مقعدًا بجانب النافذة. لا تؤجل.
+- D — أنا حفظت لك مقعدًا بجانب النافذة. لا تؤخر.
