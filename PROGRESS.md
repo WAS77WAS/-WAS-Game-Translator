@@ -116,3 +116,5 @@ Second CPU set 49772050730 completed 64 inference calls across 16 cases with sco
 Beta 10 cec58bb passed Windows packaging, installation and public SHA-256 verification in 49772833671. PR #1 stays open. No game acceptance gate advanced.
 
 Previous verified remote commit: c7cfc9228c1599a118f7845a4ad2637fa358a55f.
+
+Reviewed all 40 prior cases. 52 tests on Linux, one Windows skip. CPU comparisons pending. Existing acceptance gates unchanged. Previous verified head 174e36a5dc3533ba08d42f2e0cf3bdb1c284468e.

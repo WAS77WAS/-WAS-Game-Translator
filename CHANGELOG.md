@@ -62,3 +62,6 @@
 - feat: preserve regret intent and objective time qualifiers in beta 10
 - docs: publish full holdout scores Windows measurements and Arabic diagnostics guide
 - docs: record verified beta 10 downloads and remaining game acceptance gates
+
+## Beta 11 development
+- test: freeze 18 unseen probes and compare two new local model families

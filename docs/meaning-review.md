@@ -351,3 +351,16 @@ Do not compare these totals as before/after improvement. Different examples, dif
 - B — لقد حفظت لك مقعد بالجناح. لا تتأخر.
 - C — أنا حفظت لك مقعدًا بجانب النافذة. لا تؤجل.
 - D — أنا حفظت لك مقعدًا بجانب النافذة. لا تؤخر.
+
+## Error analysis for the next comparison
+
+Numbers refer to each table in order. Errors in raw model samples can coexist with reviewed fixes in the application.
+
+|Failure family|First set|Second set|Action|
+|---|---|---|---|
+|Time, modality, purpose, negation and agency|1, 2, 6, 10, 11, 13, 15, 16, 21|1, 2, 6, 7|Keep tense, actor and obligation explicit. Do not infer an extra actor.|
+|Names, agreement and discourse references|4, 5, 17–20|9–12|Bound prior turns to the scene and avoid fabricated referents.|
+|Emotional force, idiom and irony|7–9, 12, 14|4, 5, 8|Evaluate intent and register, not literal lexical overlap.|
+|Foreign text, empty outputs, grammar and fidelity to UI facts|3, 22–24|3, 13–16|Check writing systems and numbers. Review actions, time limits and locations manually.|
+
+The separate blind.py suite bypasses reviewed phrases and filtering. No previous example, answer or score is supplied. Freeze the inputs before development. TranslateGemma receives only the source because the translation interface is single-turn. Report its context limitations separately. These are authored probes, not hidden gameplay or unseen training data guarantees.

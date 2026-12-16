@@ -30,7 +30,7 @@ def gpu():
     try:
         output = subprocess.check_output([str(exe),"--query-gpu=name,memory.total,memory.free",
                                           "--format=csv,noheader,nounits"],
-                                         timeout=4, text=True, creationflags=subprocess.CREATE_NO_WINDOW)
+                                         timeout=4, text=True, creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
         name,total,free = output.splitlines()[0].split(", ")
         return name, prefer_cpu(int(total),int(free))
     except (OSError, ValueError, IndexError, subprocess.SubprocessError):
@@ -148,7 +148,7 @@ def setup(folder, cpu, report, stop):
             if stop.wait(1):
                 raise InterruptedError()
         if tags() is None and path.is_file():
-            subprocess.Popen([str(path),"serve"],creationflags=subprocess.CREATE_NO_WINDOW)
+            subprocess.Popen([str(path),"serve"],creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
         for _ in range(30):
             if stop.wait(1):
                 raise InterruptedError()
