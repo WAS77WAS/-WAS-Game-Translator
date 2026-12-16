@@ -1,10 +1,10 @@
 # Windows beta verification · WAS Game Translator
 
-## Beta 8 · current status
+## Beta 10 · current status
 
-[Download](https://github.com/WAS77WAS/WAS-Game-Translator/releases/tag/v0.2.0-beta.8) · [Windows checks](https://github.com/WAS77WAS/WAS-Game-Translator/actions/runs/49766178042) · [Arabic guide](docs/quickstart-ar.md) · [Model comparison](docs/model-comparison.md) · [Synthetic session](docs/windows-smoke.md)
+[Download](https://github.com/WAS77WAS/WAS-Game-Translator/releases/tag/v0.2.0-beta.10) · [Windows checks](https://github.com/WAS77WAS/WAS-Game-Translator/actions/runs/49772833671) · [Arabic guide](docs/quickstart-ar.md) · [Model comparison](docs/meaning-review.md) · [Synthetic session](docs/windows-smoke.md)
 
-Only Part I and Part II Remastered are in scope. 39 automated tests passed. Beta 7 and beta 8 both passed clean-target installation, shortcut, startup, uninstall, portable launch and independent SHA-256 checks. Beta 8 tested offscreen rendering and masking at 1920×1080, 2560×1440 and 3840×2160. These checks are not in-game tests. The historical 26 gates below have not changed. The new work improves tested components without counting extra desktop tests as game acceptance.
+Only Part I and Part II Remastered are in scope. 52 automated tests passed. Beta 9 and 10 both passed Windows installation, shortcut, packaged checks, uninstall and public download verification. See [Beta 9](https://github.com/WAS77WAS/WAS-Game-Translator/actions/runs/49772050751) and the Beta 10 checks above. Beta 7 and beta 8 both passed clean-target installation, shortcut, startup, uninstall, portable launch and independent SHA-256 checks. Beta 8 tested offscreen rendering and masking at 1920×1080, 2560×1440 and 3840×2160. These checks are not in-game tests. The historical 26 gates below have not changed. The new work improves tested components without counting extra desktop tests as game acceptance.
 
 | System | Implementation |
 |---|---|
@@ -49,7 +49,8 @@ The original 16 checks cover eight development phases, each with a separate game
 
 ## Measurements and limitations
 
-- 39 local tests and desktop card passed. At 2560×1440, 20 grabs of a 1946×432 area averaged 65.65 ms with Pillow and 10.36 ms with GDI. No FPS, GPU, full 4K or in-game benchmark. Release builds use GDI with Pillow fallback.
+- [Offline regression](https://github.com/WAS77WAS/WAS-Game-Translator/actions/runs/49772834114) passed. The 40-case comparison shows ongoing failures on unseen lines and idioms. No final model decision or target GPU inference measurement.
+- Historical Beta 8 measurements from 39 local tests and desktop card passed. At 2560×1440, 20 grabs of a 1946×432 area averaged 65.65 ms with Pillow and 10.36 ms with GDI. No FPS, GPU, full 4K or in-game benchmark. Release builds use GDI with Pillow fallback.
 - [Windows setup integration](https://github.com/WAS77WAS/WAS-Game-Translator/actions/runs/49741004639) downloaded the official installer asset, checked its GitHub digest, ran the installer unattended and downloaded Qwen3 1.7B. The cached test disabled bootstrap downloads, not the machine network. Manual publisher prompts remain untested. The application checks the SHA-256 digest, not Authenticode.
 - [Model evidence](https://github.com/WAS77WAS/WAS-Game-Translator/actions/runs/49740183812) includes raw model errors. Locked versus closed, broken window, door/window gender and station/port were corrected with reviewed rules. Unknown expressions still need human review. Earlier Qwen3 4B CPU runs timed out at 15 and 45 seconds. Hardware routing is advisory and cannot guarantee GPU use.
 - [Installer and portable](https://github.com/WAS77WAS/WAS-Game-Translator/actions/runs/49741004651) include separate packaging, installation and public verification steps. Builds are unsigned. Earlier releases stay available.
@@ -112,4 +113,6 @@ Beta 9 released from 8bdc524, public SHA-256 checks passed in 49772050751. Conce
 
 Second CPU set 49772050730 completed 64 inference calls across 16 cases with scores 8, 11, 20, 18 out of 32. 24 synthetic Windows OCR crops passed at 1080p, 1440p and 4K on cec58bb. No GPU inference, live game or game FPS claim.
 
-Previous verified remote commit: cec58bbfdd5fa68980e9eb333b64440c2e70819d.
+Beta 10 cec58bb passed Windows packaging, installation and public SHA-256 verification in 49772833671. PR #1 stays open. No game acceptance gate advanced.
+
+Previous verified remote commit: c7cfc9228c1599a118f7845a4ad2637fa358a55f.

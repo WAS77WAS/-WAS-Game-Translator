@@ -61,3 +61,4 @@
 - fix: keep the named listener separate from the speaker in expressions of concern
 - feat: preserve regret intent and objective time qualifiers in beta 10
 - docs: publish full holdout scores Windows measurements and Arabic diagnostics guide
+- docs: record verified beta 10 downloads and remaining game acceptance gates
