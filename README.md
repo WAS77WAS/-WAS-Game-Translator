@@ -8,3 +8,5 @@ Use 64-bit Python 3.12. Run `py -3.12 -m pip install -r requirements.txt` then `
 Install English OCR under Windows language options. Run tests in PowerShell with `$env:PYTHONPATH="src"` and `py -3.12 -m unittest discover -s tests -v`. Windows OCR is the first offline backend. Comparative RapidOCR and PaddleOCR testing is pending.
 
 For open vocabulary install [Ollama](https://ollama.com), run `ollama pull qwen3:4b` once with internet, and keep the local server running. Only OCR text, glossary and up to three previous lines go to 127.0.0.1. Dictionary mode skips unknown lines. Model output can contain errors. Review before relying on it.
+
+Use windowed or borderless display on Windows 10 2004+ or Windows 11. Protected and exclusive fullscreen surfaces may be black. The overlay requires Windows capture exclusion.

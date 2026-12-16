@@ -3,3 +3,4 @@
 - feat: capture physical Windows regions with DXcam and Pillow fallback
 - feat: recognize English caption lines and coordinates with Windows OCR
 - feat: add offline Arabic phrases and contextual local Ollama adapter
+- feat: integrate caption detection and transparent Arabic overlay renderer
