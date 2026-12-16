@@ -29,10 +29,13 @@ with tempfile.TemporaryDirectory() as folder, patch.dict(os.environ, {"LOCALAPPD
         QTimer.singleShot(80, save_options)
         QTimer.singleShot(1500, lambda: app.activeModalWidget() and app.activeModalWidget().reject())
         window.advanced.click()
+        window.mask.setChecked(True)
+        window.diagnostics.setChecked(True)
+        assert window.fps_before.isVisible()
         window.size.setValue(55)
         window.games.setCurrentIndex(1)
-        assert window.size.value() == 38
+        assert window.size.value() == 38 and not window.mask.isChecked()
         window.games.setCurrentIndex(0)
-        assert window.size.value() == 55
+        assert window.size.value() == 55 and window.mask.isChecked()
         window.close()
         app.processEvents()

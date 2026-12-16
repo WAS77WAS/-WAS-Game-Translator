@@ -18,7 +18,7 @@ class Reader:
         gray = ImageOps.autocontrast(frame.convert("L"))
         gray.thumbnail((width, 2000))
         buffer = io.BytesIO()
-        gray.convert("RGB").save(buffer, "BMP")
+        gray.save(buffer, "PNG", compress_level=1)
         self.proc.stdin.write(base64.b64encode(buffer.getvalue()) + b"\n")
         self.proc.stdin.flush()
         line = self.proc.stdout.readline()

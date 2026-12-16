@@ -65,4 +65,6 @@ First network-isolated run: 1.7B median 0.995s and 3/8 word probes. Original 4B 
 
 36 tests passed. Isolated CPU comparison documented in docs/model-comparison.md. Automatic mode requests 4B Instruct on a separate opt-in download. CPU mode keeps 1.7B. Actual RTX routing remains unverified.
 
-Previous verified remote commit: 67de538b5bee0981c38e4266f5165d6348f77a0a.
+37 tests passed. Warm Windows OCR with a single synthetic 1500×330 card averaged 48.20 ms with BMP and 13.11 ms with grayscale PNG (12 recognitions each). New rules handle named requests, location prepositions and UI buttons with direction isolation. Beta 7 queued.
+
+Previous verified remote commit: 2ce1d4571b02a4ced15a89e05f6cedefbeddf34a.
