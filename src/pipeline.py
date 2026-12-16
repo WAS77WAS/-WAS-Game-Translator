@@ -7,6 +7,7 @@ from capture import Capture
 from game_window import project
 from recognition import Reader
 from translation import Translator
+from telemetry import guarded_grab, observed
 
 
 class Output(list):
@@ -117,7 +118,7 @@ def screen_scan(config, camera, reader, engine, stop, send, pool, stats):
     last_scan = 0
     while not stop.is_set():
         start = time.monotonic()
-        image = camera.grab(area)
+        image = guarded_grab(config,camera,area,stop)
         if stats:
             stats.observe("capture",start)
         signature = image.convert("L").resize((320,180))
@@ -126,7 +127,9 @@ def screen_scan(config, camera, reader, engine, stop, send, pool, stats):
             previous = signature
             last_scan = start
             before = time.monotonic()
-            current = display_blocks(reader.read(image,config["width"]))
+            raw_rows = reader.read(image,config["width"])
+            observed(config,image,area,raw_rows,before)
+            current = display_blocks(raw_rows)
             if stats:
                 stats.observe("ocr",before)
             if not same_screen(blocks,current):
@@ -153,6 +156,8 @@ def screen_scan(config, camera, reader, engine, stop, send, pool, stats):
                     send(visible,"Scan complete" if index==len(blocks) else "Scanning")
                 elif stats:
                     stats.dropped += 1
+                    if config.get("journal"):
+                        config["journal"].event("overlay","stale_result_discarded","WARNING")
                 active = None
             if index >= len(blocks):
                 break
@@ -176,6 +181,7 @@ def immediate(engine, source, reset):
     if not callable(getattr(type(engine),"fork",None)):
         return None
     quick = engine.fork(offline=True)
+    quick.journal = None
     if reset:
         quick.reset_scene()
     results = []
@@ -185,6 +191,10 @@ def immediate(engine, source, reset):
             return None
         results.append(value)
     quick.model = engine.model
+    quick.journal = engine.journal
+    if engine.journal:
+        engine.journal.event("translation","fast_path",source=source,arabic=" / ".join(results),
+                             route=quick.route,context=list(engine.previous))
     return quick, "\n".join(results)
 
 
@@ -197,10 +207,13 @@ def run(config, stop, send):
     last_seen = 0
     stats = config.get("metrics")
     try:
-        camera = Capture(config["screen"])
+        camera = Capture(config["screen"],accelerated=False) if config.get("guard") else Capture(config["screen"])
         reader = Reader()
         translator = Translator(config["terms"], config["model"], cpu=config["cpu"],
                                 hints=config.get("hints"))
+        log = config.get("journal")
+        if log:
+            translator.journal = log
         if config.get("model_name"):
             translator.model_name = config["model_name"]
         if stats and config["model"]:
@@ -218,7 +231,7 @@ def run(config, stop, send):
             if area != config["region"] and start >= rescan:
                 area = config["region"]
                 previous = None
-            image = camera.grab(area)
+            image = guarded_grab(config,camera,area,stop)
             if stats:
                 stats.observe("capture",start)
             signature = image.convert("L").resize((320, 96))
@@ -232,6 +245,7 @@ def run(config, stop, send):
                 if stats:
                     stats.observe("ocr",before)
                 source = caption(rows)
+                observed(config,image,area,rows,before,source)
                 latest_rect = bounds(area,rows)
                 if config.get("auto"):
                     if source and area == config["region"]:
@@ -259,7 +273,11 @@ def run(config, stop, send):
                     send(Output([(result,None,None)],latest_rect) if result else [], f"{elapsed} ms")
                 elif stats:
                     stats.dropped += 1
+                    if config.get("journal"):
+                        config["journal"].event("overlay","stale_result_discarded","WARNING")
                 pending = None
+            if log and changed:
+                log.event("performance","queue",pending=int(pending is not None),waiting=int(wanted is not None))
             if wanted and pending is not None:
                 text,reset,seen = wanted
                 quick = immediate(translator,text,reset)

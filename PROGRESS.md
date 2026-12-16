@@ -128,3 +128,5 @@ Blind CPU comparison 49793309225 scored 25, 13, 0, 17 / 36 in T C G B order. No 
 62 tests with one platform skip. Model allowlist, offline reuse, verified response path, repair by re-pull without deletion and throughput events. Windows model integration pending. Previous verified head a2b326900513047630a8c45f6f8b1c88787c441f.
 
 62 tests with one skip. Added model manager with speed, layer progress, consent, retry, repair and test-before-activation. Auto start opt-in on detection with automatic region. Hosted Windows UI check pending. Previous verified head f38d895ee104b0933fc42f1a435bc5da0920fe2f.
+
+64 tests, one skip. Captures in guarded mode require a matching foreground game client and bounded region. Instrumentation records uncertainty, rejected outputs, model timing, queue depth and system resource samples. Previous verified head 0fc4ee65d5565d9477ef417ed912fc9d52c87e86.

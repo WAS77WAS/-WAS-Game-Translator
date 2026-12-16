@@ -126,6 +126,7 @@ def clean_output(source, result):
 class Translator:
     def __init__(self, terms, use_model=True, chat=local_chat, cpu=False, hints=None):
         self.terms, self.model, self.chat, self.cpu = terms, use_model, chat, cpu
+        self.journal = None
         self.model_name = MODELS[cpu][0]
         self.cache = OrderedDict()
         self.dialogue = Dialogue(hints)
@@ -150,6 +151,25 @@ class Translator:
         self.last = None
 
     def translate(self, source, dialogue=True):
+        if not self.journal:
+            return self._translate(source,dialogue)
+        from telemetry import audit
+        self.route,self.raw = "Dictionary",""
+        self.used = []
+        started = time.time()
+        try:
+            value = self._translate(source,dialogue)
+        except Exception as exc:
+            self.journal.error("model_request",exc)
+            value = ""
+            raise
+        finally:
+            audit(self.journal,source,locals().get("value",""),self.raw,self.used,
+                  self.dialogue.parse(source,self.lookup)[0],self.route,self.model_name,
+                  started,self.route=="Cache")
+        return value
+
+    def _translate(self, source, dialogue=True):
         source = " ".join(source.split())
         if not source:
             self.last = None
@@ -161,6 +181,7 @@ class Translator:
             self.last_seen = now
         identity = (dialogue, source.casefold())
         if self.last and self.last[:2] == identity:
+            self.route = "Cache"
             return self.cache[self.last]
         # A short reply may refer to a different person or object in another scene.
         context = tuple(self.previous) if dialogue else ()
@@ -168,6 +189,8 @@ class Translator:
         speaker,body,gender,listener = self.dialogue.parse(source,self.lookup)
         phrase = body.strip().replace("’", "'").casefold()
         prior = self.dialogue.parse(context[-1],self.lookup)[1] if context else ""
+        if self.journal and dialogue:
+            self.used = list(zip(self.previous,self.arabic))
         exact = (self.lookup.get(phrase) or inflect(phrase,gender) or PHRASES.get(phrase)
                  or reviewed(phrase,self.lookup,self.dialogue.gender)
                  or contextual(phrase,self.dialogue.parse(context[-1],self.lookup)[1]
@@ -181,7 +204,12 @@ class Translator:
         if exact and speaker:
             exact = f"{speaker}: {exact}"
         result = exact or self.cache.get(key)
+        if result and not exact:
+            self.route = "Cache"
         if not result and self.model:
+            self.route = "AI"
+            if self.model_name==DIRECT:
+                self.used = []
             options = model_options(self.cpu,len(source))
             glossary = {k:v for k,v in {**PLACES, **self.terms}.items()
                         if re.search(r"(?<!\w)"+re.escape(k)+r"(?!\w)",source,re.I)}
@@ -210,6 +238,7 @@ class Translator:
             elif self.cpu:
                 payload["think"] = False
             result = self.chat(payload)
+            self.raw = result if self.journal else ""
             result = clean_output(body,result)
             if speaker and result:
                 result = speaker+": "+result.removeprefix(speaker+":").strip()

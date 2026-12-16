@@ -76,6 +76,7 @@ class Metrics:
         self.series = defaultdict(lambda:deque(maxlen=1800))
         self.dropped = 0
         self.frames = 0
+        self.log = config.get('journal')
         self.started = time.monotonic()
         self.stop = Event()
         self.thread = Thread(target=self.sample,daemon=True)
@@ -113,6 +114,11 @@ class Metrics:
             if self.header["requested_model"]:
                 for key,value in residency(self.header["requested_model"]).items():
                     self.series[key].append(value)
+            if self.log:
+                values = {k:v[-1] for k,v in list(self.series.items()) if v}
+                high = values.get("system_gpu_percent",0)>=98 or values.get("system_vram_free_MiB",9999)<512
+                self.log.event("performance","high_load" if high else "sample",
+                               "WARNING" if high else "INFO",captures=self.frames,**values)
             self.stop.wait(3)
 
     def finish(self):

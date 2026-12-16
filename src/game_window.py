@@ -49,3 +49,24 @@ def project(bounds, area):
     x,y,r,b = bounds
     a,c,d,e = area
     return (x+(r-x)*a, y+(b-y)*c, x+(r-x)*d, y+(b-y)*e)
+
+
+def foreground_matches(screens, expected):
+    """Check title, monitor and client area of the foreground window only."""
+    user = ct.windll.user32
+    user.SetThreadDpiAwarenessContext(ct.c_void_p(-4))
+    user.GetForegroundWindow.restype = wintypes.HWND
+    handle = ct.c_void_p(user.GetForegroundWindow())
+    if not handle.value or not expected:
+        return False
+    title = ct.create_unicode_buffer(260)
+    user.GetWindowTextW(handle,title,260)
+    if match_title(title.value)!=expected[0]:
+        return False
+    rect,point = wintypes.RECT(),wintypes.POINT()
+    if not user.GetClientRect(handle,ct.byref(rect)) or not user.ClientToScreen(handle,ct.byref(point)):
+        return False
+    l,t,r,b = screens[expected[1]]
+    actual = ((point.x-l)/(r-l),(point.y-t)/(b-t),
+              (point.x+rect.right-l)/(r-l),(point.y+rect.bottom-t)/(b-t))
+    return actual==expected[2]
