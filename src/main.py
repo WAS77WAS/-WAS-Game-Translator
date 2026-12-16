@@ -3,7 +3,8 @@ import os
 import threading
 from PySide6.QtCore import QSettings, QLocale
 from PySide6.QtWidgets import QHBoxLayout, QScrollArea
-from bootstrap import gpu
+from bootstrap import gpu, tags
+from model_manager import MODELS
 from diagnostics import Metrics, export
 from PySide6.QtWidgets import QFileDialog, QMessageBox
 from wizard import Wizard, check_updates
@@ -201,6 +202,8 @@ class Panel(QWidget):
         if Wizard(self).exec():
             self.prefs.setValue("defaultModel","cpu" if self.cpu.isChecked() else "gpu")
             self.status.setText(self.pick("Ready offline","جاهز دون إنترنت"))
+            return True
+        return False
 
     def save(self):
         self.store.save(self.game, dict(monitor=self.monitor.currentIndex(),
@@ -274,6 +277,19 @@ class Panel(QWidget):
             self.start(True)
 
     def start(self, once):
+        if self.model.isChecked():
+            if not self.cpu.isChecked() and gpu()[1]:
+                switch = QMessageBox.question(self,"WAS",self.pick(
+                    "Free GPU memory is low or unavailable. Switch to CPU? No keeps automatic routing.",
+                    "ذاكرة البطاقة المتاحة منخفضة أو غير معروفة. هل تريد استخدام المعالج؟ اختر لا للإبقاء على الوضع التلقائي."))
+                if switch == QMessageBox.Yes:
+                    self.cpu.setChecked(True)
+            try:
+                installed = tags() or set()
+            except Exception:
+                installed = set()
+            if MODELS[self.cpu.isChecked()][0] not in installed and not self.configure():
+                return
         self.save()
         if self.layer:
             self.layer.close()

@@ -9,6 +9,7 @@ import subprocess
 from threading import Event, Thread
 import time
 from version import VERSION
+from model_manager import MODELS
 
 
 def memory_mb():
@@ -50,6 +51,7 @@ class Metrics:
         l,t,r,b = config["screen"]
         self.header = dict(version=VERSION,profile=game,resolution=[r-l,b-t],
             mode="screen" if config["full"] else "subtitles",scan_limit_hz=config["hz"],
+            requested_model=MODELS[config["cpu"]][0] if config["model"] else None,
             device_request="cpu" if config["cpu"] else "auto",model_enabled=config["model"])
         self.series = defaultdict(lambda:deque(maxlen=1800))
         self.dropped = 0

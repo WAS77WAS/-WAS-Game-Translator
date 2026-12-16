@@ -16,7 +16,7 @@ class Setup(unittest.TestCase):
                            for v in ("v0.3.0-beta.2","v0.3.0-beta.12","invalid")]
         self.assertEqual(b.updates(),"v0.3.0-beta.12")
 
-    @patch("bootstrap.tags",return_value={"qwen3:4b"})
+    @patch("bootstrap.tags",return_value={"qwen3:4b-instruct"})
     @patch("bootstrap.github",side_effect=AssertionError)
     def test_offline(self, gh, tags):
         report = Mock()

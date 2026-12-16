@@ -39,3 +39,4 @@
 - test: compare instruction-tuned 4B against both baseline models
 - feat: map caption bounds, mask English text and separate speaker turns
 - feat: export opt-in session timings and resource samples without screen text
+- perf: switch automatic model to 4B Instruct and check memory before play

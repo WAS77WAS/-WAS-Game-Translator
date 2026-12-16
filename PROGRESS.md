@@ -63,4 +63,6 @@ First network-isolated run: 1.7B median 0.995s and 3/8 word probes. Original 4B 
 
 35 tests passed. 5,000 synthetic turns across both profiles, bounded memory structures and report privacy. Manual FPS entry is optional. CPU and RAM cover the app process, GPU and VRAM cover the first NVIDIA adapter.
 
-Previous verified remote commit: 27d8fb24b379e1b4a502b0cccf07fc21afeda26c.
+36 tests passed. Isolated CPU comparison documented in docs/model-comparison.md. Automatic mode requests 4B Instruct on a separate opt-in download. CPU mode keeps 1.7B. Actual RTX routing remains unverified.
+
+Previous verified remote commit: 67de538b5bee0981c38e4266f5165d6348f77a0a.

@@ -134,3 +134,10 @@ class Offline(unittest.TestCase):
             return "جويل، هل يمكننا أن نتحدث؟"
         t = Translator(game["dictionary"],True,chat,hints=game["context"])
         self.assertEqual(t.translate("Ellie: Joel, can we talk?"),"إيلي: جويل، هل يمكننا أن نتحدث؟")
+
+    def test_instruct_routing(self):
+        calls = []
+        t = Translator({},chat=lambda payload: calls.append(payload) or "مرحبًا")
+        t.translate("Test the route")
+        self.assertEqual(calls[0]["model"],"qwen3:4b-instruct")
+        self.assertNotIn("think",calls[0])
