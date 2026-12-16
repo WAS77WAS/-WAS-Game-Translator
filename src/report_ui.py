@@ -21,11 +21,25 @@ class Reports(QDialog):
         self.level = QComboBox()
         self.level.addItems(["Basic","Detailed","Developer"])
         layout.addWidget(self.level)
+        privacy = QLabel(tr("Keep five sessions. Review text and crops before sharing. Other apps may overlap the game.",
+                            "تُحفظ خمس جلسات. راجع النصوص والصور قبل المشاركة فقد تظهر نوافذ فوق اللعبة."))
+        privacy.setWordWrap(True)
+        layout.addWidget(privacy)
         self.text = QCheckBox(tr("Allow local dialogue, OCR and Arabic text","أوافق على حفظ النصوص والحوار والترجمة محليًا"))
         self.photo = QCheckBox(tr("Allow marked subtitle crops only (Developer)","أوافق على صور منطقة الحوار عند وضع علامة فقط (Developer)"))
         for box in (self.text,self.photo):
             layout.addWidget(box)
+        from PySide6.QtWidgets import QSpinBox,QFormLayout
+        fps_form = QFormLayout()
+        self.before,self.during = QSpinBox(),QSpinBox()
+        for label,box in [(tr("Manual FPS before","FPS قبل التشغيل يدويًا"),self.before),
+                          (tr("Manual FPS during","FPS أثناء التشغيل يدويًا"),self.during)]:
+            box.setRange(0,999)
+            box.setSpecialValueText("—")
+            fps_form.addRow(label,box)
+        layout.addLayout(fps_form)
         self.files = QComboBox()
+        self.files.currentIndexChanged.connect(lambda _: (self.before.setValue(0),self.during.setValue(0)))
         layout.addWidget(self.files)
         self.notice = QLabel()
         self.notice.setTextFormat(Qt.PlainText)
@@ -81,7 +95,7 @@ class Reports(QDialog):
         self.accept()
 
     def stop(self):
-        if self.p.worker:
+        if self.p.worker and self.p.journal:
             self.p.stop.set()
             self.accept()
         else:
@@ -119,10 +133,16 @@ class Reports(QDialog):
             write_json(path,notes)
             self.notice.setText(self.p.pick("Saved. Collect again.","تم الحفظ. اجمع السجلات مجددًا."))
 
+    def manual(self):
+        before,during = self.before.value(),self.during.value()
+        if before and during:
+            return dict(before=before,during=during,source="manual",
+                        change_percent=round(100*(during-before)/before,1))
+
     def pack(self):
         folder = self.selected()
         if folder:
-            path = collect(folder)
+            path = collect(folder,self.manual())
             self.notice.setText(path.name)
             os.startfile(folder)
 
@@ -130,7 +150,7 @@ class Reports(QDialog):
         import zipfile
         folder = self.selected()
         if folder:
-            with zipfile.ZipFile(collect(folder)) as z:
+            with zipfile.ZipFile(collect(folder,self.manual())) as z:
                 (folder/"report.html").write_bytes(z.read("report.html"))
             os.startfile(folder/"report.html")
 

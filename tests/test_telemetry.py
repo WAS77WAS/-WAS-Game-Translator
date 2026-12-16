@@ -22,3 +22,7 @@ class Trace(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             guarded_grab(cfg,cam,(0,0,.8,1),None)
         cam.grab.assert_not_called()
+
+    def test_ocr_spacing(self):
+        from pipeline import caption
+        self.assertEqual(caption([dict(text="Joel : I ’ m here.",y=.6)]),"Joel: I'm here.")

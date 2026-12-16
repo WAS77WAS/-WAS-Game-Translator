@@ -22,7 +22,7 @@ class Logs(unittest.TestCase):
         log.mark("general")
         log.finish()
         with zipfile.ZipFile(collect(log.path)) as z:
-            self.assertEqual(len(z.namelist()),11)
+            self.assertEqual(len(z.namelist()),12)
             self.assertNotIn(b"private",b"".join(z.read(n) for n in z.namelist()))
             self.assertIsNone(z.testzip())
 
@@ -60,3 +60,13 @@ for _ in range(100):
             log.event("ocr","read",index=i)
         log.finish()
         self.assertEqual(len(list(log.path.glob("*.jsonl"))),2)
+
+    def test_photo_and_fps(self):
+        from PIL import Image
+        log = Journal(self.root,"Part II","Developer",True,True)
+        log.picture = Image.new("RGB",(40,10))
+        log.mark("general")
+        log.finish()
+        with zipfile.ZipFile(collect(log.path,dict(source="manual",before=100,during=75))) as z:
+            self.assertEqual(len([n for n in z.namelist() if n.startswith("screenshots/")]),1)
+            self.assertIn(b"manual_fps_drop",z.read("errors.log"))

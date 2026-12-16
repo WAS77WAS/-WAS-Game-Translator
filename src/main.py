@@ -427,6 +427,7 @@ class Panel(QWidget):
             self.status.setText(status if rows else "No match · "+status)
 
     def done(self, status):
+        failed_log = self.journal
         if self.journal:
             self.journal.event("overlay","session_end")
             self.end_log()
@@ -445,6 +446,8 @@ class Panel(QWidget):
                 if "model_vram_MiB" in metrics:
                     status += f" · VRAM {metrics['model_vram_MiB']['peak']:.0f} MiB"
         self.status.setText(status)
+        if failed_log and failed_log.failed:
+            self.status.setText(self.pick("Log write error","تعذّر حفظ السجلات"))
         if status != "Snapshot" or self.stop.is_set():
             self.layer.hide()
             self.layer.rows = []
@@ -493,6 +496,12 @@ if __name__ == "__main__":
             sys.exit(1)
         sys.exit(0)
     window = Panel()
+    def on_error(kind,value,tb):
+        if window.journal:
+            window.journal.error("unhandled",value,"CRITICAL")
+        sys.__excepthook__(kind,value,tb)
+    sys.excepthook = on_error
+    threading.excepthook = lambda args:on_error(args.exc_type,args.exc_value,args.exc_traceback)
     window.show()
     if "--startup-check" in sys.argv:
         wizard = Wizard(window)

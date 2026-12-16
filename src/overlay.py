@@ -100,6 +100,11 @@ class Overlay(QWidget):
         self.page = getattr(self,"page",0)%self.pages
         journal = getattr(self,"journal",None)
         if journal and self.rows:
+            if getattr(self.rows,"detected",None) is not None:
+                from time import monotonic
+                journal.event("performance","capture_to_paint",
+                              latency_ms=round((monotonic()-self.rows.detected)*1000,2))
+                self.rows.detected = None
             boxes = [row[0] for row in pages[self.page]]
             overlap = any(a.intersects(b) for i,a in enumerate(boxes) for b in boxes[i+1:])
             clipped = any(not self.rect().contains(box) for box in boxes)

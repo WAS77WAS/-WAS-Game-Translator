@@ -6,14 +6,15 @@ from PIL import ImageChops, ImageStat
 from capture import Capture
 from game_window import project
 from recognition import Reader
-from translation import Translator
+from translation import Translator, local_chat
 from telemetry import guarded_grab, observed
 
 
 class Output(list):
-    def __init__(self, rows=(), source_rect=None):
+    def __init__(self, rows=(), source_rect=None, detected=None):
         super().__init__(rows)
         self.source_rect = source_rect
+        self.detected = detected
 
 
 def band(rows):
@@ -35,7 +36,9 @@ def band(rows):
 def caption(rows):
     text = []
     for line in band(rows):
-        value = line["text"].strip()
+        value = line["text"].strip().replace("’","'")
+        value = re.sub(r"(?i)\bI\s*'\s*(m|ve|ll|d)\b",r"I'\1",value)
+        value = re.sub(r"\b([A-Z][a-z]{1,15})\s+:\s*",r"\1: ",value)
         if value and (not text or text[-1] != value):
             text.append(value)
     return " ".join(text)
@@ -151,7 +154,7 @@ def screen_scan(config, camera, reader, engine, stop, send, pool, stats):
                         kinds[(x,y)] = content_kind(row["text"])
                     if stats:
                         stats.observe("block",submitted)
-                    visible = Output(output)
+                    visible = Output(output,detected=submitted)
                     visible.kinds = kinds.copy()
                     send(visible,"Scan complete" if index==len(blocks) else "Scanning")
                 elif stats:
@@ -214,6 +217,8 @@ def run(config, stop, send):
         log = config.get("journal")
         if log:
             translator.journal = log
+            if translator.chat is local_chat:
+                translator.chat = lambda payload:local_chat(payload,log)
         if config.get("model_name"):
             translator.model_name = config["model_name"]
         if stats and config["model"]:
@@ -270,7 +275,7 @@ def run(config, stop, send):
                     elapsed = round((time.monotonic()-submitted)*1000)
                     if stats:
                         stats.observe("end_to_end",submitted)
-                    send(Output([(result,None,None)],latest_rect) if result else [], f"{elapsed} ms")
+                    send(Output([(result,None,None)],latest_rect,submitted) if result else [], f"{elapsed} ms")
                 elif stats:
                     stats.dropped += 1
                     if config.get("journal"):
@@ -286,7 +291,7 @@ def run(config, stop, send):
                     wanted = None
                     if stats:
                         stats.observe("end_to_end",seen)
-                    send(Output([(result,None,None)],latest_rect),
+                    send(Output([(result,None,None)],latest_rect,seen),
                          f"{round((time.monotonic()-seen)*1000)} ms")
             if wanted and pending is None:
                 source,reset,submitted = wanted
@@ -299,7 +304,7 @@ def run(config, stop, send):
                 pending = pool.submit(translate_caption,candidate,source)
                 if config["once"]:
                     result = pending.result()
-                    send(Output([(result,None,None)],latest_rect) if result else [],"Snapshot")
+                    send(Output([(result,None,None)],latest_rect,submitted) if result else [],"Snapshot")
                 else:
                     # Immediate dictionary/cache hits avoid a full capture interval.
                     if wait([pending],timeout=.008).done:
@@ -308,7 +313,7 @@ def run(config, stop, send):
                         if stats:
                             stats.observe("end_to_end",submitted)
                         if not stop.is_set():
-                            send(Output([(result,None,None)],latest_rect) if result else [],
+                            send(Output([(result,None,None)],latest_rect,submitted) if result else [],
                                  f"{round((time.monotonic()-submitted)*1000)} ms")
                         pending = None
             if config["once"]:

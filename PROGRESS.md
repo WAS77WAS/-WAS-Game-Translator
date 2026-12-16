@@ -132,3 +132,5 @@ Blind CPU comparison 49793309225 scored 25, 13, 0, 17 / 36 in T C G B order. No 
 64 tests, one skip. Captures in guarded mode require a matching foreground game client and bounded region. Instrumentation records uncertainty, rejected outputs, model timing, queue depth and system resource samples. Previous verified head 0fc4ee65d5565d9477ef417ed912fc9d52c87e86.
 
 64 tests with one skip. Added report controls, default F11/F12, annotation review, explicit consent and opt-in subtitle crops, game client guard and overlay paint events. Windows UI validation pending. Previous verified head fb65259a4102a26b0e68ca82a786162be3142cf8.
+
+66 tests including crop and FPS export, OCR spacing, crash recovery and privacy. Real Qwen 1.7B install, activation and repair passed on Windows 49794275255. Rule-only coverage rose from 13/40 to 23/40 prior examples, not a generalization score. Previous verified head 772bb902c46492a7d054cbbc6b85cc661cd06034.

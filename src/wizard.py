@@ -21,6 +21,10 @@ class Task(QThread):
             value = self.job(self.progress.emit,self.stop)
             self.result.emit(value or "")
         except Exception as error:
+            parent = self.parent()
+            panel = getattr(parent,"panel",parent)
+            if getattr(panel,"journal",None):
+                panel.journal.error("setup_or_network",error)
             self.failed.emit(type(error).__name__+" "+str(error)[:130])
 
 

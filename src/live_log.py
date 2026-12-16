@@ -54,6 +54,9 @@ class Journal:
         self.q = queue.Queue(512)
         self.drops = 0
         self.failed = False
+        self.last_ocr = None
+        self.await_paint = None
+        self.last_frame = None
         self.closed = False
         self.picture = None
         self.worker = threading.Thread(target=self.consume,daemon=True)
@@ -63,6 +66,15 @@ class Journal:
     def event(self,channel,event,severity="INFO",photo=None,**fields):
         if self.closed or self.failed:
             return False
+        if channel=="overlay" and event=="submitted":
+            self.await_paint = time.monotonic()
+        if channel=="overlay" and event in ("paint","cleared"):
+            if self.await_paint is not None:
+                fields["wait_for_paint_ms"] = round((time.monotonic()-self.await_paint)*1000,2)
+                if event=="cleared":
+                    fields["not_painted"] = True
+                    severity = "WARNING"
+                self.await_paint = None
         if not self.text:
             fields = {k:v for k,v in fields.items() if k not in FIELDS}
         try:
@@ -88,12 +100,15 @@ class Journal:
         self.picture = None
         self.worker.join()
         if not self.failed:
-            write_json(self.path/"finished.json",dict(dropped_log_events=self.drops))
+            try:
+                write_json(self.path/"finished.json",dict(dropped_log_events=self.drops))
+            except OSError:
+                self.failed = True
 
     def consume(self):
         try:
             for old in sessions(self.path.parent)[5:]:
-                if (old/"finished.json").exists():
+                if (old/"finished.json").exists() or time.time()-old.stat().st_mtime>86400:
                     shutil.rmtree(old)
             self.write_events()
         except Exception:
@@ -120,7 +135,11 @@ class Journal:
                     for old in sorted(self.path.glob("*.png"),key=lambda f:f.stat().st_mtime)[:-12]:
                         old.unlink()
             else:
-                if channel in ("ocr","translation","overlay","performance"):
+                if channel=="overlay" and event=="cleared":
+                    state.pop("translation",None)
+                if channel=="performance" and event=="queue":
+                    state["queue"] = record
+                elif channel in ("ocr","translation","overlay","performance"):
                     state[channel] = record
                 history.append(record)
             if path.exists() and path.stat().st_size>=self.LIMIT:
@@ -146,6 +165,9 @@ def collect(folder, fps=None):
         p = folder/name
         return json.loads(p.read_text(encoding="utf8")) if p.exists() else {}
     header = read("header.json")
+    if fps:
+        write_json(folder/"fps.json",fps)
+    fps = fps or read("fps.json") or None
     events = list(read_events(folder))
     interrupted = not (folder/"finished.json").exists()
     if interrupted:
@@ -161,8 +183,12 @@ def collect(folder, fps=None):
     table = io.StringIO()
     writer = csv.DictWriter(table,fieldnames=sorted({k for row in perf for k in row} or {"ts"}))
     writer.writeheader()
-    writer.writerows(perf)
+    for item in perf:
+        writer.writerow({k:v for k,v in item.items() if isinstance(v,(int,float)) or k in ("event","channel","severity")})
     errors = [v for v in events if v["severity"]!="INFO"]
+    if fps and fps["during"]<fps["before"]*.9:
+        errors.append(dict(channel="app",event="manual_fps_drop",severity="WARNING",
+                           ts=events[-1]["ts"] if events else None))
     counts = Counter(v["event"] for v in events)
     routes = Counter(v["route"] for v in events if "route" in v)
     summary = dict(header,**read("finished.json"),interrupted=interrupted,events=counts,
@@ -190,6 +216,7 @@ def collect(folder, fps=None):
             z.writestr(channel+"-log.jsonl",lines(v for v in events if v["channel"]==channel))
         z.writestr("performance.csv",table.getvalue())
         z.writestr("errors.log",lines(errors))
+        z.writestr("application.jsonl",lines(v for v in events if v["channel"]=="app"))
         z.writestr("report.html",report)
         z.writestr("session-summary.json",dump(summary))
         z.writestr("marked-issues.json",dump(marks))

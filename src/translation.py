@@ -44,7 +44,7 @@ PHRASES = {
 }
 
 
-def local_chat(payload):
+def local_chat(payload,log=None):
     conn = http.client.HTTPConnection("127.0.0.1", 11434, timeout=45)
     try:
         conn.request("POST", "/api/chat", json.dumps(payload),
@@ -53,6 +53,10 @@ def local_chat(payload):
         if response.status != 200:
             raise RuntimeError("Check Ollama and the selected local Qwen model")
         data = json.loads(response.read())
+        if log:
+            log.event("model","response",name=payload.get("model"),
+                      **{k+"_ms":round(data[k]/1e6,2) for k in
+                         ("load_duration","eval_duration","prompt_eval_duration") if type(data.get(k)) is int})
         if data.get("done_reason") == "length":
             return ""
         return data["message"]["content"].strip()

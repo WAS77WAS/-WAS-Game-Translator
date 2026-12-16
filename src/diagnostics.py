@@ -76,14 +76,19 @@ class Metrics:
         self.series = defaultdict(lambda:deque(maxlen=1800))
         self.dropped = 0
         self.frames = 0
+        self.ocr_calls = 0
         self.log = config.get('journal')
         self.started = time.monotonic()
         self.stop = Event()
         self.thread = Thread(target=self.sample,daemon=True)
 
     def observe(self,key,start):
+        if key=="ocr":
+            self.ocr_calls += 1
         if key=="capture":
             self.frames += 1
+            if self.log:
+                self.log.last_frame = time.monotonic()
         self.series[key+"_ms"].append((time.monotonic()-start)*1000)
 
     def timed_chat(self, chat):
@@ -119,6 +124,10 @@ class Metrics:
                 high = values.get("system_gpu_percent",0)>=98 or values.get("system_vram_free_MiB",9999)<512
                 self.log.event("performance","high_load" if high else "sample",
                                "WARNING" if high else "INFO",captures=self.frames,**values)
+                now = time.monotonic()
+                for marker,label in [(self.log.await_paint,"no_paint"),(self.log.last_frame,"capture_or_ocr_stall")]:
+                    if marker is not None and now-marker>5:
+                        self.log.event("app",label,"WARNING",elapsed_s=round(now-marker,1))
             self.stop.wait(3)
 
     def finish(self):
@@ -127,6 +136,7 @@ class Metrics:
         if self.thread.is_alive():
             self.thread.join(4)
         return dict(self.header, duration_s=round(elapsed,2),captures=self.frames,
+                    ocr_calls=self.ocr_calls,skipped_unchanged=max(0,self.frames-self.ocr_calls),
                     capture_hz=round(self.frames/elapsed,2),stale_results=self.dropped,
                     metrics={k:summarize(v) for k,v in self.series.items() if v})
 
