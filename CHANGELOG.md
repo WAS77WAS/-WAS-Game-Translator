@@ -44,3 +44,4 @@
 - fix: invalidate outdated full-screen translations when menus change
 - feat: paginate crowded overlays and distinguish objectives, alerts and tutorials
 - test: record sustained Windows OCR timings for both synthetic profiles
+- docs: document the two-profile architecture, benchmark limits and verified beta 8 release

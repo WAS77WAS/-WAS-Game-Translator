@@ -1,5 +1,20 @@
 # Windows beta verification · WAS Game Translator
 
+## Beta 8 · current status
+
+[Download](https://github.com/WAS77WAS/WAS-Game-Translator/releases/tag/v0.2.0-beta.8) · [Windows checks](https://github.com/WAS77WAS/WAS-Game-Translator/actions/runs/49766178042) · [Arabic guide](docs/quickstart-ar.md) · [Model comparison](docs/model-comparison.md) · [Synthetic session](docs/windows-smoke.md)
+
+Only Part I and Part II Remastered are in scope. 39 automated tests passed. Beta 7 and beta 8 both passed clean-target installation, shortcut, startup, uninstall, portable launch and independent SHA-256 checks. Beta 8 tested offscreen rendering and masking at 1920×1080, 2560×1440 and 3840×2160. These checks are not in-game tests. The historical 26 gates below have not changed. The new work improves tested components without counting extra desktop tests as game acceptance.
+
+| System | Implementation |
+|---|---|
+| Profile loader and title matching | src/profiles.py and src/game_window.py load two src/games directories. Each contains profile, context, display and dictionary JSON. |
+| Capture and OCR | src/capture.py, src/recognition.py, src/ocr.ps1 |
+| Dialogue and translation | src/context_engine.py, src/arabic_patterns.py, src/translation.py |
+| Presentation and scheduling | src/overlay.py and src/pipeline.py |
+| Resources and private reports | src/performance.py, src/diagnostics.py |
+| Local models, setup and updates | src/model_manager.py, src/bootstrap.py, src/update_manager.py |
+
 ## Interpreting the numbers
 
 The original 16 checks cover eight development phases, each with a separate game gate. **7/16 passed (43.75%)**. Both PC games still need live tests. Installation was added separately, so it cannot change the original denominator. Do not infer total product completion from either percentage.
@@ -13,7 +28,7 @@ The original 16 checks cover eight development phases, each with a separate game
 | 5 Profiles | PASS · SQLite isolation, title fixtures and panel switching | pending |
 | 6 Performance | PASS · timed crops, duplicate and stale-result tests | pending |
 | 7 Screen | PASS · two positioned simulated menu entries | pending |
-| 8 Additional games | pending | pending |
+| 8 Additional games | deferred by owner | pending |
 
 ## Windows delivery
 
@@ -34,16 +49,18 @@ The original 16 checks cover eight development phases, each with a separate game
 
 ## Measurements and limitations
 
-- 29 local tests and desktop card passed. At 2560×1440, 20 grabs of a 1946×432 area averaged 65.65 ms with Pillow and 10.36 ms with GDI. No FPS, GPU, full 4K or in-game benchmark. Release builds use GDI with Pillow fallback.
+- 39 local tests and desktop card passed. At 2560×1440, 20 grabs of a 1946×432 area averaged 65.65 ms with Pillow and 10.36 ms with GDI. No FPS, GPU, full 4K or in-game benchmark. Release builds use GDI with Pillow fallback.
 - [Windows setup integration](https://github.com/WAS77WAS/WAS-Game-Translator/actions/runs/49741004639) downloaded the official installer asset, checked its GitHub digest, ran the installer unattended and downloaded Qwen3 1.7B. The cached test disabled bootstrap downloads, not the machine network. Manual publisher prompts remain untested. The application checks the SHA-256 digest, not Authenticode.
 - [Model evidence](https://github.com/WAS77WAS/WAS-Game-Translator/actions/runs/49740183812) includes raw model errors. Locked versus closed, broken window, door/window gender and station/port were corrected with reviewed rules. Unknown expressions still need human review. Earlier Qwen3 4B CPU runs timed out at 15 and 45 seconds. Hardware routing is advisory and cannot guarantee GPU use.
 - [Installer and portable](https://github.com/WAS77WAS/WAS-Game-Translator/actions/runs/49741004651) include separate packaging, installation and public verification steps. Builds are unsigned. Earlier releases stay available.
-- 24 lines maximum per full scan. Dense notes may overlap or truncate. Protected and exclusive fullscreen surfaces may be blank. Manual F9 override available. No audio translation.
+- Full scan groups text, invalidates outdated blocks and paginates overflow. Dense notes may still be misread. Protected and exclusive fullscreen surfaces may be blank. Manual F9 override available. No audio translation.
 - Localized controls, custom glossary, editable shortcuts, opt-in history, device selection and automatic region search shipped. Diagnostic errors can still use English.
 
 ## Open work
 
 Use [the Arabic game test](docs/quickstart-ar.md) separately for each PC title. Check caption timing, real click-through, scene changes, window titles, in-game text coverage and FPS/VRAM at 1080p, 1440p and 4K. Test offline restarts and interrupted downloads. Validate translation on more unseen dialogue and review competing OCR engines. Other planned areas include system tray, broader language support, voice, optional cloud providers, more games and a signed stable release.
+
+## Earlier checks and development log
 
 Beta 5 (cd30c0f) passed standalone setup, desktop shortcut, installed startup, uninstall and portable self-tests. Both public download hashes matched. Only the verified README was changed on main. [Windows automatic model setup](https://github.com/WAS77WAS/WAS-Game-Translator/actions/runs/49741004639) produced a correct previously unseen Arabic sentence.
 
@@ -73,4 +90,6 @@ First network-isolated run: 1.7B median 0.995s and 3/8 word probes. Original 4B 
 
 Two 60-second synthetic runs with real English OCR, 463 frames and 92 outputs. Median OCR 16 ms both. See docs/windows-smoke.md for method and limitations. No in-game test.
 
-Previous verified remote commit: 71aa599f6e81bf0e2f0efa3d96f92b45706cfebe.
+Release 0.2.0-beta.8 corresponds to 71aa599. Both public assets matched SHA-256. README only updated on main. In-game timing, extended play and RTX 5060 Ti benchmarks remain open.
+
+Previous verified remote commit: 20dde09b2073c04b1122cf8f3d1a93778bbc9844.
