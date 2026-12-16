@@ -5,6 +5,7 @@ from PySide6.QtCore import QSettings, QLocale
 from PySide6.QtWidgets import QHBoxLayout, QScrollArea
 from bootstrap import gpu
 from wizard import Wizard, check_updates
+from preferences import edit
 from version import VERSION
 from pathlib import Path
 from PySide6.QtCore import Signal, Qt, QTimer
@@ -95,6 +96,8 @@ class Panel(QWidget):
         self.reset_area = form.itemAt(form.rowCount()-1,QFormLayout.SpanningRole).widget()
         self.form = form
         self.setup_button = button("Set up", self.configure, form)
+        self.advanced = button("Preferences",lambda: edit(self),form)
+        self.numbers = list(map(int,self.prefs.value("keys","6,7,8,9,10").split(",")))
         self.live = button("Start · F6", self.toggle)
         self.live.setObjectName("start")
         self.single = button("Translate screen once · F7", self.snapshot)
@@ -113,8 +116,8 @@ class Panel(QWidget):
         self.games.currentIndexChanged.connect(self.load)
         self.result.connect(self.display)
         self.finished.connect(self.done)
-        self.keys = Keys(self, [self.toggle, self.snapshot, self.visibility,
-                                self.select, self.switch_mode])
+        self.actions = [self.toggle,self.snapshot,self.visibility,self.select,self.switch_mode]
+        self.keys = Keys(self,self.actions,self.numbers)
         if self.keys.failed:
             self.status.setText("Shortcut conflict: "+", ".join(self.keys.failed))
 
@@ -153,6 +156,9 @@ class Panel(QWidget):
             (self.setup_button,"Set up offline translation","إعداد الترجمة المحلية"),
             (self.update_button,"Check for updates","التحقق من التحديثات")]:
             widget.setText(self.pick(en,ar))
+        self.advanced.setText(self.pick("Glossary, shortcuts and history","القاموس والاختصارات والسجل"))
+        for widget,index in ((self.live,0),(self.single,1),(self.hide_button,2),(self.subtitles,4)):
+            widget.setText(widget.text().split(" · F")[0]+f" · F{self.numbers[index]}")
         self.set_region(self.region)
 
     def configure(self):
@@ -168,7 +174,7 @@ class Panel(QWidget):
             size=self.size.value(), opacity=self.opacity.value(),
             position=self.position.value(), mode=self.mode.currentText(),
             model=self.model.isChecked(), cpu=self.cpu.isChecked(), color=self.color,
-            subtitles=self.subtitles.isChecked(), region=self.region))
+            subtitles=self.subtitles.isChecked(), region=self.region, terms=self.terms, keep=self.keep))
 
     def load(self):
         if self.game:
@@ -184,6 +190,8 @@ class Panel(QWidget):
             getattr(self,key).setValue(data[key])
         for key in ("model","cpu","subtitles"):
             getattr(self,key).setChecked(data[key])
+        self.terms = data["terms"]
+        self.keep = data.get("keep",False)
         self.color = data["color"]
         self.tint.setStyleSheet("color:"+self.color)
         self.set_region(data["region"])
@@ -196,7 +204,7 @@ class Panel(QWidget):
 
     def set_region(self, region):
         self.region = region
-        self.area.setText((self.pick("Change region","تغيير المنطقة") if region else self.pick("Select region","تحديد المنطقة"))+" · F9")
+        self.area.setText((self.pick("Change region","تغيير المنطقة") if region else self.pick("Select region","تحديد المنطقة"))+f" · F{self.numbers[3]}")
 
     def screen(self):
         l,t,r,b = self.screens[self.monitor.currentIndex()]
@@ -257,7 +265,7 @@ class Panel(QWidget):
         self.stop.clear()
         self.fields.setEnabled(False)
         self.single.setEnabled(False)
-        self.live.setText(self.pick("Stop · F6","إيقاف · F6"))
+        self.live.setText(self.pick("Stop","إيقاف")+f" · F{self.numbers[0]}")
         self.language.setEnabled(False)
         self.status.setText(self.pick("Running","تعمل الترجمة"))
         self.showMinimized()
@@ -273,6 +281,8 @@ class Panel(QWidget):
 
     def display(self, rows, status):
         if not self.stop.is_set() and self.layer:
+            if self.keep and rows and status != "Scanning" and (self.layer.rows != rows or status == "Scan complete"):
+                self.store.record(self.game,"\n".join(r[0] for r in rows))
             self.layer.rows = rows
             self.layer.update()
             self.status.setText(status if rows else "No match · "+status)

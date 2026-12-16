@@ -44,4 +44,6 @@ Isolated integration job added for real Ollama download and installation, CPU mo
 
 Real Ollama installer and CPU model download completed in a disposable Windows VM. Cached startup produced Arabic. The test failed writing Arabic to cp1252 output. UTF-8 rerun pending.
 
-Previous verified remote commit: 9d26aad5ee5b54594926cf78b56a11b8111729f4.
+26 tests passed. Optional Arabic translation history is off by default and capped at 100 per game. Glossary overrides and shortcut editor added. Native key conflicts roll back changes.
+
+Previous verified remote commit: 49d5c12edd3bcd51de9212adfdbc65d5964ce159.

@@ -37,14 +37,14 @@ class Picker(QWidget):
 
 
 class Keys(QAbstractNativeEventFilter):
-    def __init__(self, owner, actions):
+    def __init__(self, owner, actions, numbers):
         super().__init__()
         from PySide6.QtWidgets import QApplication
         self.app = QApplication.instance()
         self.user = ct.windll.user32
         self.actions = {}
         self.failed = []
-        for number, action in enumerate(actions,6):
+        for number, action in zip(numbers,actions):
             if self.user.RegisterHotKey(None, number, 0x4000, 0x6f+number):
                 self.actions[number] = action
             else:
@@ -54,7 +54,8 @@ class Keys(QAbstractNativeEventFilter):
     def nativeEventFilter(self, kind, ptr):
         msg = wintypes.MSG.from_address(int(ptr))
         if msg.message == 0x312 and msg.wParam in self.actions:
-            QTimer.singleShot(0, self.actions[msg.wParam])
+            if not self.app.activeModalWidget():
+                QTimer.singleShot(0, self.actions[msg.wParam])
             return True, 0
         return False, 0
 

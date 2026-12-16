@@ -21,6 +21,14 @@ with tempfile.TemporaryDirectory() as folder, patch.dict(os.environ, {"LOCALAPPD
         assert "GB" in " ".join(label.text() for label in wizard.findChildren(type(window.status)))
         wizard.reject()
         window.language.click()
+        from PySide6.QtCore import QTimer
+        from PySide6.QtWidgets import QDialogButtonBox
+        def save_options():
+            dialog = app.activeModalWidget()
+            dialog.findChild(QDialogButtonBox).button(QDialogButtonBox.Save).click()
+        QTimer.singleShot(80, save_options)
+        QTimer.singleShot(1500, lambda: app.activeModalWidget() and app.activeModalWidget().reject())
+        window.advanced.click()
         window.size.setValue(55)
         window.games.setCurrentIndex(1)
         assert window.size.value() == 38
