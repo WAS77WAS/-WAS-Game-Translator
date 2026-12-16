@@ -1,11 +1,12 @@
 """Offline phrase matching and optional local-only Ollama chat."""
 import http.client
+import time
 import copy
 import unicodedata
 import json
 import re
 from collections import OrderedDict
-from arabic_patterns import reviewed, contextual
+from arabic_patterns import reviewed, contextual, expressive
 from context_engine import Dialogue, inflect, IDIOMS
 from model_manager import MODELS, options as model_options
 
@@ -101,6 +102,12 @@ def navigation(phrase, lookup):
 def clean_output(source, result):
     """Reject obvious commentary, duplicated lines and unexpected numeric facts."""
     result = result.strip().strip('“”"')
+    # Only explicitly present interface keys and common display acronyms can survive.
+    allowed = set(re.findall(r"\b(?:F\d{1,2}|TAB|ESC|CTRL|SHIFT|ALT|HDR|FPS|GPU|CPU|DLSS|RTX|USB|[A-Z])\b",source))
+    if any(word not in allowed for word in re.findall(r"[a-zA-Z]+[0-9]*",result)):
+        return ""
+    if any(ch.isalpha() and not ch.isascii() and "ARABIC" not in unicodedata.name(ch,"") for ch in result):
+        return ""
     if (not re.search("[ء-ي]", result) or "<" in result
             or re.search("[\u0400-\u052f\u3040-\u30ff\u3400-\u9fff]",result)
             or any(word.casefold() not in re.findall(r"[a-z]+",source.casefold())
@@ -123,6 +130,8 @@ class Translator:
         self.dialogue = Dialogue(hints)
         self.previous, self.arabic = self.dialogue.sources, self.dialogue.targets
         self.last = None
+        self.last_seen = None
+        self.expiry = (hints or {}).get("reset_seconds",20)
         self.lookup = {k.casefold(): v for k,v in terms.items()}
 
     def fork(self, offline=False):
@@ -144,6 +153,11 @@ class Translator:
         if not source:
             self.last = None
             return ""
+        now = time.monotonic()
+        if dialogue:
+            if self.last_seen is not None and now-self.last_seen >= self.expiry:
+                self.reset_scene()
+            self.last_seen = now
         identity = (dialogue, source.casefold())
         if self.last and self.last[:2] == identity:
             return self.cache[self.last]
@@ -152,11 +166,12 @@ class Translator:
         key = (*identity, context, tuple(self.arabic) if dialogue else ())
         speaker,body,gender,listener = self.dialogue.parse(source,self.lookup)
         phrase = body.strip().replace("’", "'").casefold()
+        prior = self.dialogue.parse(context[-1],self.lookup)[1] if context else ""
         exact = (self.lookup.get(phrase) or inflect(phrase,gender) or PHRASES.get(phrase)
                  or reviewed(phrase,self.lookup,self.dialogue.gender)
                  or contextual(phrase,self.dialogue.parse(context[-1],self.lookup)[1]
                                if context else "",gender)
-                 or IDIOMS.get(phrase) or navigation(phrase,self.lookup))
+                 or expressive(phrase,prior) or IDIOMS.get(phrase) or navigation(phrase,self.lookup))
         if dialogue and phrase == "can you open it?" and context:
             nouns = re.findall(r"\b(window|door)\b", context[-1], re.I)
             if len(nouns) == 1 and context[-1].casefold() in PHRASES:
