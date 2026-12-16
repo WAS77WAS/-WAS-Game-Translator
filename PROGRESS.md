@@ -25,4 +25,6 @@ Verified all 25 files against 11f1bcd before edits. Windows desktop check and 10
 
 Added offscreen EXE validation for bundled English OCR, Arabic lookup, transparent pixels and two rendered labels. Real desktop click-through still pending.
 
-Previous verified remote commit: 8e533c2d51f0d59ea9d1d242513989409b048f34.
+12 tests and desktop OCR passed. Same 1946×432 region on 2560×1440, two 10-grab desktop runs measured 10.05 and 9.98 ms/grab via GDI. No game FPS claim. Initial Ollama CPU job timed out at 15 s. Retry pending.
+
+Previous verified remote commit: a284a556723c99ec85ba2a83b4c6e1d87bd9b94c.

@@ -28,3 +28,5 @@ The model workflow runs synthetic captions against local Qwen weights on a CPU r
 The session cache distinguishes previous dialogue. Known speaker labels and common phrases also work offline without model weights.
 
 Run WAS.exe --self-test for a noninteractive OCR and Arabic rendering check. Exit code 0 indicates success. The check uses synthetic data.
+
+DXcam is preferred on a single monitor. GDI copies just the selected pixels, with Pillow as a last fallback.

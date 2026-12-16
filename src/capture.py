@@ -31,9 +31,46 @@ def crop(screen, fraction):
             x + round(c*(right-x)), y + round(d*(bottom-y)))
 
 
+def region_pixels(rect):
+    """Copy only the requested rectangle, without layered windows."""
+    x,y,r,b = rect
+    w,h = r-x,b-y
+    user, gdi = ct.windll.user32, ct.windll.gdi32
+    user.GetDC.restype = ct.c_void_p
+    for fn in (gdi.CreateCompatibleDC, gdi.CreateDIBSection, gdi.SelectObject):
+        fn.restype = ct.c_void_p
+    desktop = ct.c_void_p(user.GetDC(None))
+    dc = ct.c_void_p(gdi.CreateCompatibleDC(desktop))
+    bits = ct.c_void_p()
+    # BITMAPINFOHEADER, 32-bit top-down uncompressed BGRA.
+    header = (ct.c_int32*10)(40,w,-h,(32<<16)|1)
+    bitmap = ct.c_void_p(gdi.CreateDIBSection(desktop,ct.byref(header),0,
+                                             ct.byref(bits),None,0))
+    old = None
+    try:
+        if not (desktop and dc and bitmap and bits):
+            raise ct.WinError()
+        old = ct.c_void_p(gdi.SelectObject(dc,bitmap))
+        if not old or not gdi.BitBlt(dc,0,0,w,h,desktop,x,y,0x00CC0020):
+            raise ct.WinError()
+        gdi.GdiFlush()
+        return Image.frombytes("RGB",(w,h),ct.string_at(bits,w*h*4),"raw","BGRX")
+    finally:
+        if old:
+            gdi.SelectObject(dc,old)
+        if bitmap:
+            gdi.DeleteObject(bitmap)
+        if dc:
+            gdi.DeleteDC(dc)
+        if desktop:
+            user.ReleaseDC(None,desktop)
+
+
 class Capture:
     def __init__(self, screen, accelerated=True):
         self.screen = screen
+        self.backend = "initializing"
+        self.last = None
         self.camera = None
         # Do not guess the mapping of DXGI outputs on multi-monitor setups.
         if accelerated and len(monitors()) == 1:
@@ -49,10 +86,18 @@ class Capture:
             try:
                 data = self.camera.grab(region=rect)
                 if data is not None:
-                    return Image.fromarray(data)
+                    self.backend = "DXcam"
+                    self.last = (rect, Image.fromarray(data))
+                if self.last and self.last[0] == rect:
+                    return self.last[1]
             except Exception:
                 self.camera = None
-        return ImageGrab.grab(rect, all_screens=True)
+        try:
+            self.backend = "GDI"
+            return region_pixels(rect)
+        except OSError:
+            self.backend = "Pillow"
+            return ImageGrab.grab(rect, all_screens=True)
 
     def close(self):
         if self.camera and self.camera.is_capturing:
@@ -67,6 +112,6 @@ if __name__ == "__main__":
     start = time.perf_counter()
     for _ in range(10):
         image = camera.grab(region)
-    print(screen, image.size, "DXcam" if camera.camera else "Pillow",
+    print(screen, image.size, camera.backend,
           round((time.perf_counter()-start)*100, 2), "ms/grab")
     camera.close()
