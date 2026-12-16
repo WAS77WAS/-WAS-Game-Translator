@@ -76,3 +76,16 @@ class Pipeline(unittest.TestCase):
         finally:
             timer.cancel()
         self.assertEqual(visible,["Third"])
+
+    def test_multiline_and_mask(self):
+        from pipeline import bounds,display_blocks,translate_caption
+        t = unittest.mock.Mock()
+        t.translate.side_effect = ["إيلي: نعم","جويل: حسنًا"]
+        self.assertEqual(translate_caption(t,"Ellie: Yes Joel: Okay"),"إيلي: نعم\nجويل: حسنًا")
+        rows = [dict(text="A long note with several words on the first line",x=.1,y=.2,
+                     bottom=.24,right=.8),dict(text="and another.",x=.1,y=.25,right=.4,bottom=.29)]
+        self.assertEqual(len(display_blocks(rows)),1)
+        for w,h in [(1920,1080),(2560,1440),(3840,2160)]:
+            x,y,r,b = bounds((0,.5,1,1),rows)
+            self.assertTrue(x*w<.1*w and r*w>.8*w and y*h<.6*h and b*h>.645*h)
+        self.assertIsNone(bounds((0,0,1,1),[]))

@@ -59,4 +59,6 @@ Beta 5 (cd30c0f) passed standalone setup, desktop shortcut, installed startup, u
 
 First network-isolated run: 1.7B median 0.995s and 3/8 word probes. Original 4B produced no accepted output on eight prompts. Investigating instruction-specific weights and token budget. Lexical probes are not an accuracy percentage.
 
-Previous verified remote commit: 79771a86ee831049ec615e7ba2694ad7b332dbfd.
+33 tests passed. Windows OCR returns full line bounds. Optional source mask follows OCR. Empty captions now invalidate active inference before refocusing. Multi-speaker splits and long-note grouping tested. No fixed 24-line scan cutoff.
+
+Previous verified remote commit: 2a40076688b6cdbf568b6aa1877000b1c4628ef1.

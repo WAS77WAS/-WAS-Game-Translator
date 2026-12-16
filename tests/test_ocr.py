@@ -13,6 +13,7 @@ class English(unittest.TestCase):
         reader = Reader()
         self.addCleanup(reader.close)
         row = reader.read(frame)[0]
+        self.assertTrue(row["right"] > .42 and row["bottom"] > row["y"],row)
         self.assertEqual(row["text"], "Stay close to me")
         self.assertTrue(0.04 < row["x"] < .12 and .2 < row["y"] < .6, row)
         self.assertEqual(reader.read(Image.new("RGB", frame.size)), [])

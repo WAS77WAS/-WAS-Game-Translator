@@ -5,7 +5,7 @@ from PySide6.QtWidgets import QWidget
 
 
 class Overlay(QWidget):
-    def __init__(self, screen, size, opacity, y, color):
+    def __init__(self, screen, size, opacity, y, color, mask=False):
         super().__init__(None, Qt.FramelessWindowHint | Qt.Tool |
                          Qt.WindowStaysOnTopHint | Qt.WindowTransparentForInput |
                          Qt.WindowDoesNotAcceptFocus)
@@ -13,6 +13,7 @@ class Overlay(QWidget):
         self.setAttribute(Qt.WA_ShowWithoutActivating)
         self.setGeometry(screen.geometry())
         self.rows = []
+        self.mask = mask
         self.font_size, self.alpha, self.y, self.color = size, opacity, y, color
         self.show()
         # WDA_EXCLUDEFROMCAPTURE is available since Windows 10 2004.
@@ -35,14 +36,25 @@ class Overlay(QWidget):
         painter.setFont(font)
         painter.setPen(QColor(self.color))
         flags = Qt.AlignCenter.value | Qt.TextWordWrap.value
+        region = getattr(self.rows,"source_rect",None)
+        if region and getattr(self,"mask",False):
+            x,y,r,b = region
+            painter.fillRect(QRect(round(x*self.width()),round(y*self.height()),
+                                   round((r-x)*self.width()),round((b-y)*self.height())),
+                             QColor(0,0,0,247))
         occupied = []
         for text, x, y in self.rows:
-            w = int(self.width() * (.76 if x is None else .34))
+            long_note = x is not None and len(text)>85
+            if x is not None:
+                font.setPixelSize(max(14,round(self.font_size*(.68 if long_note else .76))))
+                painter.setFont(font)
+                flags = Qt.AlignRight.value | Qt.TextWordWrap.value
+            w = int(self.width() * (.76 if x is None else .59 if long_note else .34))
             left = (self.width()-w)//2 if x is None else int(self.width()*x)
             left = min(left, self.width()-w-10)
             box = painter.boundingRect(QRect(0,0,w,self.height()), flags, text)
             top = int(self.height()*(self.y/100 if y is None else y))
-            rect = QRect(left, max(8,min(top,self.height()-box.height()-12)),
+            rect = QRect(max(8,left), max(8,min(top,self.height()-box.height()-12)),
                          w, box.height()+2)
             for other in occupied:
                 if other.intersects(rect):

@@ -80,6 +80,8 @@ class Panel(QWidget):
         self.subtitles = QCheckBox("Subtitle mode · F10")
         form.addRow(self.model, self.cpu)
         form.addRow(self.subtitles)
+        self.mask = QCheckBox()
+        form.addRow(self.mask)
 
         def button(title, callback, parent=layout):
             widget = QPushButton(title)
@@ -156,6 +158,7 @@ class Panel(QWidget):
             (self.setup_button,"Set up offline translation","إعداد الترجمة المحلية"),
             (self.update_button,"Check for updates","التحقق من التحديثات")]:
             widget.setText(self.pick(en,ar))
+        self.mask.setText(self.pick("Cover detected English captions","تغطية الحوار الإنجليزي المكتشف"))
         self.advanced.setText(self.pick("Glossary, shortcuts and history","القاموس والاختصارات والسجل"))
         for widget,index in ((self.live,0),(self.single,1),(self.hide_button,2),(self.subtitles,4)):
             widget.setText(widget.text().split(" · F")[0]+f" · F{self.numbers[index]}")
@@ -174,7 +177,7 @@ class Panel(QWidget):
             size=self.size.value(), opacity=self.opacity.value(),
             position=self.position.value(), mode=self.mode.currentText(),
             model=self.model.isChecked(), cpu=self.cpu.isChecked(), color=self.color,
-            subtitles=self.subtitles.isChecked(), region=self.region, terms=self.terms, keep=self.keep))
+            subtitles=self.subtitles.isChecked(), mask=self.mask.isChecked(), region=self.region, terms=self.terms, keep=self.keep))
 
     def load(self):
         if self.game:
@@ -188,7 +191,7 @@ class Panel(QWidget):
         self.mode.setCurrentText(data["mode"])
         for key in ("size","opacity","position"):
             getattr(self,key).setValue(data[key])
-        for key in ("model","cpu","subtitles"):
+        for key in ("model","cpu","subtitles","mask"):
             getattr(self,key).setChecked(data[key])
         self.terms = data["terms"]
         self.keep = data.get("keep",False)
@@ -248,7 +251,7 @@ class Panel(QWidget):
             self.layer = None
         try:
             self.layer = Overlay(self.screen(), self.size.value(), self.opacity.value(),
-                                 self.position.value(), self.color)
+                                 self.position.value(), self.color,self.mask.isChecked())
         except RuntimeError as exc:
             self.status.setText(str(exc))
             return

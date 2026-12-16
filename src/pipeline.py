@@ -1,3 +1,4 @@
+"""Freshness-aware caption and screen translation."""
 from concurrent.futures import ThreadPoolExecutor
 import re
 import time
@@ -8,22 +9,68 @@ from recognition import Reader
 from translation import Translator
 
 
-def caption(rows):
-    # Pick the lowest coherent band of English lines within the search area.
+class Output(list):
+    def __init__(self, rows=(), source_rect=None):
+        super().__init__(rows)
+        self.source_rect = source_rect
+
+
+def band(rows):
     lines = sorted((r for r in rows if re.search("[a-zA-Z]{2}", r["text"])),
                    key=lambda r: r["y"])
-    if not lines:
-        return ""
-    return " ".join(r["text"] for r in lines[-3:]
-                    if lines[-1]["y"] - r["y"] < .25)
+    return [r for r in lines[-5:] if lines[-1]["y"] - r["y"] < .38]
+
+
+def caption(rows):
+    text = []
+    for line in band(rows):
+        value = line["text"].strip()
+        if value and (not text or text[-1] != value):
+            text.append(value)
+    return " ".join(text)
+
+
+def bounds(area, rows):
+    lines = band(rows)
+    if not lines or not area:
+        return None
+    left = min(r.get("x",.1) for r in lines)
+    right = max(r.get("right",.9) for r in lines)
+    return project(area,(max(0,left-.01),max(0,lines[0]["y"]-.015),
+                         min(1,right+.01),min(1,lines[-1].get("bottom",lines[-1]["y"]+.08)+.02)))
 
 
 def focus_region(base, rows):
-    candidates = [r["y"] for r in rows if re.search("[A-Za-z]{2}",r["text"])]
-    if not candidates:
+    lines = band(rows)
+    if not lines:
         return base
-    center = max(candidates)
-    return project(base,(0,max(0,center-.31),1,min(1,center+.18)))
+    return project(base,(0,max(0,lines[0]["y"]-.15),1,min(1,lines[-1]["y"]+.2)))
+
+
+def translate_caption(engine, source):
+    # Preserve separate speaker turns inside a single OCR frame.
+    turns = re.split(r"\s+(?=(?:\[[^\]]{1,22}\]|[A-Z][a-z]{1,15}:)\s)",source)
+    return "\n".join(filter(None,(engine.translate(turn) for turn in turns)))
+
+
+def display_blocks(rows):
+    """Combine adjacent wrapped lines for documents, leave menu choices separate."""
+    blocks = []
+    for row in rows:
+        text = row["text"].strip()
+        if not text:
+            continue
+        if blocks:
+            last = blocks[-1]
+            gap = row["y"]-last["bottom"]
+            if (abs(row["x"]-last["x"])<.035 and -.003<=gap<.023
+                    and last["line_length"]>=44 and len(last["text"])+len(text)<360):
+                last.update(text=last["text"]+" "+text,line_length=len(text),
+                            bottom=row.get("bottom",row["y"]))
+                continue
+        blocks.append(dict(text=text,line_length=len(text),x=row["x"],y=row["y"],
+                           bottom=row.get("bottom",row["y"])))
+    return blocks
 
 
 def run(config, stop, send):
@@ -33,39 +80,51 @@ def run(config, stop, send):
     wanted = None
     generation = 0
     last_seen = 0
+    stats = config.get("metrics")
     try:
         camera = Capture(config["screen"])
         reader = Reader()
-        translator = Translator(config["terms"], config["model"], cpu=config["cpu"], hints=config.get("hints"))
+        translator = Translator(config["terms"], config["model"], cpu=config["cpu"],
+                                hints=config.get("hints"))
         previous = None
         area = config["region"]
         rescan = 0
         last_text = None
+        latest_rect = None
+        last_scan = 0
         while not stop.is_set():
             start = time.monotonic()
             if area != config["region"] and start >= rescan:
                 area = config["region"]
                 previous = None
             image = camera.grab(area)
-            signature = image.convert("L").resize((240, 80))
-            changed = previous is None or ImageStat.Stat(
-                ImageChops.difference(previous, signature)).rms[0] > 1.5
+            if stats:
+                stats.observe("capture",start)
+            signature = image.convert("L").resize((320, 96))
+            changed = previous is None or start-last_scan>=1.5 or ImageStat.Stat(
+                ImageChops.difference(previous, signature)).rms[0] > 1.25
             if changed:
                 previous = signature
+                last_scan = start
+                before = time.monotonic()
                 rows = reader.read(image, config["width"])
+                if stats:
+                    stats.observe("ocr",before)
                 if config["full"]:
                     output = []
-                    for row in rows[:24]:
+                    for row in display_blocks(rows):
                         if stop.is_set():
                             return
                         translated = translator.translate(row["text"], False)
                         if translated:
                             x,y,_,_ = project(area,(row["x"], row["y"],1,1))
                             output.append((translated,x,y))
-                            send(output.copy(), "Scanning")
+                            if config["once"]:
+                                send(output.copy(), "Scanning")
                     send(output, "Scan complete")
                 else:
                     source = caption(rows)
+                    latest_rect = bounds(area,rows)
                     if config.get("auto"):
                         if source and area == config["region"]:
                             area = focus_region(area,rows)
@@ -74,38 +133,50 @@ def run(config, stop, send):
                         elif not source and area != config["region"]:
                             area = config["region"]
                             previous = None
-                            continue
                     if source != last_text:
                         last_text = source
                         generation += 1
-                        reset = start - last_seen > config.get("hints",{}).get("reset_seconds",20)
-                        wanted = (source, reset) if source else None
+                        reset = start-last_seen > config.get("hints",{}).get("reset_seconds",20)
+                        wanted = (source,reset,start) if source else None
                         send([], "Reading" if source else "Waiting")
                     if source:
                         last_seen = start
-            # Keep one active inference and only the latest unsubmitted caption.
             if pending and pending.done():
-                output = pending.result()
+                result = pending.result()
                 if active == generation and not stop.is_set():
                     elapsed = round((time.monotonic()-submitted)*1000)
-                    send([(output,None,None)] if output else [], f"{elapsed} ms")
+                    if stats:
+                        stats.observe("end_to_end",submitted)
+                    send(Output([(result,None,None)],latest_rect) if result else [], f"{elapsed} ms")
+                elif stats:
+                    stats.dropped += 1
                 pending = None
             if wanted and pending is None:
-                source, reset = wanted
+                source,reset,submitted = wanted
                 if reset:
                     translator.reset_scene()
                 wanted = None
-                submitted = time.monotonic()
                 active = generation
-                pending = pool.submit(translator.translate, source)
+                pending = pool.submit(translate_caption,translator,source)
                 if config["once"]:
-                    output = pending.result()
-                    send([(output,None,None)] if output else [], "Snapshot")
+                    result = pending.result()
+                    send(Output([(result,None,None)],latest_rect) if result else [],"Snapshot")
+                else:
+                    # Immediate dictionary/cache hits avoid a full capture interval.
+                    from concurrent.futures import wait
+                    if wait([pending],timeout=.008).done:
+                        result = pending.result()
+                        if stats:
+                            stats.observe("end_to_end",submitted)
+                        if not stop.is_set():
+                            send(Output([(result,None,None)],latest_rect) if result else [],
+                                 f"{round((time.monotonic()-submitted)*1000)} ms")
+                        pending = None
             if config["once"]:
                 return
             stop.wait(max(0, 1/config["hz"] - (time.monotonic()-start)))
     finally:
-        pool.shutdown(wait=False, cancel_futures=True)
+        pool.shutdown(wait=False,cancel_futures=True)
         if reader:
             reader.close()
         if camera:

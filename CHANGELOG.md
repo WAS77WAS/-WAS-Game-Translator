@@ -37,3 +37,4 @@
 - refactor: load independent title dictionaries, speaker hints and display profiles
 - feat: isolate dialogue memory and pass explicit speaker and addressee hints
 - test: compare instruction-tuned 4B against both baseline models
+- feat: map caption bounds, mask English text and separate speaker turns

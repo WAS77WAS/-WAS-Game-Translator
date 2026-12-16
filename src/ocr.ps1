@@ -26,8 +26,18 @@ while ($line = [Console]::ReadLine()) {
         try {
             $result = Wait-WinOperation ($engine.RecognizeAsync($bitmap)) ([Windows.Media.Ocr.OcrResult])
             $rows = @(foreach ($row in $result.Lines) {
-                $r = $row.Words[0].BoundingRect
-                @{'text'=$row.Text; 'x'=[double]@($r.X)[0]/$bitmap.PixelWidth; 'y'=[double]@($r.Y)[0]/$bitmap.PixelHeight}
+                $left = $bitmap.PixelWidth
+                $top = $bitmap.PixelHeight
+                $right = $bottom = 0
+                foreach ($word in $row.Words) {
+                    $r = $word.BoundingRect
+                    $left = [Math]::Min([double]$left,[double]$r.X)
+                    $top = [Math]::Min([double]$top,[double]$r.Y)
+                    $right = [Math]::Max([double]$right,[double]($r.X+$r.Width))
+                    $bottom = [Math]::Max([double]$bottom,[double]($r.Y+$r.Height))
+                }
+                @{'text'=$row.Text; 'x'=$left/$bitmap.PixelWidth; 'y'=$top/$bitmap.PixelHeight;
+                  'right'=$right/$bitmap.PixelWidth; 'bottom'=$bottom/$bitmap.PixelHeight}
             })
             $json = ConvertTo-Json -InputObject $rows -Compress
             [Console]::WriteLine([Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($json)))
