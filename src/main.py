@@ -10,7 +10,7 @@ from diagnostics import Metrics, export
 from report_ui import Reports
 from live_log import write_json
 from PySide6.QtWidgets import QFileDialog, QMessageBox
-from wizard import Wizard, check_updates
+from wizard import Wizard, Maintenance, check_updates
 from preferences import edit
 from version import VERSION
 from pathlib import Path
@@ -36,6 +36,7 @@ class Panel(QWidget):
         self.ar = self.prefs.value("language","ar") == "ar"
         self.device, self.use_cpu = gpu()
         self.updater = None
+        self.new_tag = None
         folder = Path(os.getenv("LOCALAPPDATA", Path.home()))/"WAS-Game-Translator"
         folder.mkdir(parents=True, exist_ok=True)
         self.folder = folder
@@ -137,8 +138,8 @@ class Panel(QWidget):
         self.pack = button("Collect",self.quick_collect)
         self.more = button("Advanced",self.show_more)
         self.more.setCheckable(True)
-        self.update_button = button("Update",lambda: check_updates(self))
-        self.repair_button = button("Repair",lambda:self.configure(True,True))
+        self.update_button = button("Update",lambda:self.maintain(False))
+        self.repair_button = button("Repair",lambda:self.maintain(True))
         self.show_more(False)
         self.status = QLabel(self.pick("Ready","جاهز"))
         self.status.setTextFormat(Qt.PlainText)
@@ -158,7 +159,32 @@ class Panel(QWidget):
         if self.keys.failed:
             self.status.setText("Shortcut conflict: "+", ".join(self.keys.failed))
 
+    def maintain(self,repair):
+        if self.worker or self.journal:
+            self.status.setText(self.pick("Stop the session first","أوقف الجلسة أولًا"))
+            return
+        if not repair and not self.new_tag:
+            return check_updates(self)
+        if QMessageBox.question(self,"WAS",self.pick(
+                "Check GitHub, download changed files and restart if needed? Your settings and models stay in place.",
+                "هل توافق على فحص الملفات عبر GitHub وتنزيل المتغيّر وإعادة التشغيل عند الحاجة؟ ستبقى الإعدادات والنماذج."))!=QMessageBox.Yes:
+            return
+        dialog=Maintenance(self,"v"+VERSION if repair else self.new_tag)
+        ok=dialog.exec()
+        if ok and dialog.target:
+            from maintenance import launch
+            runtime.stop()
+            try:
+                launch(runtime.base,Path(dialog.target))
+            except OSError:
+                self.status.setText(self.pick("Restart failed","تعذّرت إعادة التشغيل"))
+                return
+            self.close()
+        elif repair:
+            self.configure(True,True)
+
     def show_more(self,enabled):
+        self.update_button.setVisible(enabled or bool(self.new_tag))
         for item in (self.fields,self.single,self.hide_button,self.reports,self.repair_button):
             item.setVisible(enabled)
 
@@ -278,6 +304,8 @@ class Panel(QWidget):
         self.export_button.setText(self.pick("Save diagnostic report","حفظ تقرير التشخيص"))
         self.form.labelForField(self.fps_before).setText(self.pick("Manual FPS before","الإطارات قبل · يدوي"))
         self.form.labelForField(self.fps_after).setText(self.pick("Manual FPS during","الإطارات أثناء · يدوي"))
+        if self.new_tag:
+            self.update_button.setText(self.pick("Install update ","تثبيت تحديث ")+self.new_tag)
         self.auto.setText(self.pick("Auto start on detection","تشغيل تلقائي عند اكتشاف اللعبة"))
         self.setup_button.setText(self.pick("AI Model Manager","إدارة نماذج الذكاء الاصطناعي"))
         self.model.setText("Ollama · "+("TranslateGemma" if self.direct else "Qwen3"))
@@ -296,7 +324,7 @@ class Panel(QWidget):
         if Wizard(self,simple,repair).exec():
             self.prefs.setValue("defaultModel","cpu" if self.cpu.isChecked() else "direct" if self.direct else "gpu")
             self.labels()
-            self.status.setText(self.pick("Ready to play","جاهز للعب"))
+            self.status.setText(self.pick("Ready to play","جاهز للعب")+" · "+getattr(self,"compute_note",""))
             return True
         return False
 
@@ -418,6 +446,8 @@ class Panel(QWidget):
             self.journal.event("app","settings",region=config["region"],window=window,
                 full=full,font=self.size.value(),opacity=self.opacity.value(),position=self.position.value(),
                 resolution=[config["screen"][2]-config["screen"][0],config["screen"][3]-config["screen"][1]])
+            from hardware import inspect
+            self.journal.event("model","hardware",**inspect())
             self.journal.event("model","selection",name=config["model_name"] if config["model"] else None,
                                request="cpu" if config["cpu"] else "auto")
         if self.diagnostics.isChecked() or self.journal:
@@ -435,6 +465,7 @@ class Panel(QWidget):
         self.language.setEnabled(False)
         self.status.setText(self.pick("Translation active","الترجمة نشطة")+
                             (self.pick(" · Diagnostics active"," · التشخيص نشط") if self.journal else ""))
+        self.update_button.setEnabled(False)
         self.showMinimized()
         self.worker = threading.Thread(target=self.process, args=(config,), daemon=True)
         QTimer.singleShot(350, self.worker.start)
@@ -484,6 +515,7 @@ class Panel(QWidget):
         self.export_button.setEnabled(bool(self.last_report))
         self.fields.setEnabled(True)
         self.games.setEnabled(True)
+        self.update_button.setEnabled(True)
         self.more.setEnabled(True)
         self.repair_button.setEnabled(True)
         self.record.setEnabled(True)
@@ -527,6 +559,13 @@ class Panel(QWidget):
 
 
 if __name__ == "__main__":
+    if "--apply-was" in sys.argv and getattr(sys,"frozen",False):
+        from maintenance import complete
+        sys.exit(complete())
+    if "--private-check" in sys.argv:
+        from embedded_check import verify_engine
+        verify_engine()
+        sys.exit(0)
     app = QApplication(sys.argv)
     app.setStyle("Fusion")
     app.setStyleSheet("""
@@ -562,6 +601,8 @@ if __name__ == "__main__":
         wizard.show()
         QTimer.singleShot(350,wizard.reject)
         QTimer.singleShot(550,window.close)
-    elif not window.prefs.value("introduced",False,type=bool):
-        QTimer.singleShot(150,lambda:window.configure(True))
+    else:
+        QTimer.singleShot(2500,lambda:check_updates(window,True))
+        if not window.prefs.value("introduced",False,type=bool):
+            QTimer.singleShot(150,lambda:window.configure(True))
     sys.exit(app.exec())

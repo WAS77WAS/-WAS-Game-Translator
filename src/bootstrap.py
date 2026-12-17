@@ -230,5 +230,11 @@ def prepare(folder,name,report,stop,action="download"):
         raise InterruptedError()
     if not result:
         raise RuntimeError("No valid Arabic response")
+    if runtime.private and runtime.alive():
+        from hardware import engine_gpu
+        from diagnostics import residency
+        vram=residency(name).get("model_vram_MiB")
+        activity=engine_gpu(runtime.process.pid) if not cpu else None
+        report("compute:"+str(activity),int(vram) if vram is not None else -1)
     report("tested",100)
     return result

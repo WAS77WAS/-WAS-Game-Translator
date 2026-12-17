@@ -157,6 +157,13 @@ class Wizard(QDialog):
         self.task.start()
 
     def update_status(self,phase,value):
+        if phase.startswith("compute:"):
+            activity=phase.split(":")[1]
+            self.panel.compute_note=(self.tr2("GPU compute observed","رُصد نشاط حسابي للبطاقة")
+                if activity.isdigit() and int(activity)>0 else self.tr2("GPU unconfirmed","لم يُثبت استخدام البطاقة"))
+            if value>=0:
+                self.panel.compute_note+=f" · VRAM {value} MiB"
+            return
         if phase.startswith("bytes:"):
             done,total,bps,eta,free=map(int,phase.split(":")[1:])
             self.rate.setText(f"{done/1e6:.1f} / {total/1e6:.1f} MB  ·  {bps/1e6:.1f} MB/s  ·  "+
@@ -215,18 +222,65 @@ class Wizard(QDialog):
         super().reject()
 
 
-def check_updates(panel):
-    panel.update_button.setEnabled(False)
-    panel.updater = Task(panel,lambda report,stop: bootstrap.updates())
+def check_updates(panel,automatic=False):
+    if panel.worker or (panel.updater and panel.updater.isRunning()):
+        return
+    panel.updater=Task(panel,lambda report,stop:bootstrap.updates())
     def result(tag):
         if tag:
-            if QMessageBox.question(panel,"WAS",tag+" · "+panel.pick(
-                    "Open download page?","فتح صفحة التنزيل؟")) == QMessageBox.Yes:
-                webbrowser.open("https://github.com/"+bootstrap.REPO+"/releases/tag/"+tag)
-        else:
+            panel.new_tag=tag
+            panel.update_button.show()
+            panel.update_button.setText(panel.pick("Install update ","تثبيت تحديث ")+tag)
+        elif not automatic:
             panel.status.setText(panel.pick("Up to date","لديك أحدث إصدار"))
     panel.updater.result.connect(result)
-    panel.updater.failed.connect(lambda error: panel.status.setText(
-        panel.pick("Update check unavailable","تعذّر التحقق من التحديثات")))
-    panel.updater.finished.connect(lambda: panel.update_button.setEnabled(True))
+    if not automatic:
+        panel.updater.failed.connect(lambda error:panel.status.setText(panel.pick(
+            "Could not check for updates","تعذّر التحقق من التحديثات")))
     panel.updater.start()
+
+
+class Maintenance(QDialog):
+    def __init__(self,panel,tag):
+        super().__init__(panel)
+        self.panel=panel
+        self.setWindowTitle(panel.pick("Verify and repair","فحص الملفات وإصلاحها"))
+        layout=QVBoxLayout(self)
+        self.label=QLabel(panel.pick("Checking local files…","جارٍ فحص الملفات…"))
+        self.bar=QProgressBar()
+        self.bar.setRange(0,0)
+        layout.addWidget(self.label)
+        layout.addWidget(self.bar)
+        self.target=None
+        from maintenance import stage
+        from private_engine import runtime
+        self.task=Task(self,lambda report,stop:stage(runtime.base,panel.folder,tag,report,stop))
+        self.task.progress.connect(self.progress)
+        self.task.result.connect(self.ready)
+        self.task.failed.connect(self.fail)
+        self.task.finished.connect(self.complete)
+        self.task.start()
+
+    def ready(self,target):
+        self.target=target
+
+    def progress(self,phase,pct):
+        self.bar.setRange(0,100)
+        self.bar.setValue(pct)
+        self.label.setText(self.panel.pick("Downloading changed files","تنزيل الملفات المتغيرة"))
+
+    def fail(self,message):
+        self.panel.status.setText(self.panel.pick("Repair unavailable. Check connection and free space.",
+                                                "تعذّر إصلاح الملفات. تحقق من الاتصال والمساحة المتاحة."))
+
+    def complete(self):
+        if self.target is not None:
+            self.accept()
+        else:
+            self.reject()
+
+    def reject(self):
+        if self.task.isRunning():
+            self.task.stop.set()
+            return
+        super().reject()

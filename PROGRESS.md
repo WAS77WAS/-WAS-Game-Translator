@@ -152,3 +152,5 @@ Windows CPU engine comparison completed at 49965458904. Retained Ollama for comp
 71 tests with one platform skip. Added consent-first preparation, collapse advanced settings, remembered diagnostic permissions, single-click collection and low-memory CPU routing. Waiting for Windows checks. Previous verified head dccdb0d3d009d9dfbb352a039fb154e62c09b24b.
 
 73 tests including one Windows skip. Tested changed-file ZIP extraction and recovery after forced validation failure in a temporary installation. Actual public updater validation pending. Previous verified head 46c08a183c2143bf69e68532623bfe93f050f7da.
+
+73 tests with one Windows skip. GPU confirmation requires positive compute counter on an owned PID. Missing samples remain unconfirmed. Packaged offline and update checks pending. Previous verified head 23eabd2e0033877253885c4fa08ddc057922ddcb.
