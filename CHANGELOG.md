@@ -91,3 +91,4 @@
 - test: add Windows recovery drill for published portable assets
 - docs: publish Beta 12 evidence and verify public repair
 - fix: join detached Arabic subject pronouns in emotional clauses
+- docs: record Windows repair and post-release Arabic regression evidence
