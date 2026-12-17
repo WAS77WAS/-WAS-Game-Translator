@@ -85,3 +85,4 @@
 - feat: simplify Arabic first run and select local weights by available memory
 - feat: stage verified changed ZIP members and roll back failed startup checks
 - feat: connect consent-driven maintenance startup recovery and GPU compute checks
+- release: gate beta 12 on bundled inference recovery and offline Windows installation

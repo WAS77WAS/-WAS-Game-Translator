@@ -10,7 +10,7 @@ permissions:
 jobs:
   test:
     runs-on: windows-latest
-    timeout-minutes: 20
+    timeout-minutes: 55
     env:
       PYTHONPATH: src
       QT_QPA_PLATFORM: offscreen
@@ -31,6 +31,16 @@ jobs:
         run: |
           $process = Start-Process -FilePath .\dist\WAS\WAS.exe -ArgumentList '--self-test' -WindowStyle Hidden -PassThru
           if (!$process.WaitForExit(60000) -or $process.ExitCode -ne 0) { throw "Packaged self-test failed" }
+      - name: Bundle verified private engine and prepare offline weights
+        env:
+          PYTHONUTF8: 1
+        run: |
+          python -u scripts/bundle.py dist/WAS
+          if ($LASTEXITCODE) { throw "Engine" }
+          python -u scripts/private_check.py dist/WAS
+          if ($LASTEXITCODE) { throw "Model" }
+          Move-Item -LiteralPath dist/WAS/offline -Destination dist/offline
+          Copy-Item -LiteralPath dist/offline/blobs/sha256-d18a5cc71b84bc4af394a31116bd3932b42241de70c77d2b76d69a314ec8aa12 -Destination dist/WAS/Qwen-LICENSE.txt
       - name: Package x64
         run: |
           python scripts/notices.py
@@ -38,12 +48,21 @@ jobs:
           $version = python -c "from version import VERSION; print(VERSION)"
           & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DBuildVersion=$version" scripts/setup.iss
           if ($LASTEXITCODE) { throw 'Installer failed' }
-          Compress-Archive -Path dist/WAS/* -DestinationPath packages/WAS-Game-Translator-Portable.zip
+          python scripts/portable.py
+          if ($LASTEXITCODE) { throw 'ZIP failed' }
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /DOffline "/DBuildVersion=$version" scripts/setup.iss
+          if ($LASTEXITCODE) { throw 'Offline installer failed' }
+          Get-ChildItem packages | ForEach-Object {
+            Write-Host $_.Name $_.Length
+            if ($_.Length -ge 2147483648) { throw 'Release asset too large' }
+          }
       - uses: actions/upload-artifact@v4
         with:
           name: WAS-Windows-x64
           path: packages/
           if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
   install:
     needs: test
     runs-on: windows-latest
@@ -76,11 +95,11 @@ jobs:
           tag=v$(python3 -c 'import sys;sys.path.insert(0,"src");from version import VERSION;print(VERSION)')
           if gh release view "$tag" >/dev/null 2>&1; then echo "Preserving existing $tag"; exit 0; fi
           cd packages
-          sha256sum *.exe *.zip > SHA256SUMS.txt
-          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "WAS Game Translator $tag" --notes "Windows x64 beta. Choose Setup or extract Portable. Unsigned. English Windows OCR required. Local AI needs a separate model download. Neither game has been verified." *.exe *.zip SHA256SUMS.txt
+          sha256sum *.exe *.zip WAS-Update.json > SHA256SUMS.txt
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "WAS Game Translator $tag" --notes "Windows x64 beta. Choose Setup or extract Portable. Unsigned. English Windows OCR required. Private runtime included. Full Offline includes Qwen3 1.7B. Standard setup downloads verified model weights with consent. Neither game has been verified." *.exe *.zip WAS-Update.json SHA256SUMS.txt
           mkdir verify
           cd verify
-          for file in WAS-Game-Translator-Setup.exe WAS-Game-Translator-Portable.zip; do
+          for file in WAS-Game-Translator-Setup.exe WAS-Game-Translator-Portable.zip WAS-Game-Translator-Full-Offline.exe WAS-Update.json; do
             curl --fail --location --retry 6 --retry-all-errors -o "$file" "https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/$file"
           done
           sha256sum -c ../SHA256SUMS.txt

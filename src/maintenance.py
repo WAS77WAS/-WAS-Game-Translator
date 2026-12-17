@@ -17,7 +17,7 @@ from transfer import valid
 def destination(base,key):
     parts=key.split("/")
     if (any(part in ("",".","..") or ":" in part or "\\" in part for part in parts)
-            or parts[0] not in ("WAS.exe","engine","catalog","Notices","_internal")):
+            or parts[0] not in ("WAS.exe","Qwen-LICENSE.txt","engine","catalog","Notices","_internal")):
         raise ValueError("App file expected")
     path=base/key
     if path.resolve()!=base.resolve()/key:

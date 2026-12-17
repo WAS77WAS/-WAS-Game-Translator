@@ -154,3 +154,5 @@ Windows CPU engine comparison completed at 49965458904. Retained Ollama for comp
 73 tests including one Windows skip. Tested changed-file ZIP extraction and recovery after forced validation failure in a temporary installation. Actual public updater validation pending. Previous verified head 46c08a183c2143bf69e68532623bfe93f050f7da.
 
 73 tests with one Windows skip. GPU confirmation requires positive compute counter on an owned PID. Missing samples remain unconfirmed. Packaged offline and update checks pending. Previous verified head 23eabd2e0033877253885c4fa08ddc057922ddcb.
+
+Candidate v0.2.0-beta.12. Windows private runtime smoke 49965862363 verified transfer interruption, resume, offline provisioning and re-inference after termination. Release awaits independent runner installation and public verification. Previous verified head 7fef5eb258d9d40135e0328e420cb9e92e30751b.
