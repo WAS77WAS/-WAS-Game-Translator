@@ -172,3 +172,5 @@ Run 49966813056 built all three packages but failed looking up unins000.exe. Tes
 Added a separate post-publication Windows drill for damaged files, real GitHub byte ranges, actual packaged launches, rollback and preserving the untouched engine and local data. Awaiting the public Beta 12 assets. Linux 72 passed, one platform skip. Previous verified head 3fde1c8c5026e150dcfe424c4c6306885d3853f1.
 
 Public Beta 12 assets verified. Next check the post-release repair workflow and review the Arabic pronoun regression. Previous verified head e4816414df9d08b72499d253d3597da6a02db189.
+
+[Public repair passed](https://github.com/WAS77WAS/WAS-Game-Translator/actions/runs/49976476409) on Windows. Downloaded only 2,936,486 compressed bytes for two damaged or missing members, forced rollback after opening the packaged app, restored both files and confirmed no further changes. Post-release source now corrects detached subject pronouns before caching. Five positive and six preservation cases. Linux 73 passed, one skipped. Windows rerun pending. This language fix is outside the immutable Beta 12 downloads. Previous verified head eddc8770bcc60592693713104e4e7c5837568640.

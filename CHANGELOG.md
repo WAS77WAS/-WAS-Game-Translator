@@ -90,3 +90,4 @@
 - test: verify registered Windows uninstall path after reinstall
 - test: add Windows recovery drill for published portable assets
 - docs: publish Beta 12 evidence and verify public repair
+- fix: join detached Arabic subject pronouns in emotional clauses

@@ -39,6 +39,7 @@ for i in range(2):
     result=Translator({},cpu=True).translate("I am glad you are here.")
     print("PRIVATE",runtime.starts,result)
     assert result
+    assert "أن أنت هنا" not in result
     if not i:
         runtime.process.kill()
         runtime.process.wait()

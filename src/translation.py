@@ -115,6 +115,17 @@ def navigation(phrase, lookup):
     return PLACES.get(line)
 
 
+# Some small models split the suffix of أنّ into a standalone subject.
+# Restrict repairs to emotion predicates and an explicit following clause.
+_SUBJECT = {"أنا":"ني","أنت":"ك","أنتِ":"كِ","أنتَ":"كَ","هو":"ه","هي":"ها",
+            "نحن":"نا","أنتم":"كم","أنتما":"كما","أنتن":"كن","هم":"هم","هما":"هما","هن":"هن"}
+_EMOTION_CLAUSE = re.compile(
+    r"\b((?:سعيد|سعيدة|سعداء|مسرور|مسرورة|خائف|خائفة|قلق|قلقة|آسف|آسفة|نادم|نادمة)"
+    r"[ \t]+[بل]?أن)[ \t]+(أنت[َِ]?|أنا|هو|هي|نحن|أنتم|أنتما|أنتن|هم|هما|هن)"
+    r"(?=[ \t]+[ء-ي])"
+)
+
+
 def clean_output(source, result):
     """Reject obvious commentary, duplicated lines and unexpected numeric facts."""
     result = result.strip().strip('“”"')
@@ -136,6 +147,7 @@ def clean_output(source, result):
                       if c.isdecimal() else c for c in text)))
     if numbers(result) != numbers(source):
         return ""
+    result = _EMOTION_CLAUSE.sub(lambda m: m[1]+_SUBJECT[m[2]], result)
     return "\n".join(dict.fromkeys(result.splitlines()))
 
 

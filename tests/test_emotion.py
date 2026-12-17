@@ -27,3 +27,17 @@ class Emotion(unittest.TestCase):
             t.translate("The window is closed.")
             self.assertEqual(t.translate("Can you open it?"),"هل يمكنك فتحها؟")
             self.assertFalse(t.translate("Can you open it?"))
+
+    def test_detached_subjects_in_emotional_clauses(self):
+        for source, raw, expected in [
+            ("I am glad you are here.", "أنا سعيد أن أنت هنا.", "أنا سعيد أنك هنا."),
+            ("I'm scared she won't return.", "أنا خائفة أن هي لن تعود.", "أنا خائفة أنها لن تعود."),
+            ("Sorry we left.", "آسف لأن نحن غادرنا.", "آسف لأننا غادرنا."),
+            ("Glad you made it.", "سعيدة بأن أنتِ وصلتِ.", "سعيدة بأنكِ وصلتِ."),
+            ("I regret that I lied.", "نادم أن أنا كذبت.", "نادم أنني كذبت."),
+        ]:
+            self.assertEqual(clean_output(source, raw), expected)
+            self.assertEqual(clean_output(source, expected), expected)
+        for text in ("أنا سعيد أن أنتظر.", "خائف أن أنتمِي إليهم.", "قال «أنت هنا».",
+                     "سعيد أن أنت؟", "أنا سعيد أن\nأنت هنا.", "أنت هنا."):
+            self.assertEqual(clean_output("A longer unrelated sentence.", text), text)
