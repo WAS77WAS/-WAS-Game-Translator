@@ -133,7 +133,57 @@ def check_local_reviewer(root):
     print("Synthetic CPU reviewer",counts)
 
 
+def compare_reviewers(model):
+    from monitor_check import CASES
+    from session_review import inspect
+    from translation import local_chat
+    from quality import signals
+    import time
+
+    fresh=[
+        ("The lamp went out.","أضاء المصباح.",True),
+        ("He came back alone.","عاد وحده.",False),
+        ("She took my coat.","أخذت معطفها.",True),
+        ("He left before sunrise.","غادر قبل الشروق.",False),
+        ("You saved me.","أنقذتك.",True),
+        ("We barely escaped.","نجونا بأعجوبة.",False),
+        ("I didn't see her.","رأيتها.",True),
+        ("He's pulling your leg.","إنه يمازحك.",False),
+        ("There are six of them.","عددهم سبعة.",True),
+        ("I'm all ears.","كلي آذان صاغية.",False),
+        ("She'll meet us by the river.","قابلتنا بجانب النهر.",True),
+        ("The radio is dead.","تعطل المذياع.",False),
+        ("The floor is wet.","الأرض مبتلة بالدماء.",True),
+        ("We have no time.","لم يعد لدينا وقت.",False),
+        ("We need both keys.","نحتاج إلى مفتاح واحد.",True),
+        ("Nobody got hurt.","لم يصب أحد بأذى.",False),
+        ("Stay out of sight.","قف أمام الجميع.",True),
+        ("What a relief!","يا للراحة!",False),
+        ("She was worried sick.","كانت سعيدة للغاية.",True),
+        ("It slipped my mind.","غاب الأمر عن بالي.",False)]
+    for group,examples in (("original",CASES),("fresh",fresh)):
+        counts={k:dict(tp=0,fp=0,tn=0,fn=0,invalid=0) for k in ("rules","model","union")}
+        start=time.monotonic()
+        for source,arabic,bad in examples:
+            flag=bool(signals(source,arabic))
+            try:
+                hit=bool(inspect(dict(source=source,arabic=arabic,kind="dialogue"),model,local_chat))
+            except ValueError:
+                hit=None
+            print(group,source,"expected",bad,"rules",flag,"model",hit)
+            for method,pred in (("rules",flag),("model",hit),("union",flag or hit)):
+                key="invalid" if pred is None else ("t" if pred==bad else "f")+("p" if pred else "n")
+                counts[method][key]+=1
+        for method,stats in counts.items():
+            print("RESULT",model,group,method,stats)
+        print("SECONDS",group,round(time.monotonic()-start,2))
+
+
 if __name__ == "__main__":
-    with tempfile.TemporaryDirectory() as folder:
-        check(Path(folder))
-        check_local_reviewer(Path(folder))
+    import sys
+    if len(sys.argv)==2:
+        compare_reviewers(sys.argv[1])
+    else:
+        with tempfile.TemporaryDirectory() as folder:
+            check(Path(folder))
+            check_local_reviewer(Path(folder))
