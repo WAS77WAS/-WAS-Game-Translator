@@ -63,3 +63,21 @@ Neither paced run dropped an event. This limited test does not measure long-term
 [All 1,500 public synthetic outputs](synthetic-500.jsonl) with per-request ms are grouped by input. Replaying the new output cleanup over these final strings changed ten Qwen3 4B outputs and none of the other two models' outputs. This replay excludes the new prompt and cannot recover rejected raw text. Row 400 now identifies the ammunition magazine instead of a periodical but still has awkward dual agreement. Row 401 still says «أضعاف» instead of rounds. The comparison does not establish an improvement in general accuracy.
 
 Local Windows OCR read both lines of a generated low-contrast caption containing a negative contraction on three crops scaled for 1080p, 1440p and 4K. No live screen was sampled. Local fault probes simulated low disk space during download, an out-of-space journal write, EOF from the OCR subprocess and a focus change mid-capture. They respectively preserved the old file, marked the journal failed, raised an OCR error and rejected the frame. These are isolated fault injections, not hardware failure tests.
+
+## Post-session audit
+
+[Two isolated CPU reviewers](https://github.com/WAS77WAS/WAS-Game-Translator/actions/runs/50018434084) on 20 original probes and 20 fresh synthetic probes, each containing 10 errors and 10 controls. Detection counts a row flagged for any reason. It does not require the correct category. Combining uses a logical OR. All responses parsed successfully. The examples are authored test judgments, not independent human labels.
+
+| Method | Original detected / missed / false alerts | Fresh detected / missed / false alerts |
+|---|---|---|
+| Rules | 7 / 3 / 3 | 2 / 8 / 0 |
+| Qwen3 1.7B | 3 / 7 / 0 | 4 / 6 / 2 |
+| Qwen3 4B Instruct | 10 / 0 / 1 | 9 / 1 / 4 |
+| Rules + 1.7B | 8 / 2 / 3 | 5 / 5 / 2 |
+| Rules + 4B Instruct | 10 / 0 / 4 | 10 / 0 / 4 |
+
+On the fresh split 4B missed future versus past in “She'll meet us by the river.” The rule checker caught it. False alerts included the valid idiomatic rendering of “He's pulling your leg” as «إنه يمازحك». The 4B review took 25.95 seconds for the fresh set, versus 22.70 seconds for 1.7B. A separate hosted Windows run of the private 1.7B engine detected 2/10 errors in the original set. These figures vary and cannot justify automatically replacing translations. Prefer 4B for optional review if already provisioned and inspect the flagged rows.
+
+## Public release maintenance
+
+[Windows test](https://github.com/WAS77WAS/WAS-Game-Translator/actions/runs/50017911609) downloaded the official Beta 12 portable archive and verified its digest. The same update code used in both tags fetched two changed members from Beta 13 totaling 3,394,608 compressed bytes plus metadata. A forced post-launch failure restored the previous executable hash and a successful startup. A second upgrade passed. A separate two-file repair fetched 2,953,793 compressed bytes and preserved the model sentinel and engine timestamp. The local reviewer resumed without a second inference pass and stopped the engine. This test exercises the updater functions and actual packages, not automated button clicks.

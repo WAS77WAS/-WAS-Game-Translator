@@ -17,3 +17,7 @@ python scripts/triage.py local.db
 ```
 
 The tool checks names, sizes, CRC, consent and row references without extracting files or running bundled HTML. A CRC cannot authenticate a sender. Rows include control examples. Replay passes the recorded raw output through current clean_output, compares flags and a supplied exact reference if available. It cannot rerun the original scene or prove semantic correctness. Compare output in context and add an independently written synthetic regression before marking Verified. Set Reopened on failure. Never commit the private database, command output, player texts or crops.
+
+## Tested maintenance scope
+
+The separate Beta 13 verification now starts at the official Beta 12 package, exercises a changed-file upgrade, forces rejection, launches the restored application and reapplies the upgrade. See [post-release evidence](beta13-evaluation.md).
