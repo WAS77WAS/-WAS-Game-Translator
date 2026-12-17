@@ -17,6 +17,12 @@ with tempfile.TemporaryDirectory() as folder, patch.dict(os.environ, {"LOCALAPPD
         before = window.ar
         window.language.click()
         assert window.ar != before
+        assert not window.fields.isVisible() and window.games.isVisible()
+        window.more.click()
+        assert window.fields.isVisible()
+        simple=Wizard(window,True)
+        assert simple.combo.isHidden()
+        simple.reject()
         wizard = Wizard(window)
         assert "GB" in " ".join(label.text() for label in wizard.findChildren(type(window.status)))
         wizard.reject()

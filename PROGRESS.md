@@ -148,3 +148,5 @@ Beta 12 comparison harness uses isolated Windows ports, four threads and identic
 70 tests including one Windows skip. Private engine uses a dynamic port and separate model store. No global service shutdown or cloud inference. Standalone Windows build validation pending. Previous verified head c557f7bf19b5adc42ba8f412abf2a047ff3b5bb5.
 
 Windows CPU engine comparison completed at 49965458904. Retained Ollama for compatibility and lower observed memory. Private engine smoke on Windows pending. No target GPU results. Previous verified head 60a082fb75ffc4831a3f0cdd42a56bc1812c6ef3.
+
+71 tests with one platform skip. Added consent-first preparation, collapse advanced settings, remembered diagnostic permissions, single-click collection and low-memory CPU routing. Waiting for Windows checks. Previous verified head dccdb0d3d009d9dfbb352a039fb154e62c09b24b.

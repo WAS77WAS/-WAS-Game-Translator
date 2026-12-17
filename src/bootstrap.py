@@ -150,6 +150,13 @@ def setup(folder, cpu, report, stop, name=None, repair=False):
     name = name or MODELS[cpu][0]
     if name not in CATALOG:
         raise ValueError("Unknown model")
+    if runtime.private and name.startswith("qwen3:"):
+        from weights import provision
+        runtime.stop()
+        provision(runtime.base,runtime.models,name,report,stop)
+        wait_for_model(name,stop)
+        report("ready",100)
+        return
     installed = tags()
     if installed is None and runtime.private:
         raise RuntimeError("Private engine unavailable")

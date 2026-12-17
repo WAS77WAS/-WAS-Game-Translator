@@ -38,6 +38,9 @@ class Reports(QDialog):
             box.setSpecialValueText("—")
             fps_form.addRow(label,box)
         layout.addLayout(fps_form)
+        self.remember = QCheckBox(tr("Use these permissions on automatic game start",
+                                     "تذكر هذه الموافقات عند تشغيل اللعبة تلقائيًا"))
+        layout.addWidget(self.remember)
         self.files = QComboBox()
         self.files.currentIndexChanged.connect(lambda _: (self.before.setValue(0),self.during.setValue(0)))
         layout.addWidget(self.files)
@@ -62,6 +65,15 @@ class Reports(QDialog):
             btn.clicked.connect(lambda checked=False,f=fn:self.safe(f))
             grid.addWidget(btn,i//2,i%2)
         self.refresh()
+        self.restore()
+
+    def restore(self):
+        prefs=self.p.prefs
+        if prefs.value("autoLog",False,type=bool):
+            self.remember.setChecked(True)
+            self.level.setCurrentText(prefs.value("logLevel","Basic"))
+            self.text.setChecked(prefs.value("logText",False,type=bool))
+            self.photo.setChecked(prefs.value("logPhoto",False,type=bool))
 
     def safe(self,fn):
         try:
@@ -90,6 +102,11 @@ class Reports(QDialog):
             self.notice.setText(p.pick("Images require Developer","يتطلب حفظ الصور مستوى Developer"))
             return
         p.journal = Journal(self.root,p.game,level,self.text.isChecked(),self.photo.isChecked())
+        p.prefs.setValue("autoLog",self.remember.isChecked())
+        p.prefs.setValue("logLevel",level)
+        p.prefs.setValue("logText",self.text.isChecked() and level!="Basic")
+        p.prefs.setValue("logPhoto",self.photo.isChecked() and level=="Developer")
+        p.labels()
         p.status.setText(p.pick("Diagnostics active · start translation","التشخيص نشط · ابدأ الترجمة"))
         p.games.setEnabled(False)
         self.accept()

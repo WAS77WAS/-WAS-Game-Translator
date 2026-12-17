@@ -82,3 +82,4 @@
 - feat: resume digest-checked transfers and pin Windows comparison fallback
 - feat: supervise a private loopback Ollama process and release its runners on stop
 - feat: bundle pinned Windows runtime and provision resumable verified private weights
+- feat: simplify Arabic first run and select local weights by available memory

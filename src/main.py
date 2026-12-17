@@ -33,7 +33,7 @@ class Panel(QWidget):
         super().__init__()
         self.setWindowTitle("WAS Game Translator   "+VERSION)
         self.prefs = QSettings("WAS77WAS","Translator")
-        self.ar = self.prefs.value("language", QLocale.system().name()[:2]) == "ar"
+        self.ar = self.prefs.value("language","ar") == "ar"
         self.device, self.use_cpu = gpu()
         self.updater = None
         folder = Path(os.getenv("LOCALAPPDATA", Path.home()))/"WAS-Game-Translator"
@@ -75,7 +75,9 @@ class Panel(QWidget):
             form.addRow(label, widget)
             return widget
 
-        self.games = combo("Game", GAMES)
+        self.games = QComboBox()
+        self.games.addItems(list(GAMES))
+        layout.insertWidget(1,self.games)
         self.monitor = combo("Display", [f"{i+1} · {r-l} × {b-t}"
                                         for i,(l,t,r,b) in enumerate(self.screens)])
         self.mode = combo("Performance", MODES)
@@ -130,7 +132,14 @@ class Panel(QWidget):
         self.export_button.setEnabled(False)
         self.diagnostics.toggled.connect(self.diagnostic_fields)
         self.diagnostic_fields(False)
+        self.easy = button("Prepare",lambda:self.configure(True))
+        self.record = button("Record",self.quick_record)
+        self.pack = button("Collect",self.quick_collect)
+        self.more = button("Advanced",self.show_more)
+        self.more.setCheckable(True)
         self.update_button = button("Update",lambda: check_updates(self))
+        self.repair_button = button("Repair",lambda:self.configure(True,True))
+        self.show_more(False)
         self.status = QLabel(self.pick("Ready","جاهز"))
         self.status.setTextFormat(Qt.PlainText)
         self.status.setWordWrap(True)
@@ -148,6 +157,31 @@ class Panel(QWidget):
         self.keys = Keys(self,self.actions,self.numbers)
         if self.keys.failed:
             self.status.setText("Shortcut conflict: "+", ".join(self.keys.failed))
+
+    def show_more(self,enabled):
+        for item in (self.fields,self.single,self.hide_button,self.reports,self.repair_button):
+            item.setVisible(enabled)
+
+    def quick_collect(self):
+        dialog=Reports(self)
+        if self.journal or self.worker or not dialog.files.count():
+            dialog.exec()
+        else:
+            dialog.safe(dialog.pack)
+            self.status.setText(dialog.notice.text())
+
+    def quick_record(self):
+        if self.journal:
+            if self.worker:
+                self.stop.set()
+            else:
+                self.end_log()
+        elif not self.worker:
+            dialog=Reports(self)
+            if self.prefs.value("autoLog",False,type=bool):
+                dialog.restore()
+            dialog.safe(dialog.begin)
+        self.labels()
 
     def mark(self,kind):
         if self.journal and self.journal.mark(kind):
@@ -191,7 +225,7 @@ class Panel(QWidget):
             self.games.setCurrentText(hit[0])
             self.monitor.setCurrentIndex(hit[1])
             self.status.setText(self.pick("Detected · ","تم اكتشاف ")+hit[0])
-            if self.auto.isChecked() and self.isVisible() and not self.region:
+            if self.auto.isChecked() and self.isVisible():
                 if self.model.isChecked():
                     try:
                         if self.selected_model() not in (tags() or set()):
@@ -200,6 +234,10 @@ class Panel(QWidget):
                             return
                     except Exception:
                         return
+                if self.prefs.value("autoLog",False,type=bool):
+                    dialog=Reports(self)
+                    dialog.restore()
+                    dialog.safe(dialog.begin)
                 self.start(False)
         self.matched = hit
 
@@ -214,7 +252,7 @@ class Panel(QWidget):
     def labels(self):
         self.setLayoutDirection(Qt.RightToLeft if self.ar else Qt.LeftToRight)
         self.language.setText(self.pick("العربية","English"))
-        for widget,en,ar in [(self.games,"Game","اللعبة"),(self.monitor,"Display","الشاشة"),
+        for widget,en,ar in [(self.monitor,"Display","الشاشة"),
                              (self.mode,"Performance","الأداء"),(self.size,"Font size","حجم الخط"),
                              (self.opacity,"Background %","عتامة الخلفية %"),
                              (self.position,"Top offset %","الموضع الرأسي %")]:
@@ -229,6 +267,12 @@ class Panel(QWidget):
             (self.update_button,"Check for updates","التحقق من التحديثات")]:
             widget.setText(self.pick(en,ar))
         self.mask.setText(self.pick("Cover detected English captions","تغطية الحوار الإنجليزي المكتشف"))
+        self.more.setText(self.pick("Advanced settings","الإعدادات المتقدمة"))
+        self.easy.setText(self.pick("Prepare translation","تجهيز الترجمة"))
+        self.easy.setVisible(not self.model.isChecked())
+        self.record.setText(self.pick("Stop logging","إيقاف التسجيل") if self.journal else self.pick("Record issues","تسجيل الأخطاء"))
+        self.pack.setText(self.pick("Collect all logs","جمع كل السجلات"))
+        self.repair_button.setText(self.pick("Repair","إصلاح تلقائي"))
         self.reports.setText(self.pick("Diagnostics & Bug Reports","التشخيص وبلاغات الأخطاء"))
         self.diagnostics.setText(self.pick("Measure next session · optional FPS","قياس الجلسة التالية · الإطارات اختياريًا"))
         self.export_button.setText(self.pick("Save diagnostic report","حفظ تقرير التشخيص"))
@@ -245,12 +289,13 @@ class Panel(QWidget):
     def selected_model(self):
         return DIRECT if self.direct and not self.cpu.isChecked() else MODELS[self.cpu.isChecked()][0]
 
-    def configure(self):
+    def configure(self,simple=False,repair=False):
         if self.worker:
             return
         self.prefs.setValue("introduced",True)
-        if Wizard(self).exec():
+        if Wizard(self,simple,repair).exec():
             self.prefs.setValue("defaultModel","cpu" if self.cpu.isChecked() else "direct" if self.direct else "gpu")
+            self.labels()
             self.status.setText(self.pick("Ready to play","جاهز للعب"))
             return True
         return False
@@ -283,6 +328,7 @@ class Panel(QWidget):
         self.color = data["color"]
         self.tint.setStyleSheet("color:"+self.color)
         self.set_region(data["region"])
+        self.easy.setVisible(not self.model.isChecked())
 
     def choose_color(self):
         value = QColorDialog.getColor(parent=self)
@@ -331,19 +377,12 @@ class Panel(QWidget):
             self.start(True)
 
     def start(self, once):
-        if self.model.isChecked():
-            if not self.cpu.isChecked() and gpu()[1]:
-                switch = QMessageBox.question(self,"WAS",self.pick(
-                    "Free GPU memory is low or unavailable. Switch to CPU? No keeps automatic routing.",
-                    "ذاكرة البطاقة المتاحة منخفضة أو غير معروفة. هل تريد استخدام المعالج؟ اختر لا للإبقاء على الوضع التلقائي."))
-                if switch == QMessageBox.Yes:
-                    self.cpu.setChecked(True)
-            try:
-                installed = tags() or set()
-            except Exception:
-                installed = set()
-            if self.selected_model() not in installed and not self.configure():
+        from weights import location
+        if runtime.private and (not self.model.isChecked() or
+                not location(runtime.models,self.selected_model()).is_file()):
+            if not self.configure(True):
                 return
+        low_memory = not self.cpu.isChecked() and gpu()[1]
         self.save()
         if self.layer:
             self.layer.close()
@@ -366,7 +405,7 @@ class Panel(QWidget):
         band = self.region or project(window, GAMES[self.game][0])
         config = dict(model_name=self.selected_model(),hints=PROFILES[self.game]["context"],screen=self.screens[self.monitor.currentIndex()],
                       terms=self.store.load(self.game)["terms"], full=full, once=once,
-                      hz=hz, width=width, model=self.model.isChecked(), cpu=self.cpu.isChecked(),
+                      hz=hz, width=width, model=self.model.isChecked(), cpu=self.cpu.isChecked() or low_memory,
                       region=window if full else band, auto=not self.region and not full)
         if self.journal or self.auto.isChecked() or (hit and hit[:2]==(self.game,self.monitor.currentIndex())):
             if not hit or hit[:2]!=(self.game,self.monitor.currentIndex()):
@@ -387,6 +426,10 @@ class Panel(QWidget):
             self.export_button.setEnabled(False)
         self.stop.clear()
         self.fields.setEnabled(False)
+        self.games.setEnabled(False)
+        self.more.setEnabled(False)
+        self.repair_button.setEnabled(False)
+        self.record.setEnabled(bool(self.journal))
         self.single.setEnabled(False)
         self.live.setText(self.pick("Stop","إيقاف")+f" · F{self.numbers[0]}")
         self.language.setEnabled(False)
@@ -440,6 +483,10 @@ class Panel(QWidget):
         self.worker = None
         self.export_button.setEnabled(bool(self.last_report))
         self.fields.setEnabled(True)
+        self.games.setEnabled(True)
+        self.more.setEnabled(True)
+        self.repair_button.setEnabled(True)
+        self.record.setEnabled(True)
         self.single.setEnabled(True)
         self.language.setEnabled(True)
         self.labels()
@@ -516,5 +563,5 @@ if __name__ == "__main__":
         QTimer.singleShot(350,wizard.reject)
         QTimer.singleShot(550,window.close)
     elif not window.prefs.value("introduced",False,type=bool):
-        QTimer.singleShot(150,window.configure)
+        QTimer.singleShot(150,lambda:window.configure(True))
     sys.exit(app.exec())
