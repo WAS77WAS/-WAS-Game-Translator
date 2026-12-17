@@ -21,6 +21,7 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install "Pillow>=10.4,<13" "PySide6-Essentials>=6.7,<7" pyinstaller
       - run: python -m unittest discover -s tests -v
+      - run: python scripts/monitor_check.py
       - run: python scripts/ui_check.py
       - name: Verify native Windows overlay attributes
         env:
@@ -96,7 +97,7 @@ jobs:
           if gh release view "$tag" >/dev/null 2>&1; then echo "Preserving existing $tag"; exit 0; fi
           cd packages
           sha256sum *.exe *.zip WAS-Update.json > SHA256SUMS.txt
-          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "WAS Game Translator $tag" --notes "Windows x64 beta. Choose Setup or extract Portable. Unsigned. English Windows OCR required. Private runtime included. Full Offline includes Qwen3 1.7B. Standard setup downloads verified model weights with consent. Neither game has been verified." *.exe *.zip WAS-Update.json SHA256SUMS.txt
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "WAS Game Translator $tag" --notes "Windows x64 beta. Includes Translation Quality Monitor, optional local review and diagnostics export. Choose Setup or extract Portable. Unsigned. English Windows OCR required. Private runtime included. Full Offline includes Qwen3 1.7B. Standard setup downloads verified model weights with consent. Neither game has been verified." *.exe *.zip WAS-Update.json SHA256SUMS.txt
           mkdir verify
           cd verify
           for file in WAS-Game-Translator-Setup.exe WAS-Game-Translator-Portable.zip WAS-Game-Translator-Full-Offline.exe WAS-Update.json; do
