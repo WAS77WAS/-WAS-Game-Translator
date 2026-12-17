@@ -160,3 +160,5 @@ Candidate v0.2.0-beta.12. Windows private runtime smoke 49965862363 verified tra
 Documented standalone setup and limitations. Windows private runtime interruption, offline provisioning and process restart passed. Release asset verification still pending. Previous verified head c4c57b40d448edb8b4d00fcfcd6627b03d41f6be.
 
 Run 49966813056 built all three packages but failed looking up unins000.exe. Test the actual per-user registration twice and check shortcut removal on both cycles. Linux 72 passed, 1 skipped. Windows rerun required before publishing. Previous verified head 67a413b55d71940cd317a184918334b2efe40dbc.
+
+Added a separate post-publication Windows drill for damaged files, real GitHub byte ranges, actual packaged launches, rollback and preserving the untouched engine and local data. Awaiting the public Beta 12 assets. Linux 72 passed, one platform skip. Previous verified head 3fde1c8c5026e150dcfe424c4c6306885d3853f1.

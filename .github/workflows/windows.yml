@@ -1,9 +1,9 @@
 name: Windows checks
 on:
   push:
-    paths-ignore: ['**.md']
+    paths-ignore: ['**.md', 'scripts/check_public_repair.py', '.github/workflows/public-repair.yml']
   pull_request:
-    paths-ignore: ['**.md']
+    paths-ignore: ['**.md', 'scripts/check_public_repair.py', '.github/workflows/public-repair.yml']
   workflow_dispatch:
 permissions:
   contents: read

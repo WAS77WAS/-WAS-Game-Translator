@@ -88,3 +88,4 @@
 - release: gate beta 12 on bundled inference recovery and offline Windows installation
 - docs: explain private setup offline edition recovery and diagnostic permissions
 - test: verify registered Windows uninstall path after reinstall
+- test: add Windows recovery drill for published portable assets
