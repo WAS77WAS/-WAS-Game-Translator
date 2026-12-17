@@ -4,6 +4,7 @@ import threading
 from PySide6.QtCore import QSettings, QLocale
 from PySide6.QtWidgets import QHBoxLayout, QScrollArea
 from bootstrap import gpu, tags
+from private_engine import runtime
 from model_manager import MODELS,DIRECT
 from diagnostics import Metrics, export
 from report_ui import Reports
@@ -414,6 +415,7 @@ class Panel(QWidget):
                 write_json(self.journal.path/"metrics.json",self.last_report)
             except OSError as exc:
                 self.journal.error("save_metrics",exc)
+        runtime.stop()
         self.finished.emit(status)
 
     def display(self, rows, status):
@@ -469,6 +471,7 @@ class Panel(QWidget):
             return
         self.save()
         self.end_log()
+        runtime.stop()
         self.store.db.close()
         self.keys.close()
         if self.layer:

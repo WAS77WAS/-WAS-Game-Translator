@@ -1,5 +1,6 @@
 """Offline phrase matching and optional local-only Ollama chat."""
 import http.client
+from private_engine import runtime
 import time
 import copy
 import unicodedata
@@ -45,7 +46,18 @@ PHRASES = {
 
 
 def local_chat(payload,log=None):
-    conn = http.client.HTTPConnection("127.0.0.1", 11434, timeout=45)
+    for attempt in range(2):
+        try:
+            return request_chat(payload,log)
+        except (ConnectionError,http.client.RemoteDisconnected) as error:
+            if not runtime.private or attempt or runtime.alive():
+                raise
+            if log:
+                log.error("engine_exited",error)
+
+
+def request_chat(payload,log):
+    conn = http.client.HTTPConnection("127.0.0.1",runtime.start(log),timeout=45)
     try:
         conn.request("POST", "/api/chat", json.dumps(payload),
                      {"Content-Type": "application/json"})

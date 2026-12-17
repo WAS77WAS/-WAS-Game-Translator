@@ -144,3 +144,5 @@ Beta 11 at 3b566cb passed 49795727996. PR #1 remains open. Next: dual game, targ
 Beta 12 comparison harness uses isolated Windows ports, four threads and identical model bytes. Linux regression baseline 65 passed with one Windows skip. No engine migration yet. Previous verified head 00fb82dc1a951f4af2a69d722a18547e7bc30a29.
 
 68 tests including one platform skip. Existing-file reuse, interrupted stream restart at 512 KiB and corruption checks passed locally. Latest llama.cpp release lacked a matching Windows asset. Retry with a pinned build. Previous verified head 1d2a265c37158f9f26d1992945234c41e7d14d43.
+
+70 tests including one Windows skip. Private engine uses a dynamic port and separate model store. No global service shutdown or cloud inference. Standalone Windows build validation pending. Previous verified head c557f7bf19b5adc42ba8f412abf2a047ff3b5bb5.

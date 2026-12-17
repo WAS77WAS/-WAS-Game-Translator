@@ -2,6 +2,7 @@
 import hashlib
 import time
 import http.client
+from private_engine import runtime
 import json
 import os
 from pathlib import Path
@@ -44,7 +45,9 @@ def gpu():
 
 
 def tags():
-    conn = http.client.HTTPConnection("127.0.0.1",11434,timeout=3)
+    if runtime.private:
+        runtime.start()
+    conn = http.client.HTTPConnection("127.0.0.1",runtime.port if runtime.private else 11434,timeout=3)
     try:
         conn.request("GET","/api/tags")
         response = conn.getresponse()
@@ -95,7 +98,7 @@ def fetch_installer(folder, report, stop):
 
 
 def pull(name, report, stop):
-    conn = http.client.HTTPConnection("127.0.0.1",11434,timeout=120)
+    conn = http.client.HTTPConnection("127.0.0.1",runtime.port if runtime.private else 11434,timeout=120)
     try:
         conn.request("POST","/api/pull",json.dumps({"model":name,"stream":True}),
                      {"Content-Type":"application/json"})
@@ -148,6 +151,8 @@ def setup(folder, cpu, report, stop, name=None, repair=False):
     if name not in CATALOG:
         raise ValueError("Unknown model")
     installed = tags()
+    if installed is None and runtime.private:
+        raise RuntimeError("Private engine unavailable")
     if installed is None:
         path = Path(os.environ["LOCALAPPDATA"])/"Programs/Ollama/ollama.exe"
         if not path.is_file():
@@ -188,7 +193,7 @@ def setup(folder, cpu, report, stop, name=None, repair=False):
 def remove_model(name):
     if name not in CATALOG:
         raise ValueError("Unknown model")
-    conn = http.client.HTTPConnection("127.0.0.1",11434,timeout=30)
+    conn = http.client.HTTPConnection("127.0.0.1",runtime.port if runtime.private else 11434,timeout=30)
     try:
         conn.request("DELETE","/api/delete",json.dumps({"model":name}),
                      {"Content-Type":"application/json"})

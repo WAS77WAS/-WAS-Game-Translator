@@ -3,6 +3,7 @@ from collections import defaultdict, deque
 import ctypes as ct
 import json
 import http.client
+from private_engine import runtime
 import os
 from pathlib import Path
 import statistics
@@ -42,7 +43,9 @@ def video():
 
 def residency(name):
     """Sample only the selected model. Absence of evidence is not CPU use."""
-    conn = http.client.HTTPConnection("127.0.0.1",11434,timeout=.45)
+    if runtime.private and not runtime.alive():
+        return {}
+    conn = http.client.HTTPConnection("127.0.0.1",runtime.port if runtime.private else 11434,timeout=.45)
     try:
         conn.request("GET","/api/ps")
         response = conn.getresponse()
