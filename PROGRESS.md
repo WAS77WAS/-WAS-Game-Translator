@@ -142,3 +142,5 @@ Six mocked pipeline-to-ZIP combinations passed. Measured Detailed vs disabled CP
 Beta 11 at 3b566cb passed 49795727996. PR #1 remains open. Next: dual game, target GPU and sustained frame-rate checks. No live acceptance gates advanced. Previous verified head d4fc68f8e0d8ac9636b8c02f6556eaaaece9c405.
 
 Beta 12 comparison harness uses isolated Windows ports, four threads and identical model bytes. Linux regression baseline 65 passed with one Windows skip. No engine migration yet. Previous verified head 00fb82dc1a951f4af2a69d722a18547e7bc30a29.
+
+68 tests including one platform skip. Existing-file reuse, interrupted stream restart at 512 KiB and corruption checks passed locally. Latest llama.cpp release lacked a matching Windows asset. Retry with a pinned build. Previous verified head 1d2a265c37158f9f26d1992945234c41e7d14d43.

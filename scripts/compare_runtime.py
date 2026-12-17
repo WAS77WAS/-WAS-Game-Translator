@@ -25,7 +25,10 @@ lines = ["Nobody said it would be easy.","I was afraid you'd change your mind.",
 
 def release(repo,pattern,folder):
     data = json.loads(subprocess.check_output(["gh","api","repos/"+repo+"/releases/latest"]))
-    print("Release",repo,data["tag_name"])
+    print("Release",repo,data["tag_name"],[x["name"] for x in data["assets"]][:20])
+    if not any(pattern in x["name"] for x in data["assets"]):
+        data=json.loads(subprocess.check_output(["gh","api","repos/"+repo+"/releases/tags/b13404"]))
+        print("Pinned",data["tag_name"])
     for item in data["assets"]:
         name = item["name"]
         if "windows-amd64" in name or ("win-" in name and ("cuda" in name or "cpu-x64" in name)):
@@ -86,9 +89,9 @@ def bench(command,port,health,ollama):
 
 if __name__=="__main__":
     assert os.environ.get("GITHUB_ACTIONS")=="true"
-    release("ggml-org/llama.cpp","win-cpu-x64",root/"llama")
     release("ollama/ollama","ollama-windows-amd64.zip",root/"ollama")
     bench([str(next((root/"ollama").rglob("ollama.exe"))),"serve"],11438,"/api/tags",True)
+    release("ggml-org/llama.cpp","win-cpu-x64",root/"llama")
     blob = max((root/"models"/"blobs").glob("*"),key=lambda x:x.stat().st_size)
     bench([str(next((root/"llama").rglob("llama-server.exe"))),"-m",str(blob),
            "--port","11439","-ngl","0","-t","4","-c","2048","-np","1"],11439,"/health",False)

@@ -79,3 +79,4 @@
 
 ## Beta 12 development
 - test: compare private Windows runtimes against identical local GGUF and prompts
+- feat: resume digest-checked transfers and pin Windows comparison fallback
