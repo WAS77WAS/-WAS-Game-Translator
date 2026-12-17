@@ -150,3 +150,5 @@ Beta 12 comparison harness uses isolated Windows ports, four threads and identic
 Windows CPU engine comparison completed at 49965458904. Retained Ollama for compatibility and lower observed memory. Private engine smoke on Windows pending. No target GPU results. Previous verified head 60a082fb75ffc4831a3f0cdd42a56bc1812c6ef3.
 
 71 tests with one platform skip. Added consent-first preparation, collapse advanced settings, remembered diagnostic permissions, single-click collection and low-memory CPU routing. Waiting for Windows checks. Previous verified head dccdb0d3d009d9dfbb352a039fb154e62c09b24b.
+
+73 tests including one Windows skip. Tested changed-file ZIP extraction and recovery after forced validation failure in a temporary installation. Actual public updater validation pending. Previous verified head 46c08a183c2143bf69e68532623bfe93f050f7da.
