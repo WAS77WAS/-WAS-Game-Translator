@@ -18,7 +18,7 @@ Verify repository ID 1498729936 before publishing. The confirmed remote is WAS77
 
 Verify the branch after each push. Create a new Windows test artifact at each stable milestone. Never merge untested changes into main.
 
-For a stable beta, bump src/version.py, keep earlier tags and artifacts, test the installed panel, shortcut, removal and portable app on a separate runner, and publish only when checks pass. Verify the public SHA-256 downloads before changing README links. Use opt-in local engine setup with size disclosure and retry. Do not redistribute model weights. No Python or terminal required for users.
+For a stable beta, bump src/version.py, keep earlier tags and artifacts, test the installed panel, shortcut, removal and portable app on a separate runner, and publish only when checks pass. Verify the public SHA-256 downloads before changing README links. Use opt-in local engine setup with size disclosure and retry. Only include explicitly licensed, verified weights with notices in the user-requested offline edition. No Python or terminal required for users.
 
 ## Scope from beta 6 onward
 
@@ -29,3 +29,5 @@ Compare local models with identical synthetic fixtures, timings and measured mem
 Keep PR #1 open until stability is demonstrated. Use fresh unseen probes and grade complete Arabic meaning in context, not keywords. Publish source, full outputs, timing, model request counts, failure analysis and test limitations. Keep previously reviewed probes as regression cases. Never equate CPU comparisons or GPU memory samples with GPU inference benchmarks.
 
 Live Diagnostics Mode is opt-in. Separate local dialogue and image consent. Never export full desktop frames, secrets, arbitrary key events or private data automatically. Bound storage and queues, recover interrupted sessions, document unavailable signals. Offer local review before sharing and simple model setup with consent. Never remove weights automatically. Keep evaluation probes out of production rules and prompts.
+
+Beta 12 onward: provide a private managed engine and Arabic first-run preparation, no manual external install. Benchmark replacement engines against equivalent workloads. Keep manual model management in advanced settings. Require consent before downloads and image or dialogue recording. Preserve local state, validate release assets and test recovery, updates and offline startup. Never label residency as evidence of GPU execution. Never merge PR #1.

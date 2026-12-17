@@ -140,3 +140,5 @@ Blind CPU comparison 49793309225 scored 25, 13, 0, 17 / 36 in T C G B order. No 
 Six mocked pipeline-to-ZIP combinations passed. Measured Detailed vs disabled CPU time in scripts/log_cost.py and documented limits. Known cases with newly added rules scored 19/20 versus 13/20 historical model, selected subset only. Previous verified head 3b566cbddc97f8dccd584f4501100158812bbae3.
 
 Beta 11 at 3b566cb passed 49795727996. PR #1 remains open. Next: dual game, target GPU and sustained frame-rate checks. No live acceptance gates advanced. Previous verified head d4fc68f8e0d8ac9636b8c02f6556eaaaece9c405.
+
+Beta 12 comparison harness uses isolated Windows ports, four threads and identical model bytes. Linux regression baseline 65 passed with one Windows skip. No engine migration yet. Previous verified head 00fb82dc1a951f4af2a69d722a18547e7bc30a29.

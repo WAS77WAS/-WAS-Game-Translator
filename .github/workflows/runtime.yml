@@ -1,0 +1,21 @@
+name: Private runtime comparison
+on:
+  push:
+    paths: [scripts/compare_runtime.py, .github/workflows/runtime.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install psutil
+      - run: python -u scripts/compare_runtime.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONUTF8: 1
