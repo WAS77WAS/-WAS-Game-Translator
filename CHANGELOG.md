@@ -93,3 +93,4 @@
 - fix: join detached Arabic subject pronouns in emotional clauses
 - docs: record Windows repair and post-release Arabic regression evidence
 - feat: correlate translation quality signals with OCR and overlay paint events
+- feat: offer optional post-session local model review with resumable results

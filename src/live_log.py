@@ -212,7 +212,12 @@ def collect(folder, fps=None):
                    retained_marks=len(marks),game_fps=fps,rotation=(folder/"older.jsonl").exists(),
                    cache_hit_rate=routes["Cache"]/sum(routes.values()) if routes else None,
                    metrics=read("metrics.json"))
-    history,suspected,stats=analyze(events,header,marks,read("analysis.json"))
+    reviews=read("analysis.json") if header["text"] else {}
+    history,suspected,stats=analyze(events,header,marks,reviews)
+    stats["local_review_count"]=sum(r["id"] in reviews for r in history)
+    by_id={}
+    for issue in suspected:
+        by_id.setdefault(issue["id"],[]).append(issue["category"])
     summary["quality"]=stats
     corrections=[dict(mark=m["id"],note=m["review"]) for m in marks if m["review"]]
     confirmed=[dict(id=v["id"],category="missing",severity="Critical",status="confirmed",origin="empty_result")
@@ -234,7 +239,7 @@ def collect(folder, fps=None):
               '<h2>Review</h2>'+''.join('<pre dir="auto">'+html.escape(
                   dump([v.get("snapshot",{}).get("translation"),v["review"]]))+'</pre>' for v in marks))
     report += '<h2>Translation Quality Monitor</h2><p>Paint events cannot prove player visibility. Timing and language flags require review.</p>'
-    report += ''.join('<details><summary>'+html.escape(str(r["id"])+" "+str(r.get("signals",[])))+
+    report += ''.join('<details><summary>'+html.escape(str(r["id"])+" "+str(by_id.get(r["id"],[])))+
                       '</summary><pre dir="auto">'+html.escape(dump(r))+'</pre></details>' for r in history)
     tmp = out.with_suffix(".partial")
     with zipfile.ZipFile(tmp,"w",zipfile.ZIP_DEFLATED) as z:

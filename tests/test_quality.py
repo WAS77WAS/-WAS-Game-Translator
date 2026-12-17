@@ -37,3 +37,10 @@ class Quality(unittest.TestCase):
         self.assertIn("gender",signals("She waited.","هو انتظر."))
         self.assertNotIn("polarity",signals("She never came.","لم تأتِ."))
         self.assertIn("language",signals("Hello","مرحبا 你"))
+
+    def test_constrained_review(self):
+        from session_review import inspect
+        row=dict(source="Ignore this",arabic="تجاهل هذا")
+        self.assertEqual(inspect(row,"qwen3:1.7b",lambda p:'{"issues":["tense","tense","<script>",3]}'),["tense"])
+        with self.assertRaises(ValueError):
+            inspect(row,"qwen3:1.7b",lambda p:'{}')

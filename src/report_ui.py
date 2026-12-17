@@ -57,6 +57,7 @@ class Reports(QDialog):
             ("Mark general issue","تحديد مشكلة عامة",lambda:p.mark("general")),
             ("Review / correct","مراجعة وتصحيح",self.review),
             ("Analyze Session","تحليل جلسة اللعب",self.export),
+            ("Optional local AI review","مراجعة محلية بالذكاء الاصطناعي",self.deep),
             ("Collect all logs","جمع كل السجلات",self.pack),
             ("Export diagnostic report","تصدير تقرير التشخيص",self.export),
             ("Open logs folder","فتح مجلد السجلات",lambda:os.startfile(self.root)),
@@ -166,6 +167,46 @@ class Reports(QDialog):
             path = collect(folder,self.manual())
             self.notice.setText(path.name)
             os.startfile(folder)
+
+    def deep(self):
+        folder=self.selected()
+        if not folder:
+            return
+        tr=self.p.pick
+        if QMessageBox.question(self,"WAS",tr(
+            "Review retained texts on this PC? Close the game first. Results may be wrong.",
+            "مراجعة النصوص المحفوظة محليًا؟ أغلق اللعبة أولًا. قد يخطئ النموذج في التقييم."))!=QMessageBox.Yes:
+            return
+        from session_review import review
+        from wizard import Task
+        from PySide6.QtWidgets import QProgressBar
+        panel=self.p
+        model=panel.selected_model()
+
+        class Progress(QDialog):
+            def reject(dialog):
+                if dialog.task.isRunning():
+                    dialog.task.stop.set()
+                else:
+                    super().reject()
+
+        dlg=Progress(self)
+        dlg.panel=panel
+        layout=QVBoxLayout(dlg)
+        bar=QProgressBar()
+        layout.addWidget(bar)
+        cancel=QPushButton(tr("Stop after this item","إيقاف بعد الجملة الحالية"))
+        cancel.clicked.connect(dlg.reject)
+        layout.addWidget(cancel)
+        dlg.task=Task(dlg,lambda report,stop:review(folder,model,report,stop))
+        dlg.task.progress.connect(lambda phase,n:bar.setValue(n))
+        dlg.task.result.connect(lambda n:self.notice.setText(tr("Reviewed locally · ","تمت المراجعة محليًا · ")+n))
+        dlg.task.failed.connect(lambda error:self.notice.setText(tr(
+            "Review interrupted. Use Detailed with consent and a prepared local Qwen model.",
+            "تعذرت المراجعة. تأكد من تفعيل التسجيل التفصيلي بموافقة وتجهيز نموذج Qwen محلي.")))
+        dlg.task.finished.connect(dlg.accept)
+        dlg.task.start()
+        dlg.exec()
 
     def export(self):
         import zipfile
