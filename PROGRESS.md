@@ -1,6 +1,14 @@
 # Windows beta verification · WAS Game Translator
 
-## Beta 11 · current status
+## Beta 12 · current status
+
+[Download](https://github.com/WAS77WAS/WAS-Game-Translator/releases/tag/v0.2.0-beta.12) · [Windows checks](https://github.com/WAS77WAS/WAS-Game-Translator/actions/runs/49973912619) · [Arabic guide](docs/quickstart-ar.md) · [Engine measurements](docs/runtime.md)
+
+73 Windows tests passed. A second hosted runner started with empty model stores and no Python or Ollama on the app PATH. Setup, shortcut, packaged OCR, startup, removal, offline installation, repeated local CPU inference, process recovery, reinstallation without replacing weights and portable startup passed. The registered uninstaller changed from unins000 to unins001. All three public binaries and the update index matched SHA-256 after downloading.
+
+Historical acceptance stays at 16/26 (61.54%). Neither game, target GPU, FPS, a retail Windows image without developer tools, a fully disconnected host nor a real version-to-version upgrade has been verified. An earlier smoke response in 49973667231 produced the awkward «أنا سعيد أن أنت هنا.» for “I am glad you are here.” The release run returned «أنا سعيد أنك هنا.» Natural wording also includes «يسعدني أنك هنا.» Track grammar separately from successful engine recovery.
+
+## Beta 11 · previous checks
 
 [Download](https://github.com/WAS77WAS/WAS-Game-Translator/releases/tag/v0.2.0-beta.11) · [Windows checks](https://github.com/WAS77WAS/WAS-Game-Translator/actions/runs/49795727996) · [Arabic guide](docs/quickstart-ar.md) · [Model comparison](docs/fresh-review.md) · [Synthetic session](docs/windows-smoke.md)
 
@@ -162,3 +170,5 @@ Documented standalone setup and limitations. Windows private runtime interruptio
 Run 49966813056 built all three packages but failed looking up unins000.exe. Test the actual per-user registration twice and check shortcut removal on both cycles. Linux 72 passed, 1 skipped. Windows rerun required before publishing. Previous verified head 67a413b55d71940cd317a184918334b2efe40dbc.
 
 Added a separate post-publication Windows drill for damaged files, real GitHub byte ranges, actual packaged launches, rollback and preserving the untouched engine and local data. Awaiting the public Beta 12 assets. Linux 72 passed, one platform skip. Previous verified head 3fde1c8c5026e150dcfe424c4c6306885d3853f1.
+
+Public Beta 12 assets verified. Next check the post-release repair workflow and review the Arabic pronoun regression. Previous verified head e4816414df9d08b72499d253d3597da6a02db189.
