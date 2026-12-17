@@ -95,3 +95,4 @@
 - feat: correlate translation quality signals with OCR and overlay paint events
 - feat: offer optional post-session local model review with resumable results
 - test: compare three offline CPU models on 500 synthetic inputs
+- feat: import diagnostic evidence into a local regression database and replay output filters
