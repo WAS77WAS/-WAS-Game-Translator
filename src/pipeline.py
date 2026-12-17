@@ -187,6 +187,7 @@ def screen_scan(config, camera, reader, engine, stop, send, pool, stats):
             row = blocks[index]
             index += 1
             submitted = time.monotonic()
+            engine.ocr = row["text"]
             engine.kind = content_kind(row["text"])
             engine.detected = time.time()-(time.monotonic()-last_scan)
             active = pool.submit(engine.translate,row["text"],False)
@@ -332,6 +333,7 @@ def run(config, stop, send):
                 active = generation
                 candidate = (translator.fork() if callable(getattr(type(translator),"fork",None))
                              else translator)
+                candidate.ocr = "\n".join(line["text"] for line in band(rows)) if log and log.text else None
                 candidate.detected = time.time()-(time.monotonic()-submitted)
                 pending = pool.submit(translate_caption,candidate,source)
                 if config["once"]:

@@ -142,6 +142,14 @@ class Reports(QDialog):
             return
         issue = issues[names.index(title)]
         row = issue["snapshot"].get("display") or issue["snapshot"].get("previous_display") or issue["snapshot"].get("translation",{})
+        previous = issue["snapshot"].get("previous_display")
+        if previous and previous is not row:
+            labels=[self.p.pick("Current","الحالية"),self.p.pick("Previous","السابقة")]
+            choice,ok=QInputDialog.getItem(self,"WAS",self.p.pick("Subtitle","الترجمة"),labels,0,False)
+            if not ok:
+                return
+            if choice==labels[1]:
+                row=previous
         arabic = row.get("arabic","")
         if isinstance(arabic,list):
             arabic = " / ".join(arabic)
@@ -152,6 +160,7 @@ class Reports(QDialog):
             "\n".join([row.get("source",""),arabic,message]),notes.get(issue["id"],""))
         if ok:
             notes[issue["id"]] = redact(value)
+            notes[issue["id"]+"-target"] = row.get("ids",[])
             write_json(path,notes)
             self.notice.setText(self.p.pick("Saved. Collect again.","تم الحفظ. اجمع السجلات مجددًا."))
 

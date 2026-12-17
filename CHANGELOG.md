@@ -97,3 +97,4 @@
 - test: compare three offline CPU models on 500 synthetic inputs
 - feat: import diagnostic evidence into a local regression database and replay output filters
 - fix: constrain capture to the selected game and improve subtitle layout and OCR
+- fix: preserve OCR evidence and distinguish ammunition from reading material

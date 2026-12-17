@@ -44,3 +44,8 @@ class Quality(unittest.TestCase):
         self.assertEqual(inspect(row,"qwen3:1.7b",lambda p:'{"issues":["tense","tense","<script>",3]}'),["tense"])
         with self.assertRaises(ValueError):
             inspect(row,"qwen3:1.7b",lambda p:'{}')
+
+    def test_ambiguous_magazine(self):
+        from translation import clean_output
+        self.assertEqual(clean_output("The pistol magazine is empty.","المجلة فارغة."),"مخزن الذخيرة فارغ.")
+        self.assertEqual(clean_output("Read the magazine.","اقرأ المجلة."),"اقرأ المجلة.")

@@ -45,7 +45,7 @@ def signals(source, result):
     check("language",any(c.isalpha() and not c.isascii() and "ARABIC" not in unicodedata.name(c,"") for c in a))
     check("grammar",re.search(r"\bأن (أنا|أنت|هو|هي|نحن|هم)\b",a))
     check("spelling",re.search(r"(.)\1{3}",a))
-    check("terminology",any(re.search(r"\b"+k+r"\b",s) and not any(x in a for x in words) for k,words in TERMS.items()))
+    check("terminology",("magazine" in s and "المجلة" in a and re.search(r"\b(rounds|reload|ammo|rifle|pistol)\b",s)) or any(re.search(r"\b"+k+r"\b",s) and not any(x in a for x in words) for k,words in TERMS.items()))
     check("ocr","�" in s or re.search(r"[a-z][01][a-z]",s))
     check("meaning",any(x in flags for x in ("polarity","quantity","emotion","idiom")))
     return flags
@@ -85,7 +85,7 @@ def analyze(events, header, marks, reviews=None):
         if item["event"]=="missing":
             flags.discard("missing")
         if item.get("discarded"):
-            flags.add("stale")
+            item["reason"]="stale_discarded"
         if item["paint"] is not None and item.get("detected") is not None:
             elapsed=round(1000*(item["paint"]-item["detected"]),2)
             if elapsed>=0:
@@ -108,6 +108,8 @@ def analyze(events, header, marks, reviews=None):
                 elif item["paint"] and old["paint"] and item["paint"]-old["paint"]<1:
                     flags.add("duplicate")
             seen[identity]=item
+        if item.get("raw") and not target:
+            flags.update(set(signals(item.get("source",""),item["raw"]))-{"missing"})
         for cat in sorted(flags):
             issues.append(dict(id=key,category=cat,status="suspected",
                 severity="Critical" if cat in CRITICAL else "Minor" if cat in MINOR else "Major",origin="rule"))

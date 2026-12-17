@@ -20,10 +20,12 @@ from version import VERSION
 from quality import signals, analyze
 
 PRIVATE = re.compile(r'@|https?://|[\\/]|(?:password|passwd|api.?key|bearer|token|secret|كلمة المرور|رمز التحقق)|(?:\d[\s-]*){7}|[a-z0-9_-]{24,}',re.I)
-FIELDS = {"text","previous","speaker","arabic","raw","lines","source","context"}
+FIELDS = {"ocr","text","previous","speaker","arabic","raw","lines","source","context"}
 
 
 def redact(value):
+    if value is None:
+        return None
     if isinstance(value,(list,tuple)):
         return [redact(x) for x in value[-16:]]
     text = str(value)
@@ -220,8 +222,9 @@ def collect(folder, fps=None):
     by_id={}
     for issue in suspected:
         by_id.setdefault(issue["id"],[]).append(issue["category"])
+    stats["retained_ocr_lines"]=sum(len(r.get("lines",[])) for r in events if r["channel"]=="ocr") if header["text"] else None
     summary["quality"]=stats
-    corrections=[dict(mark=m["id"],note=m["review"]) for m in marks if m["review"]]
+    corrections=[dict(mark=m["id"],targets=notes.get(m["id"]+"-target",[]),note=m["review"]) for m in marks if m["review"]]
     confirmed=[dict(id=v["id"],category="missing",severity="Critical",status="confirmed",origin="empty_result")
                for v in history if v["event"]=="missing"]
     stats["confirmed_empty_results"]=len(confirmed)
