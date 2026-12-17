@@ -1,6 +1,14 @@
 # Windows beta verification · WAS Game Translator
 
-## Beta 12 · current status
+## Beta 13 · current status
+
+[Download](https://github.com/WAS77WAS/WAS-Game-Translator/releases/tag/v0.2.0-beta.13) · [Verified Windows publication](https://github.com/WAS77WAS/WAS-Game-Translator/actions/runs/50014350660) · [Evaluation](docs/beta13-evaluation.md) · [Local triage](docs/triage.md) · [Roadmap](ROADMAP.md) · [Known issues](KNOWN-ISSUES.md)
+
+81/81 automated Windows tests passed locally and in CI. Separate Windows installation, desktop shortcut, uninstall, private model recovery, portable and offline checks passed. Three public binaries and the update index matched SHA-256 on re-download. The diagnostic stress run retained 5,000 attempts per logging mode under paced load. The fast detector missed 3/10 seeded problems and flagged 3/10 controls. CPU evaluation used 500 synthetic inputs per model and a 25-source meaning sample. No general translation accuracy claim.
+
+The original verification matrix remains 16/26 (61.54%). Actual game acceptance, target GPU compute and FPS, physical clean Windows and independent human evaluation remain open.
+
+## Beta 12 · previous checks
 
 [Download](https://github.com/WAS77WAS/WAS-Game-Translator/releases/tag/v0.2.0-beta.12) · [Windows checks](https://github.com/WAS77WAS/WAS-Game-Translator/actions/runs/49973912619) · [Arabic guide](docs/quickstart-ar.md) · [Engine measurements](docs/runtime.md)
 
@@ -183,3 +191,4 @@ Generated 500 distinct synthetic inputs across 50 templates, separate from produ
 80 Windows tests passed locally. Enforce the game guard for manual mode too. Scale small OCR crops, normalize broken contractions and keep overlay boxes inside the game viewport. Balanced remains default. Speed is optional. Detailed rotation is two 8 MiB segments. Previous head 11093bc2c01701dc8cdd0c48e1a4ce33eb142da3.
 81 local Windows tests passed. Added scoped contextual firearm terms, raw OCR caption evidence under consent, review target selection, and distinct discarded-result reasons. CPU holdout revealed wrong senses and dropped subjects. No model promoted. Previous head 8fcee90fce93f143a48ec70c0aef342af764841a.
 Beta 13 candidate. Local Windows 81/81. Paced stress 5000 operations per mode with zero logged drops. On 20 synthetic cases the rule monitor found 7 of 10 seeded problems with 3 false reports on 10 controls. Windows distribution checks pending. Previous head 77ad257e802039d2a4bcab7b682c25f704434bb5.
+Published Beta 13 and verified public asset digests. Recorded CPU outputs from public synthetic checks and recovery limits. Initiating cross-version and reviewer probes. Previous head 2c0a8f0febed2361d775474c5f73aa05bbc51cfc.

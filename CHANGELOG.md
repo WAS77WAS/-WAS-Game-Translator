@@ -99,3 +99,4 @@
 - fix: constrain capture to the selected game and improve subtitle layout and OCR
 - fix: preserve OCR evidence and distinguish ammunition from reading material
 - release: gate Beta 13 on Windows diagnostics stress and installation checks
+- test: verify public repair and Beta 12 upgrade with local reviewer probes

@@ -1,14 +1,14 @@
 # WAS Game Translator
 
-[![Download Windows Setup](https://img.shields.io/badge/Download-Windows%20Setup-008865?style=for-the-badge&logo=windows)](https://github.com/WAS77WAS/WAS-Game-Translator/releases/download/v0.2.0-beta.12/WAS-Game-Translator-Setup.exe) [![Download Portable](https://img.shields.io/badge/Download-Portable%20ZIP-2851a3?style=for-the-badge)](https://github.com/WAS77WAS/WAS-Game-Translator/releases/download/v0.2.0-beta.12/WAS-Game-Translator-Portable.zip)
+[![Download Windows Setup](https://img.shields.io/badge/Download-Windows%20Setup-008865?style=for-the-badge&logo=windows)](https://github.com/WAS77WAS/WAS-Game-Translator/releases/download/v0.2.0-beta.13/WAS-Game-Translator-Setup.exe) [![Download Portable](https://img.shields.io/badge/Download-Portable%20ZIP-2851a3?style=for-the-badge)](https://github.com/WAS77WAS/WAS-Game-Translator/releases/download/v0.2.0-beta.13/WAS-Game-Translator-Portable.zip)
 
-**[Download Setup.exe](https://github.com/WAS77WAS/WAS-Game-Translator/releases/download/v0.2.0-beta.12/WAS-Game-Translator-Setup.exe)** · [Full Offline + Qwen3 1.7B](https://github.com/WAS77WAS/WAS-Game-Translator/releases/download/v0.2.0-beta.12/WAS-Game-Translator-Full-Offline.exe) · [Portable ZIP](https://github.com/WAS77WAS/WAS-Game-Translator/releases/download/v0.2.0-beta.12/WAS-Game-Translator-Portable.zip) · [SHA-256](https://github.com/WAS77WAS/WAS-Game-Translator/releases/download/v0.2.0-beta.12/SHA256SUMS.txt) · [All releases](https://github.com/WAS77WAS/WAS-Game-Translator/releases)
+**[Download Setup.exe](https://github.com/WAS77WAS/WAS-Game-Translator/releases/download/v0.2.0-beta.13/WAS-Game-Translator-Setup.exe)** · [Full Offline + Qwen3 1.7B](https://github.com/WAS77WAS/WAS-Game-Translator/releases/download/v0.2.0-beta.13/WAS-Game-Translator-Full-Offline.exe) · [Portable ZIP](https://github.com/WAS77WAS/WAS-Game-Translator/releases/download/v0.2.0-beta.13/WAS-Game-Translator-Portable.zip) · [SHA-256](https://github.com/WAS77WAS/WAS-Game-Translator/releases/download/v0.2.0-beta.13/SHA256SUMS.txt) · [All releases](https://github.com/WAS77WAS/WAS-Game-Translator/releases)
 
-Windows x64 · Beta 0.2.0-beta.12 · English to Arabic · WAS77WAS
+Windows x64 · Beta 0.2.0-beta.13 · English to Arabic · WAS77WAS
 
 [دليل التثبيت والتجربة بالعربية](https://github.com/WAS77WAS/WAS-Game-Translator/blob/feat/tlou-live/docs/quickstart-ar.md) · [Source](https://github.com/WAS77WAS/WAS-Game-Translator/tree/feat/tlou-live) · [Test evidence](https://github.com/WAS77WAS/WAS-Game-Translator/blob/feat/tlou-live/PROGRESS.md) · [Third-party notices](https://github.com/WAS77WAS/WAS-Game-Translator/blob/feat/tlou-live/THIRD_PARTY.md)
 
-[Arabic meaning tests and all 160 outputs](https://github.com/WAS77WAS/WAS-Game-Translator/blob/feat/tlou-live/docs/meaning-review.md) · [Windows package verification](https://github.com/WAS77WAS/WAS-Game-Translator/actions/runs/49973912619)
+[Arabic meaning tests and all 160 outputs](https://github.com/WAS77WAS/WAS-Game-Translator/blob/feat/tlou-live/docs/meaning-review.md) · [Windows package verification](https://github.com/WAS77WAS/WAS-Game-Translator/actions/runs/50014350660)
 
 [Fresh offline model evaluation](https://github.com/WAS77WAS/WAS-Game-Translator/blob/feat/tlou-live/docs/fresh-review.md) · [Live diagnostics guide بالعربية](https://github.com/WAS77WAS/WAS-Game-Translator/blob/feat/tlou-live/docs/quickstart-ar.md)
 
@@ -29,7 +29,7 @@ The two The Last of Us PC titles are priority targets. **Neither has been verifi
 | Default | Action |
 |---|---|
 | F6 | Start or stop |
-| F7 | Scan the current screen or detected game window once while idle |
+| F7 | Scan the detected game window once while idle |
 | F8 | Toggle overlay visibility |
 | F9 | Drag a replacement subtitle region while stopped |
 | F10 | Switch between captions and screen translation while stopped |
@@ -37,6 +37,12 @@ The two The Last of Us PC titles are priority targets. **Neither has been verifi
 ## Performance check
 
 Enable Measure next session, run a dialogue with F6, stop with F6 and save WAS-Diagnostics.json. No pictures or OCR text are included. Optional game FPS values come from your own counter. CPU and RAM cover the main process only. GPU metrics include other apps. [Model comparison](https://github.com/WAS77WAS/WAS-Game-Translator/blob/feat/tlou-live/docs/model-comparison.md).
+
+## Translation Quality Monitor
+
+لرصد الترجمات اختر **Detailed** ووافق على حفظ النصوص محليًا قبل اللعب. اضغط **F11** عند ملاحظة خطأ. بعد الإيقاف اختر **تحليل جلسة اللعب** ثم **جمع كل السجلات**. راجع الأرشيف قبل مشاركته.
+
+[500 synthetic inputs and model results](https://github.com/WAS77WAS/WAS-Game-Translator/blob/feat/tlou-live/docs/beta13-evaluation.md) · [Diagnostic replay](https://github.com/WAS77WAS/WAS-Game-Translator/blob/feat/tlou-live/docs/triage.md) · [Known issues](https://github.com/WAS77WAS/WAS-Game-Translator/blob/feat/tlou-live/KNOWN-ISSUES.md)
 
 ## Live Diagnostics Mode
 
@@ -46,7 +52,7 @@ The AI Model Manager tests a real local response before activation. TranslateGem
 
 ## Data and limits
 
-Capture stays in memory unless marked crops are enabled. Only text, a relevant glossary and up to three dialogue pairs go to local Ollama. No paid API. Full-screen modes can read private windows. Optional local history keeps up to 100 translated entries per game. Configuration remains on the PC after uninstalling. Uninstalling removes the bundled runtime and keeps the model store. An existing system Ollama installation stays independent.
+Capture stays in memory unless marked crops are enabled. Only text, a relevant glossary and up to three dialogue pairs go to local Ollama. No paid API. The game must be in focus. Other windows drawn above it can appear in a capture. Optional local history keeps up to 100 translated entries per game. Configuration remains on the PC after uninstalling. Uninstalling removes the bundled runtime and keeps the model store. An existing system Ollama installation stays independent.
 
 Use the glossary editor for names or recurring phrases. The local model can miss nuance, produce wrong words or omit short dialogue. Automatic scanning reads visible captions only. Dense screens can still misread or overlap. Overflow cycles every nine seconds. No speech translation yet. Never inject into games, edit game data or bypass protected capture.
 
