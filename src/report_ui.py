@@ -56,6 +56,7 @@ class Reports(QDialog):
             ("Mark translation error","تحديد خطأ ترجمة",lambda:p.mark("translation_error")),
             ("Mark general issue","تحديد مشكلة عامة",lambda:p.mark("general")),
             ("Review / correct","مراجعة وتصحيح",self.review),
+            ("Analyze Session","تحليل جلسة اللعب",self.export),
             ("Collect all logs","جمع كل السجلات",self.pack),
             ("Export diagnostic report","تصدير تقرير التشخيص",self.export),
             ("Open logs folder","فتح مجلد السجلات",lambda:os.startfile(self.root)),
@@ -139,7 +140,7 @@ class Reports(QDialog):
         if not ok:
             return
         issue = issues[names.index(title)]
-        row = issue["snapshot"].get("display") or issue["snapshot"].get("translation",{})
+        row = issue["snapshot"].get("display") or issue["snapshot"].get("previous_display") or issue["snapshot"].get("translation",{})
         arabic = row.get("arabic","")
         if isinstance(arabic,list):
             arabic = " / ".join(arabic)

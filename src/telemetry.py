@@ -55,7 +55,7 @@ def observed(config,image,area,rows,start,source=None):
                 log.picture = image.crop(box)
 
 
-def audit(log,source,result,raw,previous,speaker,route,name,start,repeat):
+def audit(log,source,result,raw,previous,speaker,route,name,start,repeat,**metadata):
     flags = []
     if not result:
         flags.append("empty_or_rejected")
@@ -70,4 +70,4 @@ def audit(log,source,result,raw,previous,speaker,route,name,start,repeat):
     log.event("translation","translated" if result else "missing",
               "ERROR" if not result else "WARNING" if flags else "INFO",
               source=source,arabic=result,raw=raw,context=previous,speaker=speaker or "",
-              route=route,model=name if route=="AI" else None,start=start,flags=flags)
+              route=route,model=name if route=="AI" else None,start=start,flags=flags,**metadata)

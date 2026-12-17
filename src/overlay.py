@@ -67,7 +67,7 @@ class Overlay(QWidget):
         vx,vy,vr,vb = getattr(self,"viewport",(0,0,1,1))
         pages = [[]]
         occupied = []
-        for text, x, y in self.rows:
+        for index,(text, x, y) in enumerate(self.rows):
             long_note = x is not None and len(text)>85
             kind = getattr(self.rows,"kinds",{}).get((x,y),"")
             if x is not None:
@@ -95,7 +95,7 @@ class Overlay(QWidget):
                 occupied = []
                 rect.moveTop(10)
             occupied.append(rect.adjusted(-8,-6,8,6))
-            pages[-1].append((rect,flags,text,QFont(font),kind))
+            pages[-1].append((rect,flags,text,QFont(font),kind,index))
         self.pages = len(pages)
         self.page = getattr(self,"page",0)%self.pages
         journal = getattr(self,"journal",None)
@@ -108,10 +108,12 @@ class Overlay(QWidget):
             boxes = [row[0] for row in pages[self.page]]
             overlap = any(a.intersects(b) for i,a in enumerate(boxes) for b in boxes[i+1:])
             clipped = any(not self.rect().contains(box) for box in boxes)
+            links=getattr(self.rows,"links",[])
             journal.event("overlay","paint","WARNING" if overlap or clipped else "INFO",
+                          ids=[key for row in pages[self.page] if row[-1]<len(links) for key in links[row[-1]]],
                           overlap=overlap,clipped=clipped,rtl=True,opacity=self.alpha,
                           rectangles=[box.getRect() for box in boxes],page=self.page)
-        for rect,flags,text,selected,kind in pages[self.page]:
+        for rect,flags,text,selected,kind,index in pages[self.page]:
             painter.setFont(selected)
             painter.fillRect(rect.adjusted(-8,-6,8,6),QColor(0,0,0,round(self.alpha*2.55)))
             if kind in ("alert","objective","tutorial"):

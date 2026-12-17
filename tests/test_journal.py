@@ -22,7 +22,7 @@ class Logs(unittest.TestCase):
         log.mark("general")
         log.finish()
         with zipfile.ZipFile(collect(log.path)) as z:
-            self.assertEqual(len(z.namelist()),12)
+            self.assertEqual(len(z.namelist()),18)
             self.assertNotIn(b"private",b"".join(z.read(n) for n in z.namelist()))
             self.assertIsNone(z.testzip())
 

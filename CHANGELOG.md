@@ -92,3 +92,4 @@
 - docs: publish Beta 12 evidence and verify public repair
 - fix: join detached Arabic subject pronouns in emotional clauses
 - docs: record Windows repair and post-release Arabic regression evidence
+- feat: correlate translation quality signals with OCR and overlay paint events

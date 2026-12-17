@@ -496,6 +496,7 @@ class Panel(QWidget):
         if not self.stop.is_set() and self.layer:
             if self.journal:
                 self.journal.event("overlay","submitted" if rows else "cleared",
+                    ids=[i for group in getattr(rows,"links",[]) for i in group],
                     visible=self.layer.isVisible(),bounds=getattr(rows,"source_rect",None),count=len(rows),
                     source=getattr(rows,"original",""),arabic=[row[0] for row in rows][-10:])
             if self.keep and rows and status != "Scanning" and (self.layer.rows != rows or status == "Scan complete"):

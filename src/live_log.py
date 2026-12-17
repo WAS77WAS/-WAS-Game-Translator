@@ -17,6 +17,7 @@ from collections import Counter, deque
 from datetime import datetime, timezone
 from pathlib import Path
 from version import VERSION
+from quality import signals, analyze
 
 PRIVATE = re.compile(r'@|https?://|[\\/]|(?:password|passwd|api.?key|bearer|token|secret|كلمة المرور|رمز التحقق)|(?:\d[\s-]*){7}|[a-z0-9_-]{24,}',re.I)
 FIELDS = {"text","previous","speaker","arabic","raw","lines","source","context"}
@@ -128,7 +129,16 @@ class Journal:
                 continue
             record = dict(ts=stamp,channel=channel,event=event,severity=severity)
             record.update({k:redact(v) if k in FIELDS else v for k,v in fields.items()})
+            if channel=="translation":
+                record.setdefault("id",uuid.uuid4().hex)
+                if self.text:
+                    record["signals"]=signals(record.get("source",""),record.get("arabic",""))
+                record["reason"]="rejected_or_unavailable" if event=="missing" else record.get("route")
+                if record.get("start"):
+                    record["translation_ms"]=round((stamp-record["start"])*1000,2)
             if channel=="issue":
+                if event=="translation_error" and "display" not in state and "previous_display" in state:
+                    record["previous_target"]=True
                 record.update(snapshot=state.copy(),before=list(history),id=uuid.uuid4().hex)
                 if photo is not None:
                     name = record["id"]+".png"
@@ -141,7 +151,8 @@ class Journal:
                 if channel=="overlay" and event=="submitted":
                     state["display"] = record
                 if channel=="overlay" and event=="cleared":
-                    state.pop("display",None)
+                    if "display" in state:
+                        state["previous_display"]=state.pop("display")
                     state.pop("translation",None)
                 if channel=="performance" and event=="queue":
                     state["queue"] = record
@@ -201,6 +212,12 @@ def collect(folder, fps=None):
                    retained_marks=len(marks),game_fps=fps,rotation=(folder/"older.jsonl").exists(),
                    cache_hit_rate=routes["Cache"]/sum(routes.values()) if routes else None,
                    metrics=read("metrics.json"))
+    history,suspected,stats=analyze(events,header,marks,read("analysis.json"))
+    summary["quality"]=stats
+    corrections=[dict(mark=m["id"],note=m["review"]) for m in marks if m["review"]]
+    confirmed=[dict(id=v["id"],category="missing",severity="Critical",status="confirmed",origin="empty_result")
+               for v in history if v["event"]=="missing"]
+    stats["confirmed_empty_results"]=len(confirmed)
     slug = "Part-II" if "Part II" in header["profile"] else "Part-I"
     out = folder/f"WAS-Diagnostics-TLOU-{slug}-{header['started'][:10]}.zip"
     def dump(obj):
@@ -216,10 +233,23 @@ def collect(folder, fps=None):
                   html.escape(v["severity"]+' · '+v["event"])+'</p>' for v in errors)+
               '<h2>Review</h2>'+''.join('<pre dir="auto">'+html.escape(
                   dump([v.get("snapshot",{}).get("translation"),v["review"]]))+'</pre>' for v in marks))
+    report += '<h2>Translation Quality Monitor</h2><p>Paint events cannot prove player visibility. Timing and language flags require review.</p>'
+    report += ''.join('<details><summary>'+html.escape(str(r["id"])+" "+str(r.get("signals",[])))+
+                      '</summary><pre dir="auto">'+html.escape(dump(r))+'</pre></details>' for r in history)
     tmp = out.with_suffix(".partial")
     with zipfile.ZipFile(tmp,"w",zipfile.ZIP_DEFLATED) as z:
         for channel in ("translation","ocr","overlay"):
             z.writestr(channel+"-log.jsonl",lines(v for v in events if v["channel"]==channel))
+        z.writestr("translation-history.jsonl",lines(history))
+        z.writestr("translation-errors.json",dump(confirmed))
+        z.writestr("suspected-errors.json",dump(suspected))
+        z.writestr("user-reported-errors.json",dump(marks))
+        z.writestr("suggested-corrections.json",dump(corrections))
+        z.writestr("developer-report.md","# Translation Quality Monitor\n\n"+dump(stats)+
+                   "\n\nPrioritize missing results and incorrect quantities or negation. Inspect translation.py and context_engine.py. "
+                   "For stale or delayed rows compare pipeline.py and overlay.py timestamps. Verify OCR against consented crops in recognition.py. "
+                   "Join by id. Retained events only. No human accuracy estimate.\n\n"+
+                   "\n".join(dump(i) for i in suspected[:50]))
         z.writestr("performance.csv",table.getvalue())
         z.writestr("errors.log",lines(errors))
         z.writestr("application.jsonl",lines(v for v in events if v["channel"]=="app"))

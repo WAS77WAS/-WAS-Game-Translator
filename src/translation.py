@@ -2,6 +2,7 @@
 import http.client
 from private_engine import runtime
 import time
+import uuid
 import copy
 import unicodedata
 import json
@@ -183,7 +184,9 @@ class Translator:
             return self._translate(source,dialogue)
         from telemetry import audit
         self.route,self.raw = "Dictionary",""
+        self.trace = uuid.uuid4().hex
         self.used = []
+        self.settings = None
         started = time.time()
         try:
             value = self._translate(source,dialogue)
@@ -194,7 +197,9 @@ class Translator:
         finally:
             audit(self.journal,source,locals().get("value",""),self.raw,self.used,
                   self.dialogue.parse(source,self.lookup)[0],self.route,self.model_name,
-                  started,self.route=="Cache")
+                  started,self.route=="Cache",id=self.trace,settings=self.settings,
+                  detected=getattr(self,"detected",None),kind="dialogue" if dialogue else getattr(self,"kind","screen"),
+                  listener_gender=self.dialogue.parse(source,self.lookup)[3])
         return value
 
     def _translate(self, source, dialogue=True):
@@ -229,6 +234,8 @@ class Translator:
             if len(nouns) == 1 and context[-1].casefold() in PHRASES:
                 exact = ("هل يمكنك فتحها؟" if nouns[0].lower() == "window"
                          else "هل يمكنك فتحه؟")
+        if exact and not (self.lookup.get(phrase) or PHRASES.get(phrase) or IDIOMS.get(phrase)):
+            self.route = "Rules"
         if exact and speaker:
             exact = f"{speaker}: {exact}"
         result = exact or self.cache.get(key)
@@ -265,6 +272,7 @@ class Translator:
                 payload["messages"] = direct_messages(body)
             elif self.cpu:
                 payload["think"] = False
+            self.settings = options
             result = self.chat(payload)
             self.raw = result if self.journal else ""
             result = clean_output(body,result)

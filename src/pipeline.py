@@ -1,6 +1,7 @@
 """Freshness-aware caption and screen translation."""
 from concurrent.futures import ThreadPoolExecutor, wait
 import re
+import uuid
 import time
 from PIL import ImageChops, ImageStat
 from capture import Capture
@@ -68,7 +69,15 @@ def split_turns(source):
 
 
 def translate_caption(engine,source):
-    return "\n".join(filter(None,(engine.translate(turn) for turn in split_turns(source))))
+    values=[]
+    engine.ids=[]
+    for turn in split_turns(source):
+        value=engine.translate(turn)
+        if value:
+            values.append(value)
+            if getattr(engine,"journal",None):
+                engine.ids.append(engine.trace)
+    return "\n".join(values)
 
 
 def display_blocks(rows):
@@ -145,6 +154,7 @@ def screen_scan(config, camera, reader, engine, stop, send, pool, stats):
                 blocks = current
                 index = 0
                 output = []
+                links = []
                 send([], "Scanning" if blocks else "Waiting")
         while not stop.is_set():
             if active is not None:
@@ -155,17 +165,19 @@ def screen_scan(config, camera, reader, engine, stop, send, pool, stats):
                     if translated:
                         x,y,_,_ = project(area,(row["x"],row["y"],1,1))
                         output.append((translated,x,y))
+                        links.append([engine.trace] if config.get("journal") else [])
                         kinds[(x,y)] = content_kind(row["text"])
                     if stats:
                         stats.observe("block",submitted)
                     visible = Output(output,detected=submitted)
+                    visible.links = links.copy()
                     visible.kinds = kinds.copy()
                     visible.original = row["text"] if translated else ""
                     send(visible,"Scan complete" if index==len(blocks) else "Scanning")
                 elif stats:
                     stats.dropped += 1
                     if config.get("journal"):
-                        config["journal"].event("overlay","stale_result_discarded","WARNING")
+                        config["journal"].event("overlay","stale_result_discarded","WARNING",ids=[getattr(engine,"trace","")])
                 active = None
             if index >= len(blocks):
                 break
@@ -173,6 +185,8 @@ def screen_scan(config, camera, reader, engine, stop, send, pool, stats):
             row = blocks[index]
             index += 1
             submitted = time.monotonic()
+            engine.kind = content_kind(row["text"])
+            engine.detected = time.time()-(time.monotonic()-last_scan)
             active = pool.submit(engine.translate,row["text"],False)
             if config["once"]:
                 while not active.done() and not stop.is_set():
@@ -190,6 +204,7 @@ def immediate(engine, source, reset):
         return None
     quick = engine.fork(offline=True)
     quick.journal = None
+    quick.ids=[]
     if reset:
         quick.reset_scene()
     results = []
@@ -201,8 +216,10 @@ def immediate(engine, source, reset):
     quick.model = engine.model
     quick.journal = engine.journal
     if engine.journal:
-        engine.journal.event("translation","fast_path",source=source,arabic=" / ".join(results),
+        uid=uuid.uuid4().hex
+        engine.journal.event("translation","fast_path",source=source,arabic="\n".join(results),id=uid,kind="dialogue",detected=getattr(engine,"detected",None),
                              route=quick.route,context=list(engine.previous))
+        quick.ids=[uid]
     return quick, "\n".join(results)
 
 
@@ -234,6 +251,7 @@ def run(config, stop, send):
         def send(rows,status):
             if rows and log:
                 rows.original = last_text
+                rows.links = [getattr(translator,"ids",[])]
             emit(rows,status)
         previous = None
         area = config["region"]
@@ -289,12 +307,13 @@ def run(config, stop, send):
                 elif stats:
                     stats.dropped += 1
                     if config.get("journal"):
-                        config["journal"].event("overlay","stale_result_discarded","WARNING")
+                        config["journal"].event("overlay","stale_result_discarded","WARNING",ids=getattr(candidate,"ids",[]))
                 pending = None
             if log and changed:
                 log.event("performance","queue",pending=int(pending is not None),waiting=int(wanted is not None))
             if wanted and pending is not None:
                 text,reset,seen = wanted
+                translator.detected = time.time()-(time.monotonic()-seen)
                 quick = immediate(translator,text,reset)
                 if quick:
                     translator,result = quick
@@ -311,9 +330,11 @@ def run(config, stop, send):
                 active = generation
                 candidate = (translator.fork() if callable(getattr(type(translator),"fork",None))
                              else translator)
+                candidate.detected = time.time()-(time.monotonic()-submitted)
                 pending = pool.submit(translate_caption,candidate,source)
                 if config["once"]:
                     result = pending.result()
+                    translator = candidate
                     send(Output([(result,None,None)],latest_rect,submitted) if result else [],"Snapshot")
                 else:
                     # Immediate dictionary/cache hits avoid a full capture interval.
