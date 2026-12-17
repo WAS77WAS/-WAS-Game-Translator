@@ -48,6 +48,8 @@ class Journal:
         self.path = root/("session-"+datetime.now().strftime("%Y%m%d-%H%M%S-%f"))
         self.path.mkdir(parents=True)
         self.text = consent and level in ("Detailed","Developer")
+        if self.text:
+            self.LIMIT=8*1024*1024
         self.photos = bool(images and self.text and level=="Developer")
         self.header = dict(profile=profile,level=level,text=self.text,images=self.photos,
                            version=VERSION,started=datetime.now(timezone.utc).isoformat())

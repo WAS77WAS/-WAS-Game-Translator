@@ -41,6 +41,8 @@ def caption(rows):
         value = line["text"].strip().replace("’","'")
         value = re.sub(r"(?i)\bI\s*'\s*(m|ve|ll|d)\b",r"I'\1",value)
         value = re.sub(r"\b([A-Z][a-z]{1,15})\s+:\s*",r"\1: ",value)
+        value = re.sub(r"(?i)\b(can|do|does|did|is|was|are|were|could|would|should|wo)\s*n\s*'\s*t\b",r"\1n't",value)
+        value = re.sub(r"(?i)\b(you|we|they|he|she|it|that|there)\s*'\s*(re|ll|ve|s|d)\b",r"\1'\2",value)
         if value and (not text or text[-1] != value):
             text.append(value)
     return " ".join(text)

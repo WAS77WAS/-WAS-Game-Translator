@@ -65,6 +65,8 @@ class Overlay(QWidget):
                                    round((r-x)*self.width()),round((b-y)*self.height())),
                              QColor(0,0,0,247))
         vx,vy,vr,vb = getattr(self,"viewport",(0,0,1,1))
+        xmin,ymin=round(vx*self.width())+10,round(vy*self.height())+10
+        xmax,ymax=round(vr*self.width())-10,round(vb*self.height())-10
         pages = [[]]
         occupied = []
         for index,(text, x, y) in enumerate(self.rows):
@@ -76,24 +78,26 @@ class Overlay(QWidget):
                 flags = Qt.AlignRight.value | Qt.TextWordWrap.value
             w = int(self.width() * (.76*(vr-vx) if x is None else .59 if long_note else .34))
             left = int(((vx+vr)*self.width()-w)/2) if x is None else int(self.width()*x)
-            left = min(left, self.width()-w-10)
+            w=max(1,min(w,xmax-xmin))
+            left=max(xmin,min(left,xmax-w))
+            flags |= Qt.TextWrapAnywhere.value
             box = painter.boundingRect(QRect(0,0,w,self.height()), flags, text)
-            while box.height() > self.height()-36 and font.pixelSize()>12:
+            while box.height() > ymax-ymin-4 and font.pixelSize()>12:
                 font.setPixelSize(font.pixelSize()-2)
                 painter.setFont(font)
                 box = painter.boundingRect(QRect(0,0,w,self.height()),flags,text)
             top = int(self.height()*(vy+(vb-vy)*self.y/100 if y is None else y))
             if y is None:
                 top = max(round(vy*self.height())+8,min(top,round(vb*self.height())-box.height()-12))
-            rect = QRect(max(8,left), max(8,min(top,self.height()-box.height()-12)),
+            rect = QRect(left, max(ymin,min(top,ymax-box.height()-2)),
                          w, box.height()+2)
             for other in sorted(occupied,key=lambda r:r.top()):
                 if other.intersects(rect):
                     rect.moveTop(other.bottom()+14)
-            if rect.bottom() >= self.height()-8:
+            if rect.bottom() >= ymax and occupied:
                 pages.append([])
                 occupied = []
-                rect.moveTop(10)
+                rect.moveTop(ymin)
             occupied.append(rect.adjusted(-8,-6,8,6))
             pages[-1].append((rect,flags,text,QFont(font),kind,index))
         self.pages = len(pages)

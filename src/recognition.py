@@ -16,7 +16,12 @@ class Reader:
 
     def read(self, frame, width=1600):
         gray = ImageOps.autocontrast(frame.convert("L"))
-        gray.thumbnail((width, 2000))
+        # Enlarge small subtitle crops only. Never upscale a whole desktop.
+        if gray.height<320 and gray.width<width:
+            factor=min(2,width/gray.width)
+            gray=gray.resize((round(gray.width*factor),round(gray.height*factor)))
+        else:
+            gray.thumbnail((width, 2000))
         buffer = io.BytesIO()
         gray.save(buffer, "PNG", compress_level=1)
         self.proc.stdin.write(base64.b64encode(buffer.getvalue()) + b"\n")

@@ -26,3 +26,7 @@ class Trace(unittest.TestCase):
     def test_ocr_spacing(self):
         from pipeline import caption
         self.assertEqual(caption([dict(text="Joel : I ’ m here.",y=.6)]),"Joel: I'm here.")
+
+    def test_negation_spacing(self):
+        from pipeline import caption
+        self.assertEqual(caption([dict(text="They ’ re sure we didn ’ t.",y=.6)]),"They're sure we didn't.")

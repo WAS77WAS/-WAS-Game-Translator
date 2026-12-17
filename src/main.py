@@ -405,6 +405,8 @@ class Panel(QWidget):
             self.start(True)
 
     def start(self, once):
+        if QApplication.activeModalWidget():
+            return
         from weights import location
         if runtime.private and (not self.model.isChecked() or
                 not location(runtime.models,self.selected_model()).is_file()):
@@ -435,12 +437,11 @@ class Panel(QWidget):
                       terms=self.store.load(self.game)["terms"], full=full, once=once,
                       hz=hz, width=width, model=self.model.isChecked(), cpu=self.cpu.isChecked() or low_memory,
                       region=window if full else band, auto=not self.region and not full)
-        if self.journal or self.auto.isChecked() or (hit and hit[:2]==(self.game,self.monitor.currentIndex())):
-            if not hit or hit[:2]!=(self.game,self.monitor.currentIndex()):
-                self.status.setText(self.pick("Select a detected game window","اختر نافذة لعبة مكتشفة"))
-                self.layer.close()
-                return
-            config["guard"] = (self.screens,hit)
+        if not hit or hit[:2]!=(self.game,self.monitor.currentIndex()):
+            self.status.setText(self.pick("Select a detected game window","افتح اللعبة واختر نافذتها المكتشفة"))
+            self.layer.close()
+            return
+        config["guard"] = (self.screens,hit)
         if self.journal:
             config["journal"] = self.layer.journal = self.journal
             self.journal.event("app","settings",region=config["region"],window=window,
