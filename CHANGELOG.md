@@ -81,3 +81,4 @@
 - test: compare private Windows runtimes against identical local GGUF and prompts
 - feat: resume digest-checked transfers and pin Windows comparison fallback
 - feat: supervise a private loopback Ollama process and release its runners on stop
+- feat: bundle pinned Windows runtime and provision resumable verified private weights

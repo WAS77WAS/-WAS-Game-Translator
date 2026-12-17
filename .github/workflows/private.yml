@@ -1,0 +1,20 @@
+name: Embedded engine smoke
+on:
+  push:
+    paths: [scripts/private_check.py, scripts/bundle.py, src/weights.py, .github/workflows/private.yml]
+permissions:
+  contents: read
+jobs:
+  private:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    env:
+      PYTHONUTF8: 1
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -u scripts/bundle.py staging
+      - run: python -u scripts/private_check.py staging

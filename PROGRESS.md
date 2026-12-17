@@ -146,3 +146,5 @@ Beta 12 comparison harness uses isolated Windows ports, four threads and identic
 68 tests including one platform skip. Existing-file reuse, interrupted stream restart at 512 KiB and corruption checks passed locally. Latest llama.cpp release lacked a matching Windows asset. Retry with a pinned build. Previous verified head 1d2a265c37158f9f26d1992945234c41e7d14d43.
 
 70 tests including one Windows skip. Private engine uses a dynamic port and separate model store. No global service shutdown or cloud inference. Standalone Windows build validation pending. Previous verified head c557f7bf19b5adc42ba8f412abf2a047ff3b5bb5.
+
+Windows CPU engine comparison completed at 49965458904. Retained Ollama for compatibility and lower observed memory. Private engine smoke on Windows pending. No target GPU results. Previous verified head 60a082fb75ffc4831a3f0cdd42a56bc1812c6ef3.
