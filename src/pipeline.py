@@ -282,7 +282,7 @@ def cycle(config,stop,send,pool):
         translator = Translator(config["terms"], config["model"], cpu=config["cpu"],
                                 hints=config.get("hints"))
         log = config.get("journal")
-        if log:
+        if log is not None:
             translator.journal = log
             if translator.chat is local_chat:
                 translator.chat = lambda payload:local_chat(payload,log)
@@ -384,6 +384,8 @@ def cycle(config,stop,send,pool):
                     result = pending.result()
                     translator = candidate
                     if not result:
+                        if config.get("last_reason") not in ("timeout","model","connection","memory"):
+                            notify(config,"rejected")
                         last_text=None
                         previous=None
                         stop.wait(.35)
@@ -396,6 +398,8 @@ def cycle(config,stop,send,pool):
                     if config.get("journal"):
                         config["journal"].event("overlay","stale_result_discarded","WARNING",ids=getattr(candidate,"ids",[]))
                 pending = None
+            if pending and time.monotonic()-submitted>2:
+                notify(config,"late")
             if log and changed:
                 log.event("performance","queue",pending=int(pending is not None),waiting=int(wanted is not None))
             if wanted and pending is not None:

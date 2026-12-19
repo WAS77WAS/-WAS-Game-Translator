@@ -59,6 +59,8 @@ class Journal:
         self.q = queue.Queue(512)
         self.first_frame = True
         self.drops = 0
+        self.started=time.monotonic()
+        self.counts=Counter()
         self.failed = False
         self.last_ocr = None
         self.await_paint = None
@@ -82,7 +84,7 @@ class Journal:
                     severity = "WARNING"
                 self.await_paint = None
         if self.header["level"]=="Basic" and severity=="INFO" and channel=="ocr":
-            fields = {k:v for k,v in fields.items() if k=="latency_ms"}
+            fields = {k:v for k,v in fields.items() if k in ("latency_ms","line_count")}
         if not self.text:
             fields = {k:v for k,v in fields.items() if k not in FIELDS}
         try:
@@ -115,9 +117,6 @@ class Journal:
 
     def consume(self):
         try:
-            for old in sessions(self.path.parent)[5:]:
-                if (old/"finished.json").exists() or time.time()-old.stat().st_mtime>86400:
-                    shutil.rmtree(old)
             self.write_events()
         except Exception:
             self.failed = True
@@ -140,6 +139,13 @@ class Journal:
                 record["reason"]="rejected_or_unavailable" if event=="missing" else record.get("route")
                 if record.get("start"):
                     record["translation_ms"]=round((stamp-record["start"])*1000,2)
+            if channel=="ocr" and event=="read":
+                self.counts["text"]+=fields.get("line_count",len(fields.get("lines",[])))
+            if channel=="translation":
+                self.counts["failed" if event=="missing" else "success"]+=1
+                self.counts["issues"]+=len(record.get("signals",[]))
+            elif severity!="INFO":
+                self.counts["issues"]+=1
             if channel=="issue":
                 if event=="translation_error" and "display" not in state and "previous_display" in state:
                     record["previous_target"]=True
@@ -223,6 +229,8 @@ def collect(folder, fps=None):
     for issue in suspected:
         by_id.setdefault(issue["id"],[]).append(issue["category"])
     stats["retained_ocr_lines"]=sum(len(r.get("lines",[])) for r in events if r["channel"]=="ocr") if header["text"] else None
+    from health import diagnosis
+    summary["diagnosis"]=diagnosis(events)
     summary["quality"]=stats
     corrections=[dict(mark=m["id"],targets=notes.get(m["id"]+"-target",[]),note=m["review"]) for m in marks if m["review"]]
     confirmed=[dict(id=v["id"],category="missing",severity="Critical",status="confirmed",origin="empty_result")
@@ -255,14 +263,14 @@ def collect(folder, fps=None):
         z.writestr("suspected-errors.json",dump(suspected))
         z.writestr("user-reported-errors.json",dump(marks))
         z.writestr("suggested-corrections.json",dump(corrections))
-        z.writestr("developer-report.md","# Translation Quality Monitor\n\n"+dump(stats)+
+        z.writestr("developer-report.md","# Translation Quality Monitor\n\n"+dump(summary["diagnosis"])+"\n\n"+dump(stats)+
                    "\n\nPrioritize missing results and incorrect quantities or negation. Inspect translation.py and context_engine.py. "
                    "For stale or delayed rows compare pipeline.py and overlay.py timestamps. Verify OCR against consented crops in recognition.py. "
                    "Join by id. Retained events only. No human accuracy estimate.\n\n"+
                    "\n".join(dump(i) for i in suspected[:50]))
         z.writestr("performance.csv",table.getvalue())
         z.writestr("errors.log",lines(errors))
-        z.writestr("application.jsonl",lines(v for v in events if v["channel"]=="app"))
+        z.writestr("application.jsonl",lines(v for v in events if v["channel"] in ("app","session")))
         z.writestr("report.html",report)
         z.writestr("session-summary.json",dump(summary))
         z.writestr("marked-issues.json",dump(marks))
@@ -277,3 +285,26 @@ def collect(folder, fps=None):
                     z.write(folder/name,"screenshots/"+name)
     tmp.replace(out)
     return out
+
+
+class JournalPort:
+    """A running worker can attach and detach without restarting the game session."""
+    def __init__(self):
+        self.target=None
+
+    def __bool__(self):
+        return self.target is not None
+
+    def __getattr__(self,name):
+        target=self.target
+        if target is not None:
+            return getattr(target,name)
+        if name in ("event","error"):
+            return lambda *a,**kw:False
+        return None
+
+    def __setattr__(self,name,value):
+        if name=="target":
+            object.__setattr__(self,name,value)
+        elif self.target is not None:
+            setattr(self.target,name,value)

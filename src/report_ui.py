@@ -21,8 +21,8 @@ class Reports(QDialog):
         self.level = QComboBox()
         self.level.addItems(["Basic","Detailed","Developer"])
         layout.addWidget(self.level)
-        privacy = QLabel(tr("Keep five sessions. Review text and crops before sharing. Other apps may overlap the game.",
-                            "تُحفظ خمس جلسات. راجع النصوص والصور قبل المشاركة فقد تظهر نوافذ فوق اللعبة."))
+        privacy = QLabel(tr("Local sessions. Review text and crops before sharing. Other apps may overlap the game.",
+                            "تُحفظ الجلسات محليًا. راجع النصوص والصور قبل المشاركة فقد تظهر نوافذ فوق اللعبة."))
         privacy.setWordWrap(True)
         layout.addWidget(privacy)
         self.text = QCheckBox(tr("Allow local dialogue, OCR and Arabic text","أوافق على حفظ النصوص والحوار والترجمة محليًا"))
@@ -115,7 +115,7 @@ class Reports(QDialog):
 
     def stop(self):
         if self.p.worker and self.p.journal:
-            self.p.stop.set()
+            self.p.end_log()
             self.accept()
         else:
             self.p.end_log()

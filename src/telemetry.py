@@ -43,7 +43,7 @@ def observed(config,image,area,rows,start,source=None):
     if any("�" in line for line in lines):
         flags.append("possible_ocr_error")
     log.event("ocr","read" if rows else "no_text","WARNING" if flags else "INFO",
-              lines=lines,source=source or "",latency_ms=latency,area=area,confidence=None,
+              line_count=len(lines),lines=lines,source=source or "",latency_ms=latency,area=area,confidence=None,
               flags=flags,boxes=[[r.get(k) for k in ("x","y","right","bottom")] for r in rows[:32]])
     log.picture = None
     if log.photos and source and not PRIVATE.search(" ".join(lines)) and not config["full"]:

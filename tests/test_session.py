@@ -48,3 +48,28 @@ class Session(unittest.TestCase):
             translator=Translator(terms,False)
             for text in ("OPTIONS","EXTRAS","QUIT TO DESKTOP"):
                 self.assertTrue(translator.translate(text,False))
+
+    def test_empty_export_and_attach(self):
+        from live_log import JournalPort,Journal
+        from health import deliver
+        import tempfile,json,zipfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            port=JournalPort()
+            self.assertFalse(port)
+            for i in range(6):
+                log=port.target=Journal(root,"Part I","Detailed",True)
+                port.event("session","waiting")
+                port.target=None
+                log.finish()
+            self.assertEqual(len(list(root.glob("session-*"))),6)
+            with zipfile.ZipFile(deliver(log.path,root/"WAS Logs")) as z:
+                report=json.loads(z.read("session-summary.json"))
+                self.assertEqual(report["diagnosis"]["evidence"][0]["code"],"waiting")
+                self.assertFalse(report["quality"]["attempts"])
+
+    def test_focus_reset_is_not_proof_of_overlay_failure(self):
+        from health import diagnosis
+        records=[dict(event="game_window_changed_or_unfocused"),dict(event="model_request",exception="ConnectionResetError"),dict(event="missing")]
+        self.assertEqual([v["code"] for v in diagnosis(records)["evidence"]],["unfocused","connection"])
