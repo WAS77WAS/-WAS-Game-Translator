@@ -1,6 +1,10 @@
 # Windows beta verification · WAS Game Translator
 
-## Beta 15 · candidate
+## Beta 15 · current status
+
+[Download](https://github.com/WAS77WAS/WAS-Game-Translator/releases/tag/v0.2.0-beta.15) · [Windows checks](https://github.com/WAS77WAS/WAS-Game-Translator/actions/runs/50479638071) · [CPU smoke test](https://github.com/WAS77WAS/WAS-Game-Translator/actions/runs/50479638079)
+
+Windows passed all 92 tests and the simulated player replay through rendering and ZIP export. Installed, portable and offline checks passed. Public downloads matched the published SHA-256 list. No in-game, game FPS or hardware GPU inference claim. The historical matrix remains 16/26.
 
 [Beta 14 public upgrade and repair](https://github.com/WAS77WAS/WAS-Game-Translator/actions/runs/50479209642) passed from Beta 13 with six files and 3,426,687 compressed bytes. Verified rollback, selective repair, relaunch and user state preservation. The 1.7B CPU reviewer missed eight of ten seeded errors. In eight new two-line scenes, two responses copied a previous character's turn. Those cases are now regressions. The follow-up removes speaker labels from target history, blocks long copied turns and adds constrained patterns for regret, tense, fear, references, sarcasm and idioms. New generalization remains unproven.
 
@@ -224,3 +228,5 @@ Public Setup, Full Offline, Portable and update index downloaded and matched SHA
 Added the passing offscreen Qt regression to Windows CI. Game detection, capture and OCR are simulated. The dashboard, pipeline, journal, Arabic drawing and archive are exercised together. No packaged program source changed. Previous verified head 348d93bb047569dfea8b449653d02f081fe6f7f7.
 
 Linux 91 passed with one Windows skip. Offscreen panel and staged menu-to-dialogue replay passed. Eight reviewed scenes now take the short local route. Pending Windows release validation. Previous verified head dc45d56e447324a699d61b5d8ca317ce68d603dc.
+
+Verified release tag f61e257, checksums, Windows packaging, local runtime recovery and retention after reinstall. Additional public repair test pending. Previous verified head f61e25754d23abb546e9836ee9855d9866804d61.
