@@ -51,10 +51,11 @@ def local_chat(payload,log=None):
         try:
             return request_chat(payload,log)
         except (ConnectionError,http.client.RemoteDisconnected) as error:
-            if not runtime.private or attempt or runtime.alive():
+            if not runtime.private or attempt:
                 raise
             if log:
-                log.error("engine_exited",error)
+                log.error("connection_retry" if runtime.alive() else "engine_exited",error)
+            time.sleep(.25)
 
 
 def request_chat(payload,log):
@@ -64,7 +65,12 @@ def request_chat(payload,log):
                      {"Content-Type": "application/json"})
         response = conn.getresponse()
         if response.status != 200:
-            raise RuntimeError("Check Ollama and the selected local Qwen model")
+            body=response.read(8192).lower()
+            if log:
+                log.event("model","http_failure","ERROR",status=response.status)
+            if b"out of memory" in body or b"requires more system memory" in body:
+                raise MemoryError("model memory")
+            raise RuntimeError("Model unavailable")
         data = json.loads(response.read())
         if log:
             log.event("model","response",name=payload.get("model"),
@@ -286,7 +292,7 @@ class Translator:
                     {"role": "user", "content": json.dumps(prompt, ensure_ascii=False)}]}
             if self.model_name==DIRECT:
                 payload["messages"] = direct_messages(body)
-            elif self.cpu:
+            elif self.model_name==MODELS[True][0]:
                 payload["think"] = False
             self.settings = options
             result = self.chat(payload)

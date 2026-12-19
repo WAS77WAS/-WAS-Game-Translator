@@ -102,3 +102,4 @@
 - test: verify public repair and Beta 12 upgrade with local reviewer probes
 - test: compare local reviewers and rule coverage on paired error and control sets
 - docs: record cross-version rollback and measured reviewer limitations
+- fix: pause capture on lost focus and drain active inference before engine shutdown

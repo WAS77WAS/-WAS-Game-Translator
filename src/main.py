@@ -442,6 +442,7 @@ class Panel(QWidget):
             self.layer.close()
             return
         config["guard"] = (self.screens,hit)
+        config.update(band=GAMES[self.game][0],manual=self.region)
         if self.journal:
             config["journal"] = self.layer.journal = self.journal
             self.journal.event("app","settings",region=config["region"],window=window,

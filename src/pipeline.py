@@ -1,5 +1,6 @@
 """Freshness-aware caption and screen translation."""
-from concurrent.futures import ThreadPoolExecutor, wait
+from concurrent.futures import wait
+from session import supervise, notify, Rescan
 import re
 import uuid
 import time
@@ -142,6 +143,7 @@ def screen_scan(config, camera, reader, engine, stop, send, pool, stats):
             previous = signature
             last_scan = start
             before = time.monotonic()
+            config["stage"]="ocr"
             raw_rows = reader.read(image,config["width"])
             observed(config,image,area,raw_rows,before)
             current = display_blocks(raw_rows)
@@ -227,8 +229,12 @@ def immediate(engine, source, reset):
 
 
 def run(config, stop, send):
+    supervise(config,stop,send,cycle)
+
+
+def cycle(config,stop,send,pool):
     reader = camera = None
-    pool = ThreadPoolExecutor(max_workers=1)
+    config["stage"]="capture"
     pending = None
     wanted = None
     generation = 0
@@ -236,6 +242,7 @@ def run(config, stop, send):
     stats = config.get("metrics")
     try:
         camera = Capture(config["screen"],accelerated=False) if config.get("guard") else Capture(config["screen"])
+        config["stage"]="ocr"
         reader = Reader()
         translator = Translator(config["terms"], config["model"], cpu=config["cpu"],
                                 hints=config.get("hints"))
@@ -246,12 +253,29 @@ def run(config, stop, send):
                 translator.chat = lambda payload:local_chat(payload,log)
         if config.get("model_name"):
             translator.model_name = config["model_name"]
+        if config["model"] and config.get("guard"):
+            chat=translator.chat
+            def resilient(payload):
+                try:
+                    if stop.is_set():
+                        return ""
+                    return chat(payload)
+                except (OSError,ValueError,RuntimeError,MemoryError) as exc:
+                    code=("memory" if isinstance(exc,MemoryError) else "timeout" if isinstance(exc,TimeoutError)
+                          else "connection" if isinstance(exc,OSError) else "model")
+                    if log:
+                        log.error(code,exc)
+                    notify(config,code)
+                    return ""
+            translator.chat=resilient
         if stats and config["model"]:
             translator.chat = stats.timed_chat(translator.chat)
         if config["full"]:
             return screen_scan(config,camera,reader,translator,stop,send,pool,stats)
         emit = send
         def send(rows,status):
+            if rows:
+                notify(config,"ready")
             if rows and log:
                 rows.original = last_text
                 rows.links = [getattr(translator,"ids",[])]
@@ -277,6 +301,7 @@ def run(config, stop, send):
                 previous = signature
                 last_scan = start
                 before = time.monotonic()
+                config["stage"]="ocr"
                 rows = reader.read(image, config["width"])
                 if stats:
                     stats.observe("ocr",before)
@@ -303,6 +328,10 @@ def run(config, stop, send):
                 if active == generation and not stop.is_set():
                     result = pending.result()
                     translator = candidate
+                    if not result:
+                        last_text=None
+                        previous=None
+                        stop.wait(.35)
                     elapsed = round((time.monotonic()-submitted)*1000)
                     if stats:
                         stats.observe("end_to_end",submitted)
@@ -345,6 +374,10 @@ def run(config, stop, send):
                     if wait([pending],timeout=.008).done:
                         translator = candidate
                         result = pending.result()
+                        if not result:
+                            last_text=None
+                            previous=None
+                            stop.wait(.35)
                         if stats:
                             stats.observe("end_to_end",submitted)
                         if not stop.is_set():
@@ -361,7 +394,8 @@ def run(config, stop, send):
             else:
                 stop.wait(remaining)
     finally:
-        pool.shutdown(wait=False,cancel_futures=True)
+        if pending:
+            pending.cancel()
         if reader:
             reader.close()
         if camera:

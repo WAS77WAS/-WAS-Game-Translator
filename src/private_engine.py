@@ -21,6 +21,7 @@ class Runtime:
         self.process = None
         self.lock = threading.RLock()
         self.starts = 0
+        self.failures=[]
 
     def alive(self):
         return self.process is not None and self.process.poll() is None
@@ -31,6 +32,12 @@ class Runtime:
         with self.lock:
             if self.alive():
                 return self.port
+            now=time.monotonic()
+            if self.process is not None:
+                self.failures=[stamp for stamp in self.failures if now-stamp<30]
+                if len(self.failures)>=3:
+                    raise ConnectionError("Engine cooldown")
+                self.failures.append(now)
             if not self.exe.is_file():
                 raise FileNotFoundError("Missing packaged engine")
             self.models.mkdir(parents=True,exist_ok=True)
