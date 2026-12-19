@@ -1,0 +1,19 @@
+{
+  "female": [
+    "Ellie",
+    "Abby",
+    "Dina",
+    "Maria",
+    "Yara",
+    "Mel"
+  ],
+  "male": [
+    "Joel",
+    "Tommy",
+    "Lev",
+    "Jesse",
+    "Owen"
+  ],
+  "history": 3,
+  "reset_seconds": 20
+}

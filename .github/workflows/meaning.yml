@@ -1,0 +1,35 @@
+name: Arabic meaning review
+on:
+  push:
+    paths: [scripts/blind.py, .github/workflows/meaning.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {model: "qwen3:4b-instruct", style: baseline}
+          - {model: "qwen3:4b-instruct", style: compact}
+          - {model: "gemma3:4b", style: compact}
+          - {model: "translategemma:4b", style: direct}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare isolated local model
+        env:
+          STYLE: ${{ matrix.style }}
+          MODEL: ${{ matrix.model }}
+        run: |
+          docker pull python:3.12-slim
+          docker run -d --name engine -v weights:/root/.ollama ollama/ollama
+          sleep 5
+          docker exec engine ollama pull "$MODEL"
+          docker stop engine
+          docker run -d --network none --name offline -v weights:/root/.ollama ollama/ollama
+          sleep 4
+          docker run --rm --network container:offline -v "$PWD:/app:ro" -w /app -e PYTHONPATH=src python:3.12-slim python -u scripts/blind.py "$MODEL" "$STYLE"
+          docker stats offline --no-stream

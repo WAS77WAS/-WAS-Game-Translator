@@ -1,0 +1,152 @@
+[
+  {
+    "version": "0.2.0-beta.8",
+    "profile": "The Last of Us Part I",
+    "resolution": [
+      2560,
+      1440
+    ],
+    "mode": "subtitles",
+    "scan_limit_hz": 4,
+    "requested_model": null,
+    "device_request": "cpu",
+    "model_enabled": false,
+    "duration_s": 60.02,
+    "captures": 231,
+    "capture_hz": 3.85,
+    "stale_results": 0,
+    "metrics": {
+      "app_ram_MiB": {
+        "samples": 20,
+        "median": 40.5,
+        "p95": 40.8,
+        "peak": 40.8
+      },
+      "capture_ms": {
+        "samples": 231,
+        "median": 0,
+        "p95": 0,
+        "peak": 16
+      },
+      "system_gpu_percent": {
+        "samples": 20,
+        "median": 14.5,
+        "p95": 21,
+        "peak": 22
+      },
+      "system_vram_used_MiB": {
+        "samples": 20,
+        "median": 2405.5,
+        "p95": 2463,
+        "peak": 2501
+      },
+      "system_vram_free_MiB": {
+        "samples": 20,
+        "median": 5490.5,
+        "p95": 5540,
+        "peak": 5576
+      },
+      "system_vram_total_MiB": {
+        "samples": 20,
+        "median": 8151,
+        "p95": 8151,
+        "peak": 8151
+      },
+      "ocr_ms": {
+        "samples": 58,
+        "median": 16,
+        "p95": 32,
+        "peak": 671
+      },
+      "end_to_end_ms": {
+        "samples": 46,
+        "median": 16,
+        "p95": 32,
+        "peak": 671
+      },
+      "app_cpu_percent": {
+        "samples": 19,
+        "median": 0.09,
+        "p95": 0.21,
+        "peak": 0.34
+      }
+    },
+    "outputs": 46,
+    "distinct": 4
+  },
+  {
+    "version": "0.2.0-beta.8",
+    "profile": "The Last of Us Part II Remastered",
+    "resolution": [
+      2560,
+      1440
+    ],
+    "mode": "subtitles",
+    "scan_limit_hz": 4,
+    "requested_model": null,
+    "device_request": "cpu",
+    "model_enabled": false,
+    "duration_s": 60.01,
+    "captures": 232,
+    "capture_hz": 3.87,
+    "stale_results": 0,
+    "metrics": {
+      "app_ram_MiB": {
+        "samples": 20,
+        "median": 40.85,
+        "p95": 41.2,
+        "peak": 41.2
+      },
+      "capture_ms": {
+        "samples": 232,
+        "median": 0,
+        "p95": 0,
+        "peak": 0
+      },
+      "system_gpu_percent": {
+        "samples": 20,
+        "median": 12,
+        "p95": 19,
+        "peak": 20
+      },
+      "system_vram_used_MiB": {
+        "samples": 20,
+        "median": 2332,
+        "p95": 2363,
+        "peak": 2401
+      },
+      "system_vram_free_MiB": {
+        "samples": 20,
+        "median": 5564,
+        "p95": 5594,
+        "peak": 5596
+      },
+      "system_vram_total_MiB": {
+        "samples": 20,
+        "median": 8151,
+        "p95": 8151,
+        "peak": 8151
+      },
+      "ocr_ms": {
+        "samples": 58,
+        "median": 16,
+        "p95": 31,
+        "peak": 546
+      },
+      "end_to_end_ms": {
+        "samples": 46,
+        "median": 16,
+        "p95": 31,
+        "peak": 546
+      },
+      "app_cpu_percent": {
+        "samples": 19,
+        "median": 0.08,
+        "p95": 0.25,
+        "peak": 0.3
+      }
+    },
+    "outputs": 46,
+    "distinct": 4
+  }
+]

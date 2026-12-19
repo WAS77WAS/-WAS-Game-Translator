@@ -55,3 +55,17 @@ The AI Model Manager tests a real local response before activation. TranslateGem
 Capture stays in memory unless marked crops are enabled. Only text, a relevant glossary and up to three dialogue pairs go to local Ollama. No paid API. The game must be in focus. Other windows drawn above it can appear in a capture. Optional local history keeps up to 100 translated entries per game. Configuration remains on the PC after uninstalling. Uninstalling removes the bundled runtime and keeps the model store. An existing system Ollama installation stays independent.
 
 Use the glossary editor for names or recurring phrases. The local model can miss nuance, produce wrong words or omit short dialogue. Automatic scanning reads visible captions and probes for common game menus. Dense screens can still misread or overlap. Overflow cycles every nine seconds. No speech translation yet. Never inject into games, edit game data or bypass protected capture.
+
+## Developer checks
+
+Use Windows x64 with Python 3.12, English OCR and dependencies in requirements.txt. The development tree can use DXcam. Release builds use native GDI and Pillow. The [Windows workflow](.github/workflows/windows.yml) tests, packages and publishes versioned betas after verification on a second runner. A release is never overwritten.
+
+```powershell
+py -3.12 -m pip install -r requirements.txt
+$env:PYTHONPATH="src"
+py -3.12 -m unittest discover -s tests -v
+py -3.12 scripts/desktop_check.py
+py -3.12 src/main.py
+```
+
+Use `WAS.exe --self-test` to test the packaged OCR and rendering path with synthetic data. The interactive first launch is also tested offscreen using `--startup-check`. Neither mode captures gameplay.

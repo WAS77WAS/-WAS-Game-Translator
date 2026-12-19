@@ -1,0 +1,21 @@
+name: Local Arabic model check
+on:
+  push:
+    paths: ['src/translation.py', 'scripts/model_check.py', '.github/workflows/model.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare local weights
+        run: |
+          docker run -d --name local -p 127.0.0.1:11434:11434 ollama/ollama
+          for n in {1..20}; do curl -fsS http://127.0.0.1:11434/api/tags && break || sleep 2; done
+          docker exec local ollama pull qwen3:1.7b
+          curl -fsS http://127.0.0.1:11434/api/chat -d '{"model":"qwen3:1.7b","options":{"num_ctx":2048,"num_gpu":0},"messages":[]}'
+      - name: Translate synthetic captions on CPU
+        run: PYTHONPATH=src python3 scripts/model_check.py

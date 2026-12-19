@@ -1,0 +1,30 @@
+name: Synthetic 500 case set
+on:
+  push:
+    paths: [scripts/holdout.py, .github/workflows/holdout.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        model: ["qwen3:1.7b", "qwen3:4b-instruct","qwen2.5:3b"]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare isolated local model
+        env:
+          MODEL: ${{ matrix.model }}
+        run: |
+          docker pull python:3.12-slim
+          docker run -d --name engine -v weights:/root/.ollama ollama/ollama
+          sleep 5
+          docker exec engine ollama pull "$MODEL"
+          docker stop engine
+          docker run -d --network none --name offline -v weights:/root/.ollama ollama/ollama
+          sleep 4
+          docker run --rm --network container:offline -v "$PWD:/app:ro" -w /app -e PYTHONPATH=src python:3.12-slim python -u scripts/holdout.py /tmp/results.jsonl "$MODEL"
+          docker stats offline --no-stream
