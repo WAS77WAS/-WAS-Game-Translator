@@ -15,7 +15,7 @@ from version import VERSION
 
 def check(root):
     tag = "v" + VERSION
-    previous = "v0.2.0-beta.12" if tag=="v0.2.0-beta.13" else tag
+    previous = "v0.2.0-beta.13" if tag=="v0.2.0-beta.14" else tag
     release = github(REPO + "/releases/tags/" + previous)
     asset = next(a for a in release["assets"] if a["name"] == "WAS-Game-Translator-Portable.zip")
     archive = root / "portable.zip"
@@ -131,6 +131,34 @@ def check_local_reviewer(root):
     finally:
         runtime.stop()
     print("Synthetic CPU reviewer",counts)
+    try:
+        review_scenes()
+    finally:
+        runtime.stop()
+
+def review_scenes():
+    """Only scripted, original pairs. No player input or answers supplied."""
+    import time
+    from profiles import PROFILES
+    from translation import Translator
+    scenes=[
+        ("Ellie: I thought the stairs would hold.","Joel: So did I."),
+        ("Joel: Did you warn her?","Ellie: I tried, but she wouldn't listen."),
+        ("Ellie: The truck won't start.","Joel: Just what we needed."),
+        ("Joel: I can barely hear you.","Ellie: I'm trying not to shake."),
+        ("Dina: Did you leave the map behind?","Ellie: I wish I hadn't."),
+        ("Ellie: I never told him where you were.","Dina: Then how did he find me?"),
+        ("Dina: I can cover the door.","Ellie: Don't stick your neck out for me."),
+        ("Ellie: You got back before dark.","Dina: Only by the skin of my teeth.")]
+    for i,lines in enumerate(scenes):
+        profile=list(PROFILES.values())[i//4]
+        translator=Translator(profile["dictionary"],cpu=True,hints=profile["context"])
+        for line in lines:
+            start=time.monotonic()
+            result=translator.translate(line)
+            print("SCENE14",json.dumps([i,line,result,translator.route,round((time.monotonic()-start)*1000)]))
+
+
 
 
 def compare_reviewers(model):

@@ -1,6 +1,16 @@
 # Windows beta verification · WAS Game Translator
 
-## Beta 13 · current status
+## Beta 14 · current status
+
+[Release](https://github.com/WAS77WAS/WAS-Game-Translator/releases/tag/v0.2.0-beta.14) · [Windows verification](https://github.com/WAS77WAS/WAS-Game-Translator/actions/runs/50477852177) · [Arabic instructions](docs/quickstart-ar.md)
+
+- 89/89 Windows tests passed. Packaged English OCR and RTL drawing, native click-through attributes, interrupted weight transfer, local inference and recovery after forced process termination passed. Setup, shortcut, uninstall, Full Offline, reinstallation preserving the model and Portable passed on a separate Windows runner with Python and external Ollama off PATH. This is not a physical clean Windows or game test.
+- 5,000 paced attempts per logging mode with zero dropped log events. Median call times for the synthetic phrase workload were 9.1 µs without a journal, 40.8 µs Basic and 38.9 µs Detailed. These measurements exclude gameplay, OCR and AI inference.
+- Linux Qt offscreen replay with mocked camera, English readings and game focus covered automatic menu, paused capture, restored caption, F7, F11/F12 and exported ZIP. Another 600-second simulated run processed 6,519 frames and 424 outputs with 30 focus losses and 29 returns before stop during the final pause. No dropped journal events or ZIP CRC failures.
+- Continue validating language quality. A [CPU sample](https://github.com/WAS77WAS/WAS-Game-Translator/actions/runs/50477717454) showed a raw 1.7B mistranslation of a broken window. The reviewed route produced the correct phrase and feminine reference. No rating for unseen dialogue from this sample.
+- The earlier 16/26 verification matrix remains unchanged. Open gates include real game display, GPU compute and FPS, prolonged gameplay, independent linguistic review and physical Windows testing. No personal player data is included.
+
+## Beta 13 · previous checks
 
 [Download](https://github.com/WAS77WAS/WAS-Game-Translator/releases/tag/v0.2.0-beta.13) · [Verified Windows publication](https://github.com/WAS77WAS/WAS-Game-Translator/actions/runs/50014350660) · [Evaluation](docs/beta13-evaluation.md) · [Local triage](docs/triage.md) · [Roadmap](ROADMAP.md) · [Known issues](KNOWN-ISSUES.md)
 
@@ -204,3 +214,5 @@ Beta 14 development. Revalidate the foreground game before resuming, retry a res
 Beta 14 dashboard and repair checks. Linux 86 passed, one Windows skip. Qt offscreen wait, cancel, consent refusal, recording and zero-output ZIP passed. Native checks pending. Previous verified head 1a144e88eaa40a8f4c65572834a5376eeee6dfb8.
 
 Beta 14 candidate. Linux 88 tests passed, one Windows skip. Offscreen player UI passed. Added conservative memory transitions and packaged file validation. Pending Windows installer, download and in-game checks. Previous verified head ed2275aa57489ee1fcba24676ba5bc00196fd9ec.
+
+Public Setup, Full Offline, Portable and update index downloaded and matched SHA-256. Public upgrade and rollback verification pending. Previous verified head 4097259458c3c008318425b591e4527cbf5db7ba.

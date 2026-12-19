@@ -1,4 +1,11 @@
-# Unreleased
+# Beta 14 · 2026-12-19
+
+- Pause protected capture on focus loss, follow window changes, drain active requests before shutdown and retry transient connection resets.
+- Probe for game menus outside the dialogue band, prioritize reviewed labels and support F7 during play. Keep shader progress out of the dialogue path where recognized.
+- Simplify the Arabic home screen with WAS77WAS styling and one-click waiting. Add live counters, explicit text consent, local report export and a system check.
+- Sample model residency separately from requested execution. React to sustained memory changes between requests. Real GPU performance and visibility in both games remain unverified.
+
+# Development history
 - Establish the two PC targets and verification gates.
 - feat: capture physical Windows regions with DXcam and Pillow fallback
 - feat: recognize English caption lines and coordinates with Windows OCR
@@ -107,3 +114,4 @@
 - feat: diagnose missing output and export a verified archive even without translations
 - feat: simplify Arabic start, live counters, ZIP export and offline system checks
 - release: build Beta 14 with guarded device changes, paint evidence and WAS icons
+- docs: link Beta 14 and verify public repair from Beta 13
