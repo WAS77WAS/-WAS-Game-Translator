@@ -515,10 +515,13 @@ class Panel(Dashboard,QWidget):
         config.update(scan=self.scan,band=GAMES[self.game][0],manual=self.region)
         config.update(journal=self.port,reading=self.measured.emit,geometry=self.geometry_changed.emit,notice=self.notice.emit)
         self.layer.journal=self.port
+        self.layer.failure=self.reason
         self.last_config=config
         self.session_info(config)
         if config["cpu"] and low_memory:
             self.status.setText(MESSAGES["low_vram"])
+        from performance import MemoryGuard
+        config["memory_guard"]=MemoryGuard(config["cpu"],self.cpu.isChecked())
         config["metrics"] = Metrics(self.game,config)
         self.last_report = None
         self.export_button.setEnabled(False)
@@ -577,7 +580,7 @@ class Panel(Dashboard,QWidget):
             self.layer.update()
             if rows:
                 self.status.setText(self.pick("Translation active","الترجمة نشطة"))
-            elif status!="Paused":
+            elif status!="Paused" and (not self.last_config or self.last_config.get("last_reason") in (None,"ready","resumed")):
                 self.status.setText(self.pick("Reading…","جارٍ قراءة النص…"))
 
     def done(self, status):
@@ -644,6 +647,8 @@ if __name__ == "__main__":
         from maintenance import complete
         sys.exit(complete())
     if "--private-check" in sys.argv:
+        from checkup import integrity
+        integrity(runtime.base)
         from embedded_check import verify_engine
         verify_engine()
         sys.exit(0)
@@ -652,7 +657,7 @@ if __name__ == "__main__":
     app.setStyleSheet(STYLE)
     from PySide6.QtGui import QIcon
     if getattr(sys,"frozen",False):
-        app.setWindowIcon(QIcon(sys.executable))
+        app.setWindowIcon(QIcon(str(Path(__file__).with_name("WAS.ico"))))
     if "--self-test" in sys.argv:
         from selfcheck import verify
         try:

@@ -80,6 +80,7 @@ class Metrics:
         self.dropped = 0
         self.frames = 0
         self.ocr_calls = 0
+        self.memory_guard=config.get("memory_guard")
         self.reading = config.get("reading")
         self.log = config.get('journal')
         self.started = time.monotonic()
@@ -126,6 +127,11 @@ class Metrics:
                 for key,value in residency(self.header["requested_model"]).items():
                     sample[key]=value
                     self.series[key].append(value)
+                if self.memory_guard:
+                    prior=self.memory_guard.cpu
+                    self.memory_guard.observe(sample)
+                    if self.log and self.memory_guard.cpu!=prior:
+                        self.log.event("model","allocation_change",request="cpu" if self.memory_guard.cpu else "auto",**sample)
                 if self.reading:
                     self.reading(self.header["requested_model"],sample)
             if self.log:

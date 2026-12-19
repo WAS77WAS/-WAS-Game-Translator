@@ -2,6 +2,9 @@
 
 Only The Last of Us Part I and Part II Remastered on PC are active. No new title work or merge of PR 1 without explicit owner approval.
 
+## Beta 14 acceptance
+Verify both games with English captions, automatic menus and F7, repeated Alt+Tab, resolution changes and game restarts. Compare foreground FPS and inference latency before and after shader compilation. Verify overlays visually against the local ZIP timeline. Check zero-output reporting and conservative device selection on hardware before marking the game gates complete.
+
 ## Implemented, with limited evidence
 
 - External capture guarded by title, client bounds and focus. OCR uses the Windows English pack. Native transparent RTL rendering, automatic and manual regions, separate game dictionaries and bounded context.

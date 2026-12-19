@@ -202,3 +202,5 @@ Beta 14 development. Revalidate the foreground game before resuming, retry a res
 86 passed, one platform skip. Retain old sessions, add attachable consent-gated logging, session-stage evidence and verified timestamped ZIP delivery. Automatic rotation remains within a recording. Previous verified head b9f629ba4abe348f55a530a09af6bcb41acba79d.
 
 Beta 14 dashboard and repair checks. Linux 86 passed, one Windows skip. Qt offscreen wait, cancel, consent refusal, recording and zero-output ZIP passed. Native checks pending. Previous verified head 1a144e88eaa40a8f4c65572834a5376eeee6dfb8.
+
+Beta 14 candidate. Linux 88 tests passed, one Windows skip. Offscreen player UI passed. Added conservative memory transitions and packaged file validation. Pending Windows installer, download and in-game checks. Previous verified head ed2275aa57489ee1fcba24676ba5bc00196fd9ec.

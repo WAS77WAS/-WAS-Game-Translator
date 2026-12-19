@@ -106,3 +106,4 @@
 - fix: recognize game menus beyond the caption band and scan with F7 during play
 - feat: diagnose missing output and export a verified archive even without translations
 - feat: simplify Arabic start, live counters, ZIP export and offline system checks
+- release: build Beta 14 with guarded device changes, paint evidence and WAS icons

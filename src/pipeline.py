@@ -150,7 +150,7 @@ def screen_scan(config, camera, reader, engine, stop, send, pool, stats):
     last_scan = 0
     while not stop.is_set():
         start = time.monotonic()
-        if scan_requested(config) or (not config["full"] and not config.get("auto_menu") and start-opened>15):
+        if (scan_requested(config) and not config["full"]) or (not config["full"] and not config.get("auto_menu") and start-opened>15):
             return
         image = guarded_grab(config,camera,area,stop)
         if stats:
@@ -294,8 +294,17 @@ def cycle(config,stop,send,pool):
                 try:
                     if stop.is_set():
                         return ""
+                    guard=config.get("memory_guard")
+                    if guard:
+                        if guard.cpu:
+                            payload["options"]["num_gpu"]=0
+                        else:
+                            payload["options"].pop("num_gpu",None)
                     return chat(payload)
                 except (OSError,ValueError,RuntimeError,MemoryError) as exc:
+                    if isinstance(exc,MemoryError) and guard:
+                        guard.cpu=True
+                        guard.high=0
                     code=("memory" if isinstance(exc,MemoryError) else "timeout" if isinstance(exc,TimeoutError)
                           else "connection" if isinstance(exc,OSError) else "model")
                     if log:

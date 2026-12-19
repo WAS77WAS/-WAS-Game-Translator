@@ -1,4 +1,5 @@
 [Setup]
+SetupIconFile=..\WAS.ico
 AppId=WAS77WAS.GameTranslator
 AppName=WAS Game Translator
 AppVersion={#BuildVersion}

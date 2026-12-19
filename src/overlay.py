@@ -38,7 +38,14 @@ class Overlay(QWidget):
             painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_Source)
             painter.fillRect(self.rect(), Qt.transparent)
             painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_SourceOver)
-            self.draw_rows(painter)
+            try:
+                self.draw_rows(painter)
+            except Exception as exc:
+                if getattr(self,"journal",None):
+                    self.journal.error("overlay",exc)
+                if getattr(self,"failure",None):
+                    self.failure("overlay")
+                return
             if getattr(self,"toast",""):
                 painter.fillRect(QRect(18,18,260,46),QColor("#18493f"))
                 painter.setPen(QColor("white"))
@@ -103,6 +110,18 @@ class Overlay(QWidget):
         self.pages = len(pages)
         self.page = getattr(self,"page",0)%self.pages
         journal = getattr(self,"journal",None)
+        for rect,flags,text,selected,kind,index in pages[self.page]:
+            painter.setFont(selected)
+            painter.fillRect(rect.adjusted(-8,-6,8,6),QColor(0,0,0,round(self.alpha*2.55)))
+            if kind in ("alert","objective","tutorial"):
+                accent = {"alert":"#ffac72","objective":"#8de4bc","tutorial":"#95caff"}[kind]
+                painter.fillRect(QRect(rect.right()+3,rect.top(),3,rect.height()),QColor(accent))
+            painter.drawText(rect,flags,text)
+        if self.pages>1:
+            painter.setFont(QFont("Segoe UI",12))
+            painter.fillRect(QRect(12,12,86,30),QColor(0,0,0,215))
+            painter.drawText(QRect(12,12,86,30),Qt.AlignCenter.value,f"{self.page+1} / {self.pages}")
+
         if journal and self.rows:
             if getattr(self.rows,"detected",None) is not None:
                 from time import monotonic
@@ -117,14 +136,3 @@ class Overlay(QWidget):
                           ids=[key for row in pages[self.page] if row[-1]<len(links) for key in links[row[-1]]],
                           overlap=overlap,clipped=clipped,rtl=True,opacity=self.alpha,
                           rectangles=[box.getRect() for box in boxes],page=self.page)
-        for rect,flags,text,selected,kind,index in pages[self.page]:
-            painter.setFont(selected)
-            painter.fillRect(rect.adjusted(-8,-6,8,6),QColor(0,0,0,round(self.alpha*2.55)))
-            if kind in ("alert","objective","tutorial"):
-                accent = {"alert":"#ffac72","objective":"#8de4bc","tutorial":"#95caff"}[kind]
-                painter.fillRect(QRect(rect.right()+3,rect.top(),3,rect.height()),QColor(accent))
-            painter.drawText(rect,flags,text)
-        if self.pages>1:
-            painter.setFont(QFont("Segoe UI",12))
-            painter.fillRect(QRect(12,12,86,30),QColor(0,0,0,215))
-            painter.drawText(QRect(12,12,86,30),Qt.AlignCenter.value,f"{self.page+1} / {self.pages}")
