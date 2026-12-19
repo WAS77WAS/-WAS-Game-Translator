@@ -115,3 +115,4 @@
 - feat: simplify Arabic start, live counters, ZIP export and offline system checks
 - release: build Beta 14 with guarded device changes, paint evidence and WAS icons
 - docs: link Beta 14 and verify public repair from Beta 13
+- test: replay focus transitions from waiting through Arabic painting and ZIP collection

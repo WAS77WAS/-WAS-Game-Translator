@@ -216,3 +216,5 @@ Beta 14 dashboard and repair checks. Linux 86 passed, one Windows skip. Qt offsc
 Beta 14 candidate. Linux 88 tests passed, one Windows skip. Offscreen player UI passed. Added conservative memory transitions and packaged file validation. Pending Windows installer, download and in-game checks. Previous verified head ed2275aa57489ee1fcba24676ba5bc00196fd9ec.
 
 Public Setup, Full Offline, Portable and update index downloaded and matched SHA-256. Public upgrade and rollback verification pending. Previous verified head 4097259458c3c008318425b591e4527cbf5db7ba.
+
+Added the passing offscreen Qt regression to Windows CI. Game detection, capture and OCR are simulated. The dashboard, pipeline, journal, Arabic drawing and archive are exercised together. No packaged program source changed. Previous verified head 348d93bb047569dfea8b449653d02f081fe6f7f7.
