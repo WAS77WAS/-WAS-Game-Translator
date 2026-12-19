@@ -200,3 +200,5 @@ Beta 14 development. Revalidate the foreground game before resuming, retry a res
 84 local tests passed with one platform skip. Periodic menu probe, dictionary-first rendering, shader progress filtering and F7 scan while running. Real game validation remains pending. Previous verified head 5b6e7894c6079a53b5eb98bf9ed3978e8edc61a7.
 
 86 passed, one platform skip. Retain old sessions, add attachable consent-gated logging, session-stage evidence and verified timestamped ZIP delivery. Automatic rotation remains within a recording. Previous verified head b9f629ba4abe348f55a530a09af6bcb41acba79d.
+
+Beta 14 dashboard and repair checks. Linux 86 passed, one Windows skip. Qt offscreen wait, cancel, consent refusal, recording and zero-output ZIP passed. Native checks pending. Previous verified head 1a144e88eaa40a8f4c65572834a5376eeee6dfb8.

@@ -78,7 +78,7 @@ def translate_caption(engine,source):
         value=engine.translate(turn)
         if value:
             values.append(value)
-            if getattr(engine,"journal",None):
+            if getattr(engine,"journal",None) and getattr(engine,"trace",None):
                 engine.ids.append(engine.trace)
     return "\n".join(values)
 
@@ -193,7 +193,7 @@ def screen_scan(config, camera, reader, engine, stop, send, pool, stats):
                     if translated:
                         x,y,_,_ = project(area,(row["x"],row["y"],1,1))
                         output.append((translated,x,y))
-                        links.append([engine.trace] if config.get("journal") else [])
+                        links.append([engine.trace] if getattr(engine,"trace",None) and config.get("journal") else [])
                         kinds[(x,y)] = content_kind(row["text"])
                     if stats:
                         stats.observe("block",submitted)

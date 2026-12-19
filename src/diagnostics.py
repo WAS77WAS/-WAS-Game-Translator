@@ -80,6 +80,7 @@ class Metrics:
         self.dropped = 0
         self.frames = 0
         self.ocr_calls = 0
+        self.reading = config.get("reading")
         self.log = config.get('journal')
         self.started = time.monotonic()
         self.stop = Event()
@@ -113,15 +114,20 @@ class Metrics:
                 self.series["app_cpu_percent"].append(
                     100*(used-cpu)/(now-previous)/(os.cpu_count() or 1))
             previous,cpu = now,used
+            sample={}
             if os.name=="nt":
                 ram = memory_mb()
                 if ram is not None:
                     self.series["app_ram_MiB"].append(ram)
-                for key,value in video().items():
+                sample.update(video())
+                for key,value in sample.items():
                     self.series[key].append(value)
             if self.header["requested_model"]:
                 for key,value in residency(self.header["requested_model"]).items():
+                    sample[key]=value
                     self.series[key].append(value)
+                if self.reading:
+                    self.reading(self.header["requested_model"],sample)
             if self.log:
                 values = {k:v[-1] for k,v in list(self.series.items()) if v}
                 high = values.get("system_gpu_percent",0)>=98 or values.get("system_vram_free_MiB",9999)<512

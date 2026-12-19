@@ -7,7 +7,7 @@ from main import Panel
 
 app = QApplication([])
 with tempfile.TemporaryDirectory() as folder, patch.dict(os.environ, {"LOCALAPPDATA": folder}):
-    with patch("main.Keys") as keys, patch("main.monitors",return_value=[(0,0,1920,1080)]):
+    with patch("main.detect",return_value=None), patch("main.Keys") as keys, patch("main.monitors",return_value=[(0,0,1920,1080)]):
         keys.return_value.failed = []
         window = Panel()
         window.show()
@@ -17,7 +17,7 @@ with tempfile.TemporaryDirectory() as folder, patch.dict(os.environ, {"LOCALAPPD
         before = window.ar
         window.language.click()
         assert window.ar != before
-        assert not window.fields.isVisible() and window.games.isVisible()
+        assert not window.fields.isVisible() and not window.games.isVisible() and window.live.isVisible()
         window.more.click()
         assert window.fields.isVisible()
         simple=Wizard(window,True)
@@ -55,5 +55,27 @@ with tempfile.TemporaryDirectory() as folder, patch.dict(os.environ, {"LOCALAPPD
         assert window.size.value() == 38 and not window.mask.isChecked()
         window.games.setCurrentIndex(0)
         assert window.size.value() == 55 and window.mask.isChecked()
+        from PySide6.QtWidgets import QMessageBox
+        from pathlib import Path
+        import zipfile
+        window.more.click()
+        window.live.click()
+        assert window.waiting and window.halt.isEnabled()
+        window.halt.click()
+        assert not window.waiting
+        with patch.object(QMessageBox,"question",return_value=QMessageBox.No):
+            window.record.click()
+            assert not window.journal
+        with patch.object(QMessageBox,"question",return_value=QMessageBox.Yes):
+            window.record.click()
+            assert window.journal and window.counter.isVisible()
+        with patch.object(window,"log_folder",return_value=folder),patch.object(window,"saved") as saved:
+            window.pack.click()
+            assert window.export_task.wait(5000)
+            app.processEvents()
+            saved.assert_called_once()
+            archive=next(Path(folder).glob("WAS-*.zip"))
+            with zipfile.ZipFile(archive) as z:
+                assert not z.testzip() and "report.html" in z.namelist()
         window.close()
         app.processEvents()

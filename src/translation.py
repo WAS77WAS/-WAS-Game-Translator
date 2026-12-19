@@ -200,7 +200,10 @@ class Translator:
         self.last = None
 
     def translate(self, source, dialogue=True):
-        if not self.journal:
+        from live_log import JournalPort
+        log=self.journal.target if isinstance(self.journal,JournalPort) else self.journal
+        if not log:
+            self.trace=None
             return self._translate(source,dialogue)
         from telemetry import audit
         self.route,self.raw = "Dictionary",""
@@ -211,11 +214,11 @@ class Translator:
         try:
             value = self._translate(source,dialogue)
         except Exception as exc:
-            self.journal.error("model_request",exc)
+            log.error("model_request",exc)
             value = ""
             raise
         finally:
-            audit(self.journal,source,locals().get("value",""),self.raw,self.used,
+            audit(log,source,locals().get("value",""),self.raw,self.used,
                   self.dialogue.parse(source,self.lookup)[0],self.route,self.model_name,
                   started,self.route=="Cache",id=self.trace,settings=self.settings,
                   detected=getattr(self,"detected",None),kind="dialogue" if dialogue else getattr(self,"kind","screen"),

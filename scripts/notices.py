@@ -27,3 +27,13 @@ with (folder/"versions.txt").open("w", encoding="utf8") as out:
                 found = True
         if not found:
             raise RuntimeError("Missing notices for "+name)
+
+import json
+import hashlib
+root=folder.parent
+inventory={}
+for path in sorted(root.rglob("*")):
+    if path.is_file() and path!=folder/"installed.json":
+        with path.open("rb") as f:
+            inventory[path.relative_to(root).as_posix()]=hashlib.file_digest(f,"sha256").hexdigest()
+(folder/"installed.json").write_text(json.dumps(inventory),encoding="utf8")

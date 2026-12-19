@@ -105,3 +105,4 @@
 - fix: pause capture on lost focus and drain active inference before engine shutdown
 - fix: recognize game menus beyond the caption band and scan with F7 during play
 - feat: diagnose missing output and export a verified archive even without translations
+- feat: simplify Arabic start, live counters, ZIP export and offline system checks
