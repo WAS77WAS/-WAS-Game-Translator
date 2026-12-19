@@ -44,6 +44,7 @@ class Panel(QWidget):
         self.store = Settings(folder/"settings.sqlite")
         self.game = self.layer = self.worker = None
         self.stop = threading.Event()
+        self.scan=threading.Event()
         self.screens = monitors()
         outer = QVBoxLayout(self)
         scroll = QScrollArea()
@@ -401,7 +402,9 @@ class Panel(QWidget):
             self.start(False)
 
     def snapshot(self):
-        if not self.worker:
+        if self.worker:
+            self.scan.set()
+        else:
             self.start(True)
 
     def start(self, once):
@@ -442,7 +445,8 @@ class Panel(QWidget):
             self.layer.close()
             return
         config["guard"] = (self.screens,hit)
-        config.update(band=GAMES[self.game][0],manual=self.region)
+        self.scan.clear()
+        config.update(scan=self.scan,band=GAMES[self.game][0],manual=self.region)
         if self.journal:
             config["journal"] = self.layer.journal = self.journal
             self.journal.event("app","settings",region=config["region"],window=window,

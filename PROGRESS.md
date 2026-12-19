@@ -196,3 +196,5 @@ Public Windows run 50017911609 upgraded Beta 12 to Beta 13 with 3,394,608 compre
 Isolated CPU run 50018434084 on 20 fresh examples found 9/10 errors with 4 false positives using Qwen3 4B Instruct. The union with fast rules caught 10/10 with the same 4 false alerts. No general accuracy estimate. Original gates remain 16/26. Next obtain consented game evidence and independent Arabic review. Previous head b8bd4c8e84abcacad69b900680c1543201d55e7b.
 
 Beta 14 development. Revalidate the foreground game before resuming, retry a reset once and throttle repeated crashes. Local 82 passed and one platform skip. No game evidence published. Previous verified head bc2ab7c7d7d40d6858cdc6c4afac0dc62939ad2c.
+
+84 local tests passed with one platform skip. Periodic menu probe, dictionary-first rendering, shader progress filtering and F7 scan while running. Real game validation remains pending. Previous verified head 5b6e7894c6079a53b5eb98bf9ed3978e8edc61a7.

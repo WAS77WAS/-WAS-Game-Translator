@@ -123,17 +123,35 @@ def content_kind(source):
     return "note" if len(source)>75 else "label"
 
 
+def menu_rows(rows):
+    labels={"continue","new game","options","extras","quit to desktop","left behind",
+            "the last of us","load game","settings","accessibility","chapters","resume"}
+    return len({r["text"].strip().casefold() for r in rows if r.get("x",1)<.55}&labels)>=2
+
+
+def scan_requested(config):
+    event=config.get("scan")
+    if event and event.is_set():
+        event.clear()
+        return True
+    return False
+
+
 def screen_scan(config, camera, reader, engine, stop, send, pool, stats):
     """Translate one block at a time while checking the original screen for changes."""
-    area = config["region"]
+    area = config["guard"][1][2] if config.get("guard") else config["region"]
     active = None
     previous = None
     blocks = []
     output = []
     generation = index = 0
+    misses=0
+    opened=time.monotonic()
     last_scan = 0
     while not stop.is_set():
         start = time.monotonic()
+        if scan_requested(config) or (not config["full"] and not config.get("auto_menu") and start-opened>15):
+            return
         image = guarded_grab(config,camera,area,stop)
         if stats:
             stats.observe("capture",start)
@@ -146,7 +164,13 @@ def screen_scan(config, camera, reader, engine, stop, send, pool, stats):
             config["stage"]="ocr"
             raw_rows = reader.read(image,config["width"])
             observed(config,image,area,raw_rows,before)
-            current = display_blocks(raw_rows)
+            if config.get("auto_menu"):
+                misses=0 if menu_rows(raw_rows) else misses+1
+                if misses>=2:
+                    return
+            current = display_blocks([r for r in raw_rows if not re.search("building shaders",r["text"],re.I)])
+            if config.get("guard"):
+                current.sort(key=lambda row:row["text"].strip().casefold() not in engine.lookup)
             if stats:
                 stats.observe("ocr",before)
             if config.get("journal"):
@@ -192,10 +216,21 @@ def screen_scan(config, camera, reader, engine, stop, send, pool, stats):
             engine.ocr = row["text"]
             engine.kind = content_kind(row["text"])
             engine.detected = time.time()-(time.monotonic()-last_scan)
-            active = pool.submit(engine.translate,row["text"],False)
+            if config.get("guard") and row["text"].strip().casefold() in engine.lookup:
+                from concurrent.futures import Future
+                active=Future()
+                active.set_result(engine.translate(row["text"],False))
+            else:
+                active = pool.submit(engine.translate,row["text"],False)
             if config["once"]:
                 while not active.done() and not stop.is_set():
-                    stop.wait(.02)
+                    if config.get("guard"):
+                        from game_window import foreground_matches
+                        from session import Pause
+                        if not foreground_matches(*config["guard"]):
+                            active.cancel()
+                            raise Pause()
+                    stop.wait(.12)
             else:
                 wait([active],timeout=.003)
         if config["once"]:
@@ -272,6 +307,7 @@ def cycle(config,stop,send,pool):
             translator.chat = stats.timed_chat(translator.chat)
         if config["full"]:
             return screen_scan(config,camera,reader,translator,stop,send,pool,stats)
+        probe_at=0
         emit = send
         def send(rows,status):
             if rows:
@@ -288,6 +324,25 @@ def cycle(config,stop,send,pool):
         last_scan = 0
         while not stop.is_set():
             start = time.monotonic()
+            forced=scan_requested(config)
+            if config.get("guard") and (forced or (start>=probe_at and config.get("auto") and not last_text)):
+                probe_at=start+4
+                menu=forced
+                if not forced:
+                    viewport=config["guard"][1][2]
+                    strip=project(viewport,(0,.08,.48,.9))
+                    check=guarded_grab(config,camera,strip,stop)
+                    config["stage"]="ocr"
+                    probe=reader.read(check,min(config["width"],1100))
+                    menu=menu_rows(probe)
+                    if log:
+                        log.event("ocr","menu_probe",count=len(probe),matched=menu)
+                if menu:
+                    notify(config,"menu")
+                    screen_scan(dict(config,auto_menu=not forced),camera,reader,translator.fork(),stop,emit,pool,stats)
+                    if stop.is_set():
+                        return
+                    raise Rescan()
             if area != config["region"] and start >= rescan:
                 area = config["region"]
                 previous = None
@@ -305,7 +360,7 @@ def cycle(config,stop,send,pool):
                 rows = reader.read(image, config["width"])
                 if stats:
                     stats.observe("ocr",before)
-                source = caption(rows)
+                source = caption([r for r in rows if not re.search(r"building shaders|main story\s+\d+\s*%",r["text"],re.I)])
                 observed(config,image,area,rows,before,source)
                 latest_rect = bounds(area,rows)
                 if config.get("auto"):

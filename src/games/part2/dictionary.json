@@ -40,7 +40,7 @@
   "Collectibles": "المقتنيات",
   "Warnings": "تحذيرات",
   "Listen Mode": "وضع الإنصات",
-  "New Game Plus": "لعبة جديدة بلس",
+  "New Game Plus": "لعبة جديدة بميزات إضافية",
   "Photo Mode": "وضع التصوير",
   "Hints": "تلميحات",
   "Skip Cinematic": "تخطّي المشهد",
@@ -80,5 +80,12 @@
   "Coins": "العملات",
   "Journal Entries": "تدوينات المفكرة",
   "Dodge": "تفادَ",
-  "Prone": "انبطاح"
+  "Prone": "انبطاح",
+  "The Last of Us": "ذا لاست أوف أس",
+  "Extras": "إضافات",
+  "Options": "الخيارات",
+  "Quit to Desktop": "الخروج إلى سطح المكتب",
+  "Load Game": "تحميل لعبة",
+  "Main Story": "القصة الرئيسية",
+  "Building Shaders": "جارٍ تجهيز المظللات"
 }

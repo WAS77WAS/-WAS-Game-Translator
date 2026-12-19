@@ -31,3 +31,20 @@ class Session(unittest.TestCase):
         self.assertEqual(local_chat({}),"نجاح")
         self.assertEqual(request.call_count,2)
         runtime.stop.assert_not_called()
+
+    def test_menu_before_dialogue(self):
+        from pipeline import menu_rows,scan_requested
+        self.assertTrue(menu_rows([dict(text=t,x=.1) for t in ("OPTIONS","EXTRAS")]))
+        self.assertFalse(menu_rows([dict(text="Continue",x=.2)]))
+        event=threading.Event()
+        event.set()
+        self.assertTrue(scan_requested(dict(scan=event)))
+        self.assertFalse(event.is_set())
+
+    def test_menu_without_model(self):
+        from profiles import GAMES
+        from translation import Translator
+        for _,terms in GAMES.values():
+            translator=Translator(terms,False)
+            for text in ("OPTIONS","EXTRAS","QUIT TO DESKTOP"):
+                self.assertTrue(translator.translate(text,False))
