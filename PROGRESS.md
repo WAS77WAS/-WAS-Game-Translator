@@ -229,4 +229,6 @@ Added the passing offscreen Qt regression to Windows CI. Game detection, capture
 
 Linux 91 passed with one Windows skip. Offscreen panel and staged menu-to-dialogue replay passed. Eight reviewed scenes now take the short local route. Pending Windows release validation. Previous verified head dc45d56e447324a699d61b5d8ca317ce68d603dc.
 
-Verified release tag f61e257, checksums, Windows packaging, local runtime recovery and retention after reinstall. Additional public repair test pending. Previous verified head f61e25754d23abb546e9836ee9855d9866804d61.
+Verified release tag f61e257, checksums, Windows packaging, local runtime recovery and retention after reinstall. See the completed public repair test below. Previous verified head f61e25754d23abb546e9836ee9855d9866804d61.
+
+[Public Beta 14 to 15 upgrade](https://github.com/WAS77WAS/WAS-Game-Translator/actions/runs/50481132194) passed with 3 changed files and 3,409,079 compressed bytes. Verified rollback, relaunch, selective two-file repair and unchanged model state. [New dialogue review](docs/beta15-evaluation.md) documents persistent CPU model errors. Previous verified head 7e7e3609da76a19ab02d13ffd8ffeafccb539df9.

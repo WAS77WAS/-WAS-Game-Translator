@@ -1,6 +1,6 @@
 # Known limitations
 
-- Beta 15 blocks likely speaker echoes. This can suppress a valid repetition and does not catch all paraphrased echoes. The eight dialogue pairs used for fixes are now regression cases. Test unfamiliar dialogue separately. Local reviewer warnings require human review.
+- Beta 15 blocks likely speaker echoes. This can suppress a valid repetition and does not catch all paraphrased echoes. The eight dialogue pairs used for fixes are now regression cases. A [fresh CPU sample](docs/beta15-evaluation.md) still shows partial repetition, inaccurate negation and literal idioms. Test unfamiliar dialogue separately. Local reviewer warnings require human review.
 
 - No live validation in either game. No confirmed RTX 5060 Ti inference or game FPS measurement. GPU memory allocation alone is inconclusive.
 - OCR requires English Windows OCR. Exclusive fullscreen or protected surfaces may prevent capture. Beta 14 pauses on focus or geometry changes. Return to the game to resume. Real display transitions and automatic menu recognition still need in-game verification. Use F7 for a missed menu. An overlapping topmost window may contaminate a crop.

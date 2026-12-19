@@ -123,3 +123,4 @@
 - test: replay focus transitions from waiting through Arabic painting and ZIP collection
 - release: Beta 15 guards against cross-speaker echoes and improves Arabic dialogue
 - docs: link Beta 15 downloads and verify public repair from Beta 14
+- docs: record verified Beta 15 rollback and held-out Arabic limitations
