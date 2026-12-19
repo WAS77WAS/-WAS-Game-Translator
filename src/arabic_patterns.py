@@ -154,3 +154,59 @@ def expressive(phrase, previous):
               "i hate being alone":"أكره أن أبقى وحدي","we can't go back yet":"لا يمكننا العودة بعد"}
     if line in idioms:
         return idioms[line]+end
+
+
+def exchanges(phrase, previous):
+    """Complete clauses with constrained slots. No inferred events."""
+    line=phrase.rstrip(".!?")
+    prior=previous.casefold().replace("’","'").rstrip(".!?")
+    end="!" if phrase.endswith("!") else "."
+    m=re.fullmatch(r"(i|we) thought the (stairs|bridge|rope|floor|ladder|roof) would hold",line)
+    if m:
+        subject={"stairs":"الدرج سيصمد","bridge":"الجسر سيصمد","rope":"الحبل سيصمد",
+                 "floor":"الأرضية ستصمد","ladder":"السلّم سيصمد","roof":"السقف سيصمد"}
+        return ("ظننت أن " if m[1]=="i" else "ظننا أن ")+subject[m[2]]+end
+    if line=="so did i" and prior.startswith("i thought "):
+        return "وأنا ظننت ذلك أيضًا"+end
+    m=re.fullmatch(r"did you (warn|see|hear|find|help|save) (him|her|them)",line)
+    if m:
+        verb={"warn":"حذّر","see":"رأي","hear":"سمع","find":"وجد","help":"ساعد","save":"أنقذ"}
+        return "هل "+verb[m[1]]+"ت"+{"him":"ه","her":"ها","them":"هم"}[m[2]]+"؟"
+    m=re.fullmatch(r"i tried, but (she|he|they) (?:wouldn't|would not) listen",line)
+    if m:
+        return "حاولت، "+{"he":"لكنه أبى أن يصغي","she":"لكنها أبت أن تصغي","they":"لكنهم أبوا أن يصغوا"}[m[1]]+end
+    m=re.fullmatch(r"the (truck|car|engine|generator|van) (won't|wouldn't) start",line)
+    if m:
+        subject={"truck":"الشاحنة","car":"السيارة","engine":"المحرك","generator":"المولّد","van":"الشاحنة الصغيرة"}
+        return "تعذّر تشغيل "+subject[m[1]]+end
+    if line=="just what we needed" and re.fullmatch(r"the .+ (?:won't start|broke down|is locked|collapsed)",prior):
+        return "هذا ما كان ينقصنا!"
+    if line=="i wish i hadn't" and re.fullmatch(r"did you .+",prior):
+        return "ليتني لم أفعل"+end
+    m=re.fullmatch(r"did you leave the (\w+) behind",line)
+    if m and m[1] in OBJECTS:
+        return "هل تركت "+OBJECTS[m[1]]+" هناك؟"
+    m=re.fullmatch(r"i can barely (hear|see) (you|him|her|them)",line)
+    if m:
+        return "بالكاد "+("أسمع" if m[1]=="hear" else "أرا")+{"you":"ك","him":"ه","her":"ها","them":"هم"}[m[2]]+end
+    m=re.fullmatch(r"i(?:'m| am) trying not to (shake|cry|panic|scream)",line)
+    if m:
+        return "أحاول ألّا "+{"shake":"أرتجف","cry":"أبكي","panic":"أفزع","scream":"أصرخ"}[m[1]]+end
+    m=re.fullmatch(r"i never told (him|her|them) where (you|he|she|they) (was|were)",line)
+    if m:
+        return "لم أخبر"+{"him":"ه","her":"ها","them":"هم"}[m[1]]+" قط بمكان"+{"you":"ك","he":"ه","she":"ها","they":"هم"}[m[2]]+end
+    m=re.fullmatch(r"then how did (he|she|they) find (me|us)",line)
+    if m:
+        verb={"he":"عثر","she":"عثرت","they":"عثروا"}[m[1]]
+        return "إذًا كيف "+verb+(" عليّ؟" if m[2]=="me" else " علينا؟")
+    m=re.fullmatch(r"i can cover the (door|stairs|entrance|exit|hallway)",line)
+    if m:
+        return "بوسعي مراقبة "+{"door":"الباب","stairs":"الدرج","entrance":"المدخل","exit":"المخرج","hallway":"الممر"}[m[1]]+end
+    m=re.fullmatch(r"(you|we|i) got back (before|after) dark",line)
+    if m:
+        return ("عدنا" if m[1]=="we" else "عدت")+(" قبل" if m[2]=="before" else " بعد")+" حلول الظلام"+end
+    m=re.fullmatch(r"don't stick your neck out for (me|us|him|her|them)",line)
+    if m:
+        return "لا داعي للمخاطرة من أجل"+{"me":"ي","us":"نا","him":"ه","her":"ها","them":"هم"}[m[1]]+end
+    if re.fullmatch(r"(?:only )?by the skin of (?:my|our) teeth",line):
+        return "بشق الأنفس"+end

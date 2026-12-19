@@ -1,3 +1,8 @@
+# Beta 15 · 2026-12-19
+
+- Reduce repeated prior speech in local translation. Preserve speaker identity and reject nested names.
+- Add short contextual replies and constrained pronoun and tense patterns for both games. Keep novel clauses on the local model path.
+
 # Beta 14 · 2026-12-19
 
 - Pause protected capture on focus loss, follow window changes, drain active requests before shutdown and retry transient connection resets.
@@ -116,3 +121,4 @@
 - release: build Beta 14 with guarded device changes, paint evidence and WAS icons
 - docs: link Beta 14 and verify public repair from Beta 13
 - test: replay focus transitions from waiting through Arabic painting and ZIP collection
+- release: Beta 15 guards against cross-speaker echoes and improves Arabic dialogue

@@ -15,7 +15,7 @@ from version import VERSION
 
 def check(root):
     tag = "v" + VERSION
-    previous = "v0.2.0-beta.13" if tag=="v0.2.0-beta.14" else tag
+    previous = "v0.2.0-beta.14" if tag=="v0.2.0-beta.15" else tag
     release = github(REPO + "/releases/tags/" + previous)
     asset = next(a for a in release["assets"] if a["name"] == "WAS-Game-Translator-Portable.zip")
     archive = root / "portable.zip"
@@ -149,9 +149,13 @@ def review_scenes():
         ("Dina: Did you leave the map behind?","Ellie: I wish I hadn't."),
         ("Ellie: I never told him where you were.","Dina: Then how did he find me?"),
         ("Dina: I can cover the door.","Ellie: Don't stick your neck out for me."),
-        ("Ellie: You got back before dark.","Dina: Only by the skin of my teeth.")]
+        ("Ellie: You got back before dark.","Dina: Only by the skin of my teeth."),
+        ("Dina: Keep an eye on the gate.","Ellie: I never took my eyes off it."),
+        ("Ellie: That was supposed to be a secret.","Dina: I hardly said a word."),
+        ("Dina: We are not out of the woods yet.","Ellie: I know. I can still hear them."),
+        ("Ellie: I was afraid you might be hurt.","Dina: Just a scratch, I promise.")]
     for i,lines in enumerate(scenes):
-        profile=list(PROFILES.values())[i//4]
+        profile=list(PROFILES.values())[min(1,i//4)]
         translator=Translator(profile["dictionary"],cpu=True,hints=profile["context"])
         for line in lines:
             start=time.monotonic()

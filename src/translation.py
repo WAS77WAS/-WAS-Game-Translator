@@ -8,7 +8,7 @@ import unicodedata
 import json
 import re
 from collections import OrderedDict
-from arabic_patterns import reviewed, contextual, expressive
+from arabic_patterns import reviewed, contextual, expressive, exchanges
 from context_engine import Dialogue, inflect, IDIOMS
 from model_manager import DIRECT, direct_messages, MODELS, options as model_options
 
@@ -251,7 +251,7 @@ class Translator:
                  or reviewed(phrase,self.lookup,self.dialogue.gender)
                  or contextual(phrase,self.dialogue.parse(context[-1],self.lookup)[1]
                                if context else "",gender)
-                 or expressive(phrase,prior) or IDIOMS.get(phrase) or navigation(phrase,self.lookup))
+                 or exchanges(phrase,prior) or expressive(phrase,prior) or IDIOMS.get(phrase) or navigation(phrase,self.lookup))
         if dialogue and phrase == "can you open it?" and context:
             nouns = re.findall(r"\b(window|door)\b", context[-1], re.I)
             if len(nouns) == 1 and context[-1].casefold() in PHRASES:
@@ -276,8 +276,15 @@ class Translator:
                                    for other in glossary)}
             if weapon_context(source):
                 glossary.update(magazine="مخزن الذخيرة",rounds="طلقات")
-            prompt = {"previous": list(self.previous) if dialogue else [],
-                      "prior_arabic": list(self.arabic) if dialogue else [],
+            history=list(self.previous) if dialogue else []
+            targets=list(self.arabic) if dialogue else []
+            # Speaker tags are added by the app, never make them a template for the reply.
+            for i,earlier in enumerate(history):
+                label,_,_,_=self.dialogue.parse(earlier,self.lookup)
+                if label:
+                    targets[i]=targets[i].removeprefix(label+":").strip()
+            prompt = {"previous": history,
+                      "prior_arabic": targets,
                       "glossary": glossary, "current": body}
             if gender:
                 prompt["speaker_gender"] = gender
@@ -301,8 +308,20 @@ class Translator:
             result = self.chat(payload)
             self.raw = result if self.journal else ""
             result = clean_output(body,result)
+            if result and speaker:
+                result=result.removeprefix(speaker+":").strip()
+            if result and dialogue and ":" not in body:
+                # Drop nested labels and verbatim long echoes from a different utterance.
+                label,separator,_=result.partition(":")
+                if separator and (label in self.lookup.values() or speaker):
+                    return ""
+                for old,target in zip(history,targets):
+                    prior_body=self.dialogue.parse(old,self.lookup)[1]
+                    if (len(target.split())>=4 and result==target
+                            and prior_body.casefold()!=body.casefold()):
+                        return ""
             if speaker and result:
-                result = speaker+": "+result.removeprefix(speaker+":").strip()
+                result = speaker+": "+result
         if not result:
             return ""
         self.cache[key] = result

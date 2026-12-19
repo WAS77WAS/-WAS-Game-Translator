@@ -1,6 +1,10 @@
 # Windows beta verification · WAS Game Translator
 
-## Beta 14 · current status
+## Beta 15 · candidate
+
+[Beta 14 public upgrade and repair](https://github.com/WAS77WAS/WAS-Game-Translator/actions/runs/50479209642) passed from Beta 13 with six files and 3,426,687 compressed bytes. Verified rollback, selective repair, relaunch and user state preservation. The 1.7B CPU reviewer missed eight of ten seeded errors. In eight new two-line scenes, two responses copied a previous character's turn. Those cases are now regressions. The follow-up removes speaker labels from target history, blocks long copied turns and adds constrained patterns for regret, tense, fear, references, sarcasm and idioms. New generalization remains unproven.
+
+## Beta 14 · verified
 
 [Release](https://github.com/WAS77WAS/WAS-Game-Translator/releases/tag/v0.2.0-beta.14) · [Windows verification](https://github.com/WAS77WAS/WAS-Game-Translator/actions/runs/50477852177) · [Arabic instructions](docs/quickstart-ar.md)
 
@@ -218,3 +222,5 @@ Beta 14 candidate. Linux 88 tests passed, one Windows skip. Offscreen player UI 
 Public Setup, Full Offline, Portable and update index downloaded and matched SHA-256. Public upgrade and rollback verification pending. Previous verified head 4097259458c3c008318425b591e4527cbf5db7ba.
 
 Added the passing offscreen Qt regression to Windows CI. Game detection, capture and OCR are simulated. The dashboard, pipeline, journal, Arabic drawing and archive are exercised together. No packaged program source changed. Previous verified head 348d93bb047569dfea8b449653d02f081fe6f7f7.
+
+Linux 91 passed with one Windows skip. Offscreen panel and staged menu-to-dialogue replay passed. Eight reviewed scenes now take the short local route. Pending Windows release validation. Previous verified head dc45d56e447324a699d61b5d8ca317ce68d603dc.
